@@ -77,6 +77,8 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
       default: return [en.yours, pic('same')]
     }
   }, [run.step, run.did, plan])
+  /** Back to the goal, or to what she has reached. */
+  const home = useCallback((s: AbortSignal) => (now.current.ways.length < level.waysToFind ? speak(task, s, taskPics) : speak(en.allWays, s)), [level, speak, task, taskPics])
 
   // Each step has a small script. Leaving the step stops it at once.
   useEffect(() => {
@@ -182,12 +184,12 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
         done()
       } else if (step === 'yours' && d) {
         d.set({ rain: 1, left: 0, right: 0 }, 0.5); d.setLine([0.5]); d.running = true; d.on('paused', false); d.on('busy', true)
-        show({ phase: 'play' }); d.play('cloud-1', 'wiggle'); await speak(task, sig, taskPics)
+        show({ phase: 'play' }); d.play('cloud-1', 'wiggle'); await home(sig)
       }
     }
     void go()
     return () => { ac.abort(); hush() }
-  }, [run.step, key, scene, level, plan, act, shower, speak, chatter, task, taskPics])
+  }, [run.step, key, scene, level, plan, act, shower, speak, chatter, home, task, taskPics])
 
   const next = () => { hush(); pressSound(); log(`next ${run.step}`); act({ do: 'next' }) }
 
@@ -224,36 +226,36 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
   }
 
   // ---------- touching the scene ----------
-  const [what, setWhat] = useState(false), [tray, setTray] = useState(false), [telling, setTelling] = useState(false)
+  const [what, setWhat] = useState(false), [tray, setTray] = useState(false)
   const lock = useRef<{ id: string; until: number } | null>(null), same = useRef({ key: '', time: 0, told: '' })
   const free = run.step === 'try' || run.step === 'yours'
+  // Go ends the play only while the words ask for her story. The words on screen decide, so button and words can never disagree.
+  const telling = run.step === 'yours' && ui.line === en.story, told = useRef(false)
   const onHit = useCallback((id: HitId) => {
     const d = drum.current, t = tale.current; if (ui.phase === 'show') return
     if (id === 'kislap') { if (ui.line) hearAgain(ui.line, stop.current?.signal); (d ?? t)?.call(); return }
     if (d && free && ui.phase === 'play' && (id === 'left' || id === 'right' || (id === 'rain' && run.step === 'yours'))) {
       touched.current++; log(`touch ${id}`)
       if (lock.current?.id === id && performance.now() < lock.current.until) { d.play(id === 'rain' ? 'cloud-1' : `wheel-${id}`, 'wiggle'); return pokeSound('duck') }
-      const v = d.state.controls[id]!; pressSound(); d.set({ [id]: id === 'rain' ? (v + 1) % 3 : v ? 0 : 1 }); setTelling(false); return d.play('kid', 'hop')
+      const v = d.state.controls[id]!; pressSound(); d.set({ [id]: id === 'rain' ? (v + 1) % 3 : v ? 0 : 1 }); if (telling) chatter(home); return d.play('kid', 'hop')
     }
     if (QUIET.has(run.step) && ui.phase === 'ask') return
     pokeSound(id); const part = { duck: 'duckIn', cara: 'cara', flor: 'flor', kid: 'kid', left: 'wheel-left', right: 'wheel-right', rain: 'cloud-1' }[id]
     ;(d ?? t)?.play(part, id === 'left' || id === 'right' ? 'wiggle' : 'hop')
     if (d && free) for (const [who, side] of [['cara', 'left'], ['flor', 'right']] as const) if (id === who && !d.state.controls[side]) d.play(`wheel-${side}`, 'wiggle')
-  }, [free, log, run.step, ui.line, ui.phase])
+  }, [chatter, free, home, log, run.step, telling, ui.line, ui.phase])
 
   // FIND 3 WAYS: a way counts when the water has really stayed the same for a moment.
   const ways = run.ways, away = useRef(false)
-  const told = useRef(false)
   useEffect(() => { away.current = what || tray; told.current = telling; touched.current++ }, [what, tray, telling])
   useEffect(() => {
     const d = drum.current; if (run.step !== 'yours' || !d) return
     let quiet = 0, seen = touched.current, asked = 0, edge = false, spilling = false
-    const home = (s: AbortSignal) => (now.current.ways.length < level.waysToFind ? speak(task, s, taskPics) : speak(en.allWays, s))
     const lead = (line: string, pics: string) => chatter(async (s) => { await speak(line, s, pics); await home(s) })
     d.onTick = (_, dt) => {
       if (seen !== touched.current || away.current) { seen = touched.current; quiet = 0 } else quiet += dt
       // While she tells about her island, nobody talks. After a quiet while the goal comes back.
-      if (told.current) { if (quiet > 18) { told.current = false; quiet = 0; chatter(home) } }
+      if (told.current) { if (quiet > 18) { quiet = 0; chatter(home) } }
       else if (!away.current) {
         const at = d.edge
         if (at && !edge) { quiet = 0; spilling = true; chatter(async (s) => { await speak(at === 'full' ? en.spills : en.empty, s, at === 'full' ? pic('spill') : pic('out', 0)); if (!s.aborted) spilling = false; await home(s) }) }
@@ -282,11 +284,11 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
       chatter(async (s) => { await speak(key === level.secret ? en.secret : en.newWay, s, wayPic(key)); if (n.ways.length === level.waysToFind && !s.aborted) tune(); await home(s) })
     }
     return () => { d.onTick = null }
-  }, [run.step, scene, act, onIdea, speak, chatter, level, task, taskPics])
+  }, [run.step, scene, act, onIdea, speak, chatter, home, level, task, taskPics])
   const whatIf = (w: Level['whatIfs'][number]) => {
     setWhat(false); const d = drum.current; if (!d) return
     pressSound(); log(`what-if ${w.id}`); d.set(w.set, 0.5); d.setLine([0.5]); lock.current = { id: w.lock, until: performance.now() + 14000 }
-    chatter(async (s) => { await speak(w.line, s, pic('guess')); await wait(4500, s); await speak(en.happened, s); await speak(task, s, taskPics) })
+    chatter(async (s) => { await speak(w.line, s, pic('guess')); await wait(4500, s); await speak(en.happened, s); await home(s) })
   }
 
   // An invitation after a quiet while. Kislap waves, never nags.
@@ -317,7 +319,7 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
       <div className="slots" aria-hidden="true">{Array.from({ length: Math.max(level.waysToFind, ways.length) }, (_, i) => <Art key={i} className={`slot ${ways[i] ? 'lit' : ''} ${ways[i] === level.secret ? 'secret' : ''}`} html={svg(`<g transform="translate(50 46) scale(.62)">${kislap()}</g>`)} />)}</div>
       <div className="tools"><Tap id="what" label="What if?" className="round quiet" on={() => { setTray(false); setWhat(true) }}><Art html={pic('guess')} /></Tap>
         <Tap id="friends" label="Add friends" className="round quiet" on={() => setTray(!tray)}><Art html={svg(at(50, 56, STICKERS.frog!(), 0.6))} /></Tap>
-        <Tap id="go" label="I am done" className="round go" on={() => { setTray(false); if (telling) return next(); setTelling(true); chatter((s) => speak(en.story, s, svg(shape.talk()))) }}><Art html={telling ? svg(shape.talk()) : icon.go} /></Tap></div>
+        <Tap id="go" label="I am done" className="round go" on={() => { setTray(false); if (telling) return next(); chatter((s) => speak(en.story, s, svg(shape.talk()))) }}><Art html={telling ? svg(shape.talk()) : icon.go} /></Tap></div>
       {tray && <div className="tray">{Object.entries(STICKERS).map(([k, f]) => <Tap key={k} id={`add-${k}`} label={`Add ${k}`} on={() => { if (player.stickers.length < 8) { pressSound(); onStickers([...player.stickers, { k, ...freeSpot(box.current!, player.stickers), c: 0 }]) } setTray(false) }}><Art html={svg(at(50, 54, f(), 0.52))} /></Tap>)}</div>}
       {what && <div className="what" onPointerUp={(e) => { if (e.target === e.currentTarget) setWhat(false) }}>{level.whatIfs.map((w) => <Tap key={w.id} id={`if-${w.id}`} label={w.line} on={() => whatIf(w)}><Art html={w.id === 'dry' ? pic('in', 0) : w.id === 'wet' ? pic('in', 2) : svg(shape.out(1) + at(118, 46, carabao(), 0.19), '0 0 150 100')} /><span className="txt">{w.line}</span></Tap>)}</div>}
     </>}
@@ -331,7 +333,9 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
 
 type Box = [number, number, number, number]
 /** Places a new friend must never hide: the faucets, the cloud, the drum, the picture line, Kislap, her, and the two faces. */
-const KEEP: Box[] = [[500, 400, 220, 190], [880, 400, 220, 190], [540, 70, 340, 210], [640, 250, 320, 400], [1090, 80, 245, 175], [285, 200, 220, 220], [865, 70, 140, 260], [250, 470, 360, 330], [1040, 370, 215, 220]]
+const KEEP: Box[] = [[500, 400, 220, 190], [880, 400, 220, 190], [540, 70, 340, 210], [640, 250, 320, 400], [1090, 80, 245, 175], [285, 200, 220, 220], [865, 70, 140, 260], [250, 470, 360, 330], [1040, 370, 215, 220],
+  // The water that runs out of each faucet, with room for half a friend beside it.
+  [560, 590, 80, 170], [964, 590, 150, 170]]
 const inside = (x: number, y: number, [bx, by, w, h]: Box, m = 0) => x > bx - m && x < bx + w + m && y > by - m && y < by + h + m
 const seenBox = (W: number, H: number): Box => { const [x, y, w, h] = camera(ALL, W, H, 0, 0).box.split(' ').map(Number) as Box; return [x + 40, y + 40, w - 80, h - 80] }
 const hold = (p: { x: number; y: number }, [x, y, w, h]: Box) => ({ x: Math.min(x + w, Math.max(x, p.x)), y: Math.min(y + h, Math.max(y, p.y)) })

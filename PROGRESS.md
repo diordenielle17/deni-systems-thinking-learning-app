@@ -71,3 +71,11 @@ Nothing stopped play. Of the 22 fixes, the reviewer found 17 fixed or mostly fix
 - A line she asks to hear again is finished before the story goes on.
 - Small phone: four ideas fit in the idea book without scrolling.
 
+### Fix loop, round 3, the last one (27 Dec 2026)
+Nothing stopped play. 1 confusing and 6 small problems were left. No reviewer has looked at these last fixes, only the tests have.
+- Cause of the go button problem: the button kept its own note of "she is telling her story", apart from the words on screen. Now the words decide. Go ends the play only while they say "Tell me about your island."
+- A test from round 2 let the play end early and so hid this problem. It is stricter now.
+- After three ways the words never ask for three ways again, also after a What if card or reopening the app.
+- New friends stay away from the running water. The mark no longer covers the third thing on a card. The reminder shows the answer beside its reason. On the smallest phone the lamps are smaller, so both clouds can be seen.
+- Left: with 8 friends on a very small phone (640 x 320), one can land on another. She can move it.
+
