@@ -18,22 +18,36 @@ export async function voiceReady(): Promise<boolean> {
   for (let i = 0; i < 12; i++) { if (findVoice()) return true; await wait(200) }
   return false
 }
-export function hush() { try { synth()?.cancel() } catch { /* fine */ } }
 export const readTime = (text: string) => 700 + text.split(/\s+/).length * 330
-/** Says one line. Always ends, even if the device never reports that it finished. */
+/** The line that is being said now. Only one at a time. */
+interface Job { text: string; done: () => void; timer: ReturnType<typeof setTimeout> | undefined; u?: SpeechSynthesisUtterance | undefined }
+let job: Job | null = null
+const cancel = () => { try { synth()?.cancel() } catch { /* fine */ } }
+function begin(j: Job) {
+  clearTimeout(j.timer)
+  const voice = soundOn() ? findVoice() : null
+  // Without a voice, or if the device never reports the end, the line still ends by itself.
+  j.timer = setTimeout(j.done, readTime(j.text) * (voice ? 2 : 1) + (voice ? 1500 : 0))
+  if (!voice) return
+  try {
+    const u = new SpeechSynthesisUtterance(j.text), end = () => { if (j.u === u) j.done() }
+    u.voice = voice; u.lang = voice.lang; u.rate = 0.85; u.pitch = 1.1; u.onend = end; u.onerror = end
+    j.u = u; synth()!.speak(u)
+  } catch { j.done() }
+}
+export function hush() { const j = job; job = null; if (j) j.u = undefined; cancel(); j?.done() }
+/** Says one line. Always ends. */
 export async function say(text: string, signal?: AbortSignal): Promise<void> {
   hush()
   if (signal?.aborted) return
-  const voice = soundOn() ? findVoice() : null
-  if (!voice) return wait(readTime(text), signal)
-  const spoken = new Promise<void>((done) => {
-    try {
-      const u = new SpeechSynthesisUtterance(text)
-      u.voice = voice; u.lang = voice.lang; u.rate = 0.85; u.pitch = 1.1
-      u.onend = () => done(); u.onerror = () => done()
-      synth()!.speak(u)
-    } catch { done() }
+  await new Promise<void>((res) => {
+    const stop = () => { if (job === j) hush() }
+    const j: Job = { text, timer: undefined, done: () => { clearTimeout(j.timer); if (job === j) job = null; signal?.removeEventListener('abort', stop); res() } }
+    signal?.addEventListener('abort', stop); job = j; begin(j)
   })
-  signal?.addEventListener('abort', hush, { once: true })
-  await Promise.race([spoken, wait(readTime(text) * 2 + 1500, signal)])
+}
+/** Hear it again: the whole line from its start. The story waits for it and never skips ahead. */
+export function again(text: string, signal?: AbortSignal) {
+  if (job?.text !== text) return void say(text, signal)
+  job.u = undefined; cancel(); begin(job)
 }

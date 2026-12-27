@@ -11,7 +11,7 @@ Approved by the parent on 27 Dec 2026 (direction B). The island is made of glowi
 
 **Picture words** One idea = one shape, always the same (`src/art/words.ts`). In: drop into a cup. Out: drop from a spout. Up: hill. Same: table. Down: slide. None: a cross. Guess: thought cloud. Tell: speech cloud. The body moves match: stretch tall, stand on one foot, go down low.
 
-**Marks** Right: green round check, three rising notes. Not yet: orange square arrow, two soft falling notes. Never red, never a cross.
+**Marks** Right: green round check, three rising notes. Not yet: orange square arrow, two soft falling notes. Never red, never a cross. A touched card gets a gold ring and looks the same, right or not yet, until the scene has played. Then the mark appears at full strength.
 
 **Motion** Water moves the way the effect goes. The trail flies along each working link, one note per link. When she thinks, a veil dims the scene and decoration stops. Reduced motion is respected. Nothing flashes.
 

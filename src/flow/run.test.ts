@@ -118,6 +118,9 @@ describe('the level data is true', () => {
     expect(ways.length).toBeGreaterThan(ch3b.waysToFind)
     expect(ways.map((w) => w.join('-'))).toContain(ch3b.secret)
   })
+  it('a What if card opens a problem and never a way that is already found', () => {
+    for (const w of ch3b.whatIfs) expect(wayOf({ in: w.set.rain!, out: w.set.left! + w.set.right! }), w.line).not.toBe('same')
+  })
   it('never uses the before-and-after check stories', () => {
     expect(JSON.stringify([stories, ch3b])).not.toMatch(/pond|canteen|fish/i)
   })

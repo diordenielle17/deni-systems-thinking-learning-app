@@ -3,8 +3,7 @@ import { useState } from 'react'
 import { PICS, type PicId, type Save, type Trouble } from '../app/save'
 import { Art } from '../app/ui'
 import { PIC_ART } from './Start'
-import { sentence, svg } from '../art/words'
-import { flowsOf } from './Island'
+import { svg, wayPic } from '../art/words'
 import type { Level } from '../levels/types'
 import type { Grade, Step } from '../flow/run'
 
@@ -45,7 +44,7 @@ export function Grown({ save, trouble, voice, level, version, current, onSound, 
       {p.reminders.length > 0 && <p>Remembered when she came back: {p.reminders.filter((r) => r.right).length} of {p.reminders.length}.</p>}
       <h2>Real life: only this shows the big goal</h2><p>{level.home.listen}</p>
       <h2>{level.home.title}: 5 minutes, together</h2><ol>{level.home.steps.map((s) => <li key={s}>{s}</li>)}</ol>
-      <h2>Ways she found</h2>{p.ideas.length ? <div className="ideas" style={{ padding: 0, justifyContent: 'flex-start' }}>{p.ideas.map((i) => <div key={i.level + i.key} className="idea"><Art html={sentence(flowsOf(i.key), 'same')} />{i.key === level.secret && <span>Secret way</span>}{!i.own && <span>From a "What if" card</span>}</div>)}</div> : <p>None yet.</p>}</>}
+      <h2>Ways she found</h2>{p.ideas.length ? <div className="ideas" style={{ padding: 0, justifyContent: 'flex-start' }}>{p.ideas.map((i) => <div key={i.level + i.key} className="idea"><Art html={wayPic(i.key)} />{i.key === level.secret && <span>Secret way</span>}{!i.own && <span>From a "What if" card</span>}</div>)}</div> : <p>None yet.</p>}</>}
     <h2>This device</h2><p>{SAVING[trouble]}</p><p>{voice === false ? 'There is no English voice on this device. Please read the words aloud for her.' : 'Kislap uses the English voice of this device.'}</p>
     <p><button type="button" onClick={() => onSound(!save.sound)}>{save.sound ? 'Turn sound off' : 'Turn sound on'}</button><button type="button" onClick={() => void copy()}>Copy problem report ({save.reports.length})</button></p>{report && <p style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{report}</p>}
     <h2>Erase</h2><p>Erasing a player also deletes their photo. This cannot be undone.</p>

@@ -37,9 +37,9 @@ export const ch3b: Level = {
   waysToFind: 3,
   secret: '0-0-0',
   whatIfs: [
-    { id: 'dry', line: 'What if it never rains?', set: { rain: 0 }, lock: 'rain' },
-    { id: 'wet', line: 'What if it rains a lot?', set: { rain: 2 }, lock: 'rain' },
-    { id: 'bath', line: 'What if the bath never stops?', set: { left: 1 }, lock: 'left' },
+    { id: 'dry', line: 'What if it never rains?', set: { rain: 0, left: 1, right: 1 }, lock: 'rain' },
+    { id: 'wet', line: 'What if it rains a lot?', set: { rain: 2, left: 0, right: 0 }, lock: 'rain' },
+    { id: 'bath', line: 'What if the bath never stops?', set: { rain: 1, left: 1, right: 1 }, lock: 'left' },
   ],
   dinner: 'Ask her: "The rice bag at home. What makes it go down? What makes it go up?"',
   home: {

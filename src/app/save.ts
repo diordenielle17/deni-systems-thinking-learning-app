@@ -48,7 +48,7 @@ export function read(raw: string | null): { save: Save; trouble: boolean } {
       const q = newPlayer(Number(p.lastSeen) || 0)
       if (p.costume && COSTUMES.includes(p.costume)) q.costume = p.costume
       if (isFace(p.face)) q.face = p.face
-      if (p.run && typeof p.run === 'object' && typeof p.run.seed === 'number' && STEPS.includes(p.run.step) && p.run.step !== 'home') q.run = { ...p.run, used: list(p.run.used), tried: list(p.run.tried), misses: p.run.misses ?? {}, ways: list(p.run.ways) }
+      if (p.run && typeof p.run === 'object' && typeof p.run.seed === 'number' && STEPS.includes(p.run.step) && p.run.step !== 'home') q.run = { ...p.run, used: list(p.run.used), tried: list(p.run.tried), misses: p.run.misses ?? {}, ways: list(p.run.ways), open: list(p.run.open) }
       q.plays = Number(p.plays) || 0
       q.done = list(p.done); q.results = list(p.results); q.reminders = list(p.reminders); q.stories = list(p.stories); q.stickers = list<Sticker>(p.stickers).slice(0, 8)
       // Version 1 kept ideas as a plain list of ways.

@@ -1,8 +1,8 @@
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { DEFS } from '../art/paint'
 import { FACE_CLIP } from '../art/friends'
-import { comeBack, finish, freshSeed, remind } from '../flow/back'
-import { planOf, start, STEPS, type Run } from '../flow/run'
+import { comeBack, finish, newRun, remind, seen } from '../flow/back'
+import { planOf, STEPS, type Run } from '../flow/run'
 import { ch3b } from '../levels/ch3b'
 import { EndScreen, IdeaBook, IslandMap, ReminderScreen } from '../screens/Island'
 import { Grown } from '../screens/Grown'
@@ -76,7 +76,7 @@ export function App() {
   }
   const afterFace = (face: string | undefined) => { edit((p) => { const rest = { ...p }; delete rest.face; return face ? { ...rest, face } : rest }); setScreen(ask ? 'remind' : 'map') }
   const play = (fresh = false) => {
-    if (fresh || !player?.run) edit((p) => ({ ...p, run: start(level, freshSeed(level, p, seedNow), p.stories) }))
+    if (fresh || !player?.run) edit((p) => ({ ...p, stories: seen(level, p), run: newRun(level, p, seedNow) }))
     setScreen('level')
   }
   const onRun = useCallback((run: Run) => {
@@ -96,11 +96,11 @@ export function App() {
     if (!player || screen === 'login') return <Login save={store.data} voice={voice} onPick={pick} onGrown={grown} />
     if (screen === 'clothes') return <Clothes player={player} onPick={(costume) => { const first = !player.costume; edit((p) => ({ ...p, costume })); setScreen(first ? 'face' : 'map') }} />
     if (screen === 'face') return <Face player={player} onDone={afterFace} />
-    if (screen === 'remind' && question) return <ReminderScreen player={player} q={question.q} story={question.story} long={!!ask?.long} onAnswer={(right) => edit((p) => ({ ...p, reminders: [...p.reminders, { at: Date.now(), level: level.id, right, story: question.story }].slice(-50) }))} onGo={() => setScreen(player.run ? 'level' : 'map')} onReplay={() => play(true)} />
+    if (screen === 'remind' && question) return <ReminderScreen player={player} q={question.q} story={question.story} long={!!ask?.long} onAnswer={(right) => edit((p) => ({ ...p, reminders: [...p.reminders, { at: Date.now(), level: level.id, right, story: question.story }].slice(-50), stories: [...p.stories, question.story].slice(-20) }))} onGo={() => setScreen(player.run ? 'level' : 'map')} onReplay={() => play(true)} />
     if (screen === 'level' && player.run) return <LevelScreen level={level} player={player} run={player.run} night={night} onRun={onRun} onIdea={onIdea} onStickers={onStickers} onLeave={() => setScreen('map')} log={log} />
     if (screen === 'end') return <EndScreen player={player} late={late} onHome={() => setScreen('map')} onGrown={grown} />
     if (screen === 'book') return <IdeaBook player={player} level={level} onClose={() => setScreen('map')} />
-    return <IslandMap player={player} done={player.done.includes(level.id)} night={late ? 0.6 : night} onPlay={() => play()} onBook={() => setScreen('book')} onClothes={() => setScreen('clothes')} onLeave={() => { setWho(null); setScreen('login') }} onGrown={grown} />
+    return <IslandMap player={player} late={late} done={player.done.includes(level.id)} night={late ? 0.6 : night} onPlay={() => play()} onBook={() => setScreen('book')} onClothes={() => setScreen('clothes')} onLeave={() => { setWho(null); setScreen('login') }} onGrown={grown} />
   }
   return <><svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" dangerouslySetInnerHTML={{ __html: DEFS + FACE_CLIP }} /><Net key={`${breaks}-${screen}`} onBreak={broke}>{view()}</Net></>
 }

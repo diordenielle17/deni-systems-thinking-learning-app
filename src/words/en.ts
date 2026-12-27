@@ -10,7 +10,6 @@ export const en = {
   map: 'Touch the glowing drum!',
   sleeping: 'This one is still sleeping.',
   night: 'The island is sleeping. Good night!',
-  remember: 'Do you remember this?',
   replay: 'Play it again, or go on?',
   guess: 'What will the water do?',
   count: 'How many in? How many out?',
@@ -18,6 +17,9 @@ export const en = {
   star: 'Help the duck reach the star!',
   still: 'Make the duck stay still!',
   faucet: 'Touch a faucet.',
+  cloud: 'Touch the cloud too!',
+  spills: 'Too much! It spills.',
+  empty: 'Empty! No more water.',
   didIt: 'You did it!',
   look: 'Look what you did!',
   tell: 'Why did that happen? Tell us!',
@@ -33,6 +35,7 @@ export const en = {
   story: 'Tell me about your island.',
   home: 'Now play with a real cup!',
   book: 'These are your ideas.',
+  noBook: 'Your ideas will live here.',
 }
 export const happen = (things: string) => `What will happen to the ${things}?`
 const END: Record<Way, string> = { up: 'Up!', same: 'Same!', down: 'Down!' }

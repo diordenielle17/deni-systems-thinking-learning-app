@@ -101,7 +101,14 @@ export async function look(g: Game, where: string) {
     for (const e of document.querySelectorAll<HTMLElement>('.say>div,.title,.note,.txt')) { const b = e.getBoundingClientRect(); if (b.left < 0 || b.right > W + 1 || b.bottom > H + 1 || b.top < 0) out.push(`words leave the screen: ${e.textContent}`); if (e.scrollWidth > e.clientWidth + 2) out.push(`words are cut: ${e.textContent}`); for (const { id, b: t } of boxes) if (!cover && !e.closest('.tap') && Math.min(b.right, t.right) - Math.max(b.left, t.left) > 3 && Math.min(b.bottom, t.bottom) - Math.max(b.top, t.top) > 3) out.push(`words under ${id}: ${e.textContent}`) }
     for (const s of document.querySelectorAll('.tap svg')) { if (s.closest('.mark')) continue // it pops in from nothing
       const b = s.getBoundingClientRect(); if (b.width < 14 || b.height < 14) out.push(`picture is too small in ${s.closest('.tap')!.getAttribute('data-id')}`) }
-    return out
+    // Pictures and signs that are not buttons must be whole too.
+    for (const e of document.querySelectorAll<HTMLElement>('.word,.result,.slot,.pick,.dots i')) { const b = e.getBoundingClientRect(); if (b.width && !e.closest('.sheet') && (b.left < -1 || b.top < -1 || b.right > W + 1 || b.bottom > H + 1)) out.push(`a picture leaves the screen: ${e.className}`) }
+    for (const e of document.querySelectorAll<HTMLElement>('.say>div')) { const b = e.getBoundingClientRect(), t = e.querySelector('span:last-child')!; const r = document.createRange(); r.selectNodeContents(t); const q = r.getBoundingClientRect(); if (q.right > b.right + 1 || q.bottom > b.bottom + 1) out.push(`words leave the bubble: ${t.textContent}`); const lines = r.getClientRects().length; if (lines > 3) out.push(`words are squeezed: ${t.textContent}`) }
+    for (const s of document.querySelectorAll<SVGSVGElement>('.card svg,.idea svg,.word svg,.pics svg')) { if (s.closest('.mark')) continue; const v = s.viewBox.baseVal, b = s.getBBox(); if (v && (b.x < v.x - 1 || b.x + b.width > v.x + v.width + 1 || b.y + b.height > v.y + v.height + 1)) out.push('a picture word is cut') }
+    const me = document.querySelector('[data-p=kid] image, [data-p=kid] circle[cy="-98"]')?.getBoundingClientRect(); if (me) for (const e of document.querySelectorAll('.word,.result')) { const b = e.getBoundingClientRect(); if (Math.min(me.right, b.right) - Math.max(me.left, b.left) > 4 && Math.min(me.bottom, b.bottom) - Math.max(me.top, b.top) > 4) out.push('a picture word hides her face') }
+    // On the free play screen the buttons must not lie on the flower or its faucet.
+    const tools = document.querySelector('.tools'); if (tools) for (const p of ['flor', 'wheel-right']) { const f = document.querySelector(`[data-p="${p}"]`)!.getBoundingClientRect(); for (const { id, b } of boxes) if (['what', 'friends', 'go'].includes(id) && Math.min(f.right, b.right) - Math.max(f.left, b.left) > 24 && Math.min(f.bottom, b.bottom) - Math.max(f.top, b.top) > 24) out.push(`${id} covers ${p}`) }
+    return [...new Set(out)]
   })
   expect(bad, where).toEqual([])
 }

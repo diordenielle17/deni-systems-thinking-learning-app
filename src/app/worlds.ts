@@ -1,10 +1,11 @@
 // These move the pictures. They read the simulation and the level; they never decide what is right.
 import { begin, step, type State } from '../engine/sim'
 import type { Flows, Level } from '../levels/types'
+import type { Frame } from '../flow/replay'
 import { DRUM, slot, waterY } from '../art/scenes'
 import { item } from '../art/friends'
 import { goesIn, goesOut } from '../art/words'
-import { at, many, P } from '../art/paint'
+import { at, INK, many, P } from '../art/paint'
 import { flowing, LINK, note, press } from './sound'
 
 export const calmMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches } catch { return false } }
@@ -67,6 +68,8 @@ export class DrumWorld extends World {
     this.state = { ...this.state, controls: { ...this.state.controls, ...c }, stocks: { drum: water ?? this.water } }
     this.paint()
   }
+  /** The drum cannot go further: it spills, or nothing is left. */
+  get edge(): 'full' | 'empty' | null { const f = this.flows; return this.water > 0.998 && f.in > f.out ? 'full' : this.water < 0.002 && f.out > f.in ? 'empty' : null }
   setup(f: Flows, water = 0.5) { this.set({ rain: f.in, left: f.out > 0 ? 1 : 0, right: f.out > 1 ? 1 : 0 }, water); this.setLine([water]) }
   private paint() {
     const { rain, left, right } = this.state.controls as { rain: number; left: number; right: number }
@@ -103,26 +106,31 @@ export class DrumWorld extends World {
       const g = this.p(id), ps = [...g.querySelectorAll('path')], len = ps[0]!.getTotalLength(), k = this.p('kislap')
       k.style.transition = 'none'
       ps.forEach((x) => { x.style.strokeDasharray = `${len}`; x.style.strokeDashoffset = `${len}` }); g.classList.add('on')
-      await tween(950, (q) => { const e = ease(q), a = ps[0]!.getPointAtLength(len * e); ps.forEach((x) => { x.style.strokeDashoffset = `${len * (1 - e)}` }); k.style.transform = `translate(${a.x}px,${a.y - 20}px)` }, signal)
+      await tween(800, (q) => { const e = ease(q), a = ps[0]!.getPointAtLength(len * e); ps.forEach((x) => { x.style.strokeDashoffset = `${len * (1 - e)}` }); k.style.transform = `translate(${a.x}px,${a.y - 20}px)` }, signal)
       if (signal?.aborted) return
       note(LINK[i++]!, 0, 1, 0.16); this.play(end, 'pulse')
     }
     this.home()
   }
   clearTrail() { this.el.querySelectorAll('.trail.on').forEach((e) => e.classList.remove('on')); this.on('show', false) }
-  private sixty(t: number[]) { return Array.from({ length: 60 }, (_, i) => t[Math.round((i / 59) * (t.length - 1))] ?? 0.5) }
-  /** Shows the whole picture line of what she did. */
-  recall(trace: number[]) { this.setLine(this.sixty(trace)) }
-  /** Plays back exactly what she did, faster. */
-  async replay(trace: number[], ms: number, signal?: AbortSignal) {
-    const n = 60, at60 = this.sixty(trace)
-    await tween(ms, (q) => { const i = Math.max(1, Math.round(q * n)); this.state = { ...this.state, stocks: { drum: at60[i - 1]! } }; this.setLine(at60.slice(0, i)) }, signal)
+  private sixty(f: Frame[]) { return Array.from({ length: 60 }, (_, i) => f[Math.round((i / 59) * (f.length - 1))]!) }
+  private frameAt(f: Frame) {
+    const c = this.state.controls
+    for (const [side, v] of [['left', f.l], ['right', f.r]] as const) if (c[side] !== v) { this.set({ [side]: v }, f.v); this.play('kid', 'hop') }
+    this.state = { ...this.state, stocks: { drum: f.v } }
+  }
+  /** The end of what she did, with the whole picture line. */
+  recall(rain: number, f: Frame[]) { const z = f.at(-1)!; this.set({ rain, left: z.l, right: z.r }, z.v); this.setLine(this.sixty(f).map((x) => x.v)) }
+  /** Plays back what she did, faster. Every moment shows the faucets as they really were. */
+  async replay(f: Frame[], ms: number, signal?: AbortSignal) {
+    const at60 = this.sixty(f)
+    await tween(ms, (q) => { const i = Math.max(1, Math.round(q * 60)); this.frameAt(at60[i - 1]!); this.setLine(at60.slice(0, i).map((x) => x.v)) }, signal)
     this.paint()
   }
   destroy() { this.dead = true; cancelAnimationFrame(this.raf); flowing(0) }
 }
 
-const CUE = { in: [600, 200], out: [980, 200] } as const
+const CUE = { in: [614, 206], out: [936, 206] } as const
 export class StoryWorld extends World {
   count = 0
   private flows: Flows = { in: 1, out: 1 }
@@ -131,7 +139,7 @@ export class StoryWorld extends World {
   fill(n: number) { this.count = n; this.p('things').innerHTML = many(n, (i) => at(...slot(i), this.art())); this.setLine([n / 10], 3) }
   cue(f: Flows | null) {
     if (f) this.flows = f
-    const card = (n: number, word: string) => P('M-106 -52H106V52H-106Z', '#fffdf2') + `<g transform="translate(-98 -38) scale(.74)">${word}</g>` + many(n, (i) => at(2 + i * 40, 0, this.art(), 0.72))
+    const card = (n: number, word: string) => `<path d="M-70 -58L-58 -150M70 -58L58 -150" stroke="${INK}" stroke-width="5"/>` + P('M-124 -62H124V62H-124Z', 'mango') + P('M-111 -50H111V50H-111Z', 'capiz', 4) + `<g transform="translate(-106 -36) scale(.72)">${word}</g>` + many(n, (i) => at(-10 + i * 42, 0, this.art(), 0.7))
     this.p('cue-in').innerHTML = f ? at(...CUE.in, card(f.in, goesIn())) : ''
     this.p('cue-out').innerHTML = f ? at(...CUE.out, card(f.out, goesOut())) : ''
   }

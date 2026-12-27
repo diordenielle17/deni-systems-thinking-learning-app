@@ -1,0 +1,87 @@
+// Words, pictures, water and marks must always tell the same truth, and nothing may give an answer away.
+// Every test here began as a problem that a reviewer reproduced on 27 Dec 2026.
+import { ch3b } from '../src/levels/ch3b'
+import { planOf, STEPS, type Run, type Step } from '../src/flow/run'
+import { wayOf } from '../src/levels/types'
+import { goesIn, goesOut, svg } from '../src/art/words'
+import { expect, NOW, player, runAt, save, test, type Game } from './kit'
+
+const line = (g: Game) => g.page.locator('.say span').last().innerText()
+const enter = async (g: Game, step: Step, seed = 77, more: Partial<Run> = {}) => { await g.open(save({ duck: player({ run: { ...runAt(step, seed), ...more } }) })); await g.login() }
+/** Keeps every line that was ever on the screen. */
+const listen = (g: Game) => g.page.evaluate(() => { const w = window as unknown as { lines: string[] }; w.lines = []; const add = () => { const t = document.querySelector('.say>div')?.textContent; if (t && w.lines.at(-1) !== t) w.lines.push(t) }; add(); new MutationObserver(add).observe(document.body, { subtree: true, childList: true, characterData: true }) })
+const heard = (g: Game) => g.page.evaluate(() => (window as unknown as { lines: string[] }).lines)
+const seedFor = (ok: (p: ReturnType<typeof planOf>) => boolean) => { for (let s = 1; s < 500; s++) if (ok(planOf(ch3b, { ...runAt('why', s) }))) return s; throw new Error('no seed') }
+
+for (const [from, to] of [['guess0', 'guess1'], ['tell', 'reason'], ['place', 'happen'], ['happen', 'change']] as const) test(`a new question never shows its answer first: ${to}`, async ({ game }) => {
+  await enter(game, from)
+  await game.page.evaluate((step) => { const w = window as unknown as { seen: string[] }; w.seen = []; new MutationObserver(() => { const l = document.querySelector('.level'); if (l?.getAttribute('data-step') === step) w.seen.push([...l.querySelectorAll('.card')].map((c) => (/\b(off|hint|picked)\b/.test(c.className) || c.querySelector('.mark') ? 'x' : '-')).join('')) }).observe(document.body, { subtree: true, childList: true, attributes: true }) }, to)
+  await game.playStep(); await game.until('ask'); expect(await game.step()).toBe(to)
+  expect([...new Set(await game.page.evaluate(() => (window as unknown as { seen: string[] }).seen))]).toEqual(['---'])
+})
+
+for (const way of ['up', 'down', 'same'] as const) test(`the replay shows the true cause: ${way}`, async ({ game }) => {
+  await enter(game, 'try', seedFor((p) => p.mission.way === way)); await game.until('play'); await game.go(5000)
+  const c = (await game.page.locator('svg.play').getAttribute('class')) ?? ''
+  if (way === 'same' && !/oL|oR/.test(c)) await game.touch('right') // she may use the flower's faucet
+  await game.tryIt(); expect(await game.step()).toBe('see'); const run = (await game.run())!
+  const now = () => game.page.evaluate(() => { const c = document.querySelector('svg.play')!.getAttribute('class') ?? '', n = (r: RegExp) => (r.test(c) ? 1 : 0); return { y: +document.querySelector('[data-p=water]')!.getAttribute('transform')!.match(/ ([\d.-]+)\)/)![1]!, net: n(/rain1/) + n(/rain2/) - n(/oL/) - n(/oR/), left: n(/oL/), right: n(/oR/), phase: document.querySelector('.level')!.getAttribute('data-phase') } })
+  let a = await now()
+  for (let i = 0; i < 70 && a.phase !== 'done'; i++) { await game.go(150); const b = await now(); if (Math.abs(b.y - a.y) > 1.5 && b.net === a.net) expect(Math.sign(a.y - b.y), `water moves the way the faucets say (${JSON.stringify([a, b])})`).toBe(Math.sign(b.net)); a = b }
+  expect(a.phase).toBe('done'); expect(Math.sign(a.net)).toBe(way === 'up' ? 1 : way === 'down' ? -1 : 0); expect(a.left + a.right).toBe(run.did!.out)
+  if (way === 'same') expect([a.left, a.right], 'the same faucets she used').toEqual(run.did!.out === 2 ? [1, 1] : [0, 1])
+  const ys = (await game.page.locator('[data-p=line]').getAttribute('d'))!.match(/[\d.]+(?=[LM]|$)/g)!.map(Number), rise = ys[0]! - ys.at(-1)!
+  if (way === 'same') expect(Math.max(...ys) - Math.min(...ys), 'a flat line').toBeLessThan(6); else expect(way === 'up' ? rise : -rise, 'the line agrees').toBeGreaterThan(6)
+})
+test('the replay does not show the answer of the next question', async ({ game }) => { await enter(game, 'see'); await listen(game); await game.until('done'); expect((await heard(game)).join(' ')).not.toMatch(/\bin,|\bout\b/) })
+
+for (const s of ['guess0', 'reason', 'happen', 'change'] as const) test(`after a miss the question comes back: ${s}`, async ({ game }) => {
+  await enter(game, s); await game.until('ask'); await game.go(3000); const q = await line(game), pics = await game.page.locator('.say .pics').count()
+  const right = (await import('../src/flow/run')).question(ch3b, (await game.run())!)!.right, bad = [0, 1, 2].filter((i) => i !== right)
+  await game.touch(`card-${bad[0]}`); await game.go(900)
+  const card = game.page.locator(`[data-id=card-${bad[0]}]`); expect(await card.getAttribute('class'), 'no sign before the scene has played').not.toMatch(/\boff\b/); expect(await card.locator('.mark').count()).toBe(0)
+  await game.until('ask'); expect(await card.locator('.mark.notyet').count()).toBe(1); expect(await card.evaluate((e) => getComputedStyle(e).opacity), 'the mark is bright').toBe('1')
+  await game.go(6000); expect(await line(game)).toBe(q); expect(await game.page.locator('.say .pics').count()).toBe(pics)
+  await listen(game); await game.touch(`card-${bad[1]}`); await game.until('ask'); await game.go(1200)
+  const help = await game.page.evaluate(() => document.querySelector('.say .pics')?.innerHTML ?? ''); if ((await line(game)).startsWith('How many')) expect(help.replace(/"/g, ''), 'the help never shows a false number').toBe((svg(goesIn()) + svg(goesOut())).replace(/"/g, '').replace(/\/>/g, '/>').replace(/<(path|circle|rect)([^>]*)\/>/g, '<$1$2></$1>'))
+  await game.go(8000); expect(await line(game)).toBe(q)
+})
+test('the goal comes back after a hint in the faucet game', async ({ game }) => { await enter(game, 'try', seedFor((p) => p.mission.way === 'same')); await game.until('play'); await game.go(1500); const goal = await line(game); await listen(game); await game.go(20_000); expect((await heard(game)).join()).toContain('Touch a faucet'); await game.go(4000); expect(await line(game)).toBe(goal) })
+test('a full drum is explained', async ({ game }) => { await enter(game, 'try', seedFor((p) => p.mission.way === 'same')); await game.until('play'); await listen(game); await game.go(14_000); expect((await heard(game)).join()).toContain('It spills') })
+
+test('the reminder and the next play use three different places', async ({ game }) => {
+  await game.open(save({ duck: player({ lastSeen: NOW - 26 * 3600_000, run: runAt('place') }) })); const mine = planOf(ch3b, runAt('place')).story
+  await game.login(); await game.touch('no-photo'); await game.until('ask'); await game.touch('card-0'); await game.until('done', 'offer'); const d = (await game.saved()).players.duck!
+  expect(d.reminders[0]!.story).not.toBe(mine); expect(d.stories.at(-1)).toBe(d.reminders[0]!.story)
+})
+for (const id of ['dry', 'wet', 'bath']) test(`a What if card gives a problem, not an answer: ${id}`, async ({ game }) => { await enter(game, 'yours'); await game.until('play'); await game.touch('what'); await game.touch(`if-${id}`); await game.go(6000); expect((await game.run())!.ways).toEqual([]) })
+test('What if closes when she touches beside it', async ({ game }) => { await enter(game, 'yours'); await game.until('play'); await game.touch('what'); await game.go(500); await game.page.touchscreen.tap(4, 180); await game.go(300); expect(await game.page.locator('.what').count()).toBe(0) })
+test('every way in the idea book has its own picture', async ({ game }) => {
+  const ideas = ['1-1-0', '1-0-1', '2-1-1', '0-0-0'].map((key) => ({ level: '3B', key, own: true })); await game.open(save({ duck: player({ ideas }) })); await game.login(); await game.touch('no-photo'); await game.touch('book')
+  const html = await game.page.locator('.idea:not(.none)').evaluateAll((l) => l.map((e) => e.innerHTML)); expect(new Set(html).size).toBe(4)
+})
+test('Find 3 ways invites her, shows the cloud, and keeps its goal', async ({ game }) => { await enter(game, 'yours'); await game.until('play'); const goal = 'Find 3 ways to keep it the same.'; await listen(game); await game.go(30_000); expect((await heard(game)).join()).toContain('cloud'); await game.go(6000); expect(await line(game)).toBe(goal); await game.touch('left'); await game.go(9000); expect(await line(game)).toBe(goal) })
+test('a new friend is always in sight and in reach', async ({ game }) => { await enter(game, 'yours'); await game.until('play'); await game.go(3000); for (let i = 0; i < 8; i++) { await game.touch('friends'); await game.touch(`add-${['frog', 'ducks', 'parol', 'boat', 'crab'][i % 5]}`); await game.go(400); const top = await game.page.evaluate((n) => { const b = document.querySelector(`[data-id="sticker-${n}"]`)!.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, say = document.querySelector('.say>div')?.getBoundingClientRect(); return [document.elementFromPoint(x, y)?.closest('[data-id]')?.getAttribute('data-id'), !!say && x > say.left && x < say.right && y > say.top && y < say.bottom] }, i); expect(top).toEqual([`sticker-${i}`, false]) } await game.touch('rain') })
+test('what she knows: each picture says more in, same, more out', async ({ game }) => { await enter(game, 'know'); await game.until('done'); expect(await game.page.locator('.word').evaluateAll((l) => l.map((e) => e.querySelectorAll('svg').length))).toEqual([3, 3, 3]) })
+test('old signs are gone before the next question', async ({ game }) => { await enter(game, 'happen'); await game.playStep(); await game.until('ask'); expect(await game.step()).toBe('change'); expect(await game.page.locator('[data-p=cue-in]').innerHTML()).toBe('') })
+
+test('hear it again repeats the whole line and never skips ahead', async ({ game }) => {
+  // A pretend voice: a line takes 1.6 seconds, and stopping it ends it at once, as phones do.
+  await game.page.addInitScript(() => { const w = window as unknown as { said: string[] }; w.said = []; let end: (() => void) | null = null, t = 0; const s = window.speechSynthesis; Object.defineProperty(s, 'getVoices', { value: () => [{ lang: 'en-PH', localService: true, default: true, name: 'x', voiceURI: 'x' }] }); s.cancel = () => { clearTimeout(t); const e = end; end = null; if (e) setTimeout(e, 0) }; s.speak = (u) => { w.said.push(u.text); end = () => (u.onend as (() => void) | null)?.(); t = window.setTimeout(() => { const e = end; end = null; e?.() }, 1600) }; Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: class { voice = null; constructor(public text: string) {} } }) })
+  await enter(game, 'why'); const said = () => game.page.evaluate(() => (window as unknown as { said: string[] }).said); const first = (await said()).at(-1)!
+  for (let i = 0; i < 4; i++) { await game.page.locator('[data-id=hear]').tap({ force: true }); await game.go(500) }
+  expect((await said()).at(-1), 'still the same line').toBe(first); await game.go(1700); expect(new Set(await said()).size, 'then the next one').toBe(2 + ((await said()).includes('Pick your clothes.') ? 1 : 0)); await game.until('done')
+})
+test('hear it again is seen even when there is no voice', async ({ game }) => { await enter(game, 'guess0'); await game.until('ask'); await game.touch('hear'); expect(await game.page.evaluate(() => document.querySelector('.say>div')!.getAnimations().length)).toBeGreaterThan(0) })
+
+test('never more than 10 seconds of only watching', async ({ game }) => {
+  await enter(game, 'why', seedFor((p) => p.mission.rain === 2 && p.mission.way === 'same')); const slow: string[] = [], now = () => game.page.evaluate(() => Date.now())
+  const clock = async (what: string, f: () => Promise<unknown>) => { const a = await now(); await f(); const s = (await now() - a) / 1000; if (s > 10) slow.push(`${what}: ${s} s`) }
+  for (const s of STEPS.slice(0, -1)) {
+    expect(await game.step()).toBe(s); await clock(s, () => game.until('ask', 'done', 'play', 'tell'))
+    if ((await game.phase()) === 'ask') { const right = (await import('../src/flow/run')).question(ch3b, (await game.run())!)!.right; await clock(`${s}, not yet`, async () => { await game.touch(`card-${(right + 1) % 3}`); await game.until('ask') }); await clock(`${s}, right`, async () => { await game.touch(`card-${right}`); await game.until('done') }) }
+    await game.playStep()
+  }
+  expect(slow).toEqual([])
+})
+test('the bath is empty until water comes', async ({ game }) => { await enter(game, 'why'); await game.go(1500); expect(await game.page.locator('.tubwater').evaluate((e) => getComputedStyle(e).opacity)).toBe('0'); expect(wayOf({ in: 1, out: 0 })).toBe('up') })

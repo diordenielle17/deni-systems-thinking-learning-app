@@ -19,6 +19,8 @@ export interface Run {
   did?: Flows
   /** Drum level over time during TRY, for the replay. */
   trace?: number[]
+  /** Left and right faucet at each moment of the trace. */
+  open?: [number, number][]
   ways: string[]
 }
 
@@ -37,7 +39,7 @@ export function question(level: Level, run: Run): { count: number; right: number
   }
 }
 
-export type Move = { do: 'next' } | { do: 'answer'; card: number } | { do: 'did'; flows: Flows; trace: number[] } | { do: 'way'; key: string }
+export type Move = { do: 'next' } | { do: 'answer'; card: number } | { do: 'did'; flows: Flows; trace: number[]; open?: [number, number][] } | { do: 'way'; key: string }
 
 const forward = (run: Run): Run => ({ ...run, step: STEPS[Math.min(STEPS.length - 1, STEPS.indexOf(run.step) + 1)]!, tried: [] })
 
@@ -51,7 +53,7 @@ export function move(level: Level, run: Run, m: Move): Run {
       return { ...run, tried: [...run.tried, m.card], misses: { ...run.misses, [run.step]: (run.misses[run.step] ?? 0) + miss } }
     }
     case 'next': return q && !run.tried.includes(q.right) ? run : run.step === 'try' ? run : forward(run)
-    case 'did': return run.step === 'try' ? forward({ ...run, did: m.flows, trace: m.trace }) : run
+    case 'did': return run.step === 'try' ? forward({ ...run, did: m.flows, trace: m.trace, ...(m.open ? { open: m.open } : {}) }) : run
     case 'way': return run.step === 'yours' && !run.ways.includes(m.key) ? { ...run, ways: [...run.ways, m.key] } : run
   }
 }

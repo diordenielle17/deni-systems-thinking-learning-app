@@ -4,10 +4,10 @@ import { ALL, PLAY } from '../art/camera'
 import { kid, kislap } from '../art/friends'
 import { at } from '../art/paint'
 import { HITS, mapScene, PLACES, storyScene } from '../art/scenes'
-import { pic, sentence, svg } from '../art/words'
+import { pic, shape, svg, wayPic } from '../art/words'
 import type { Player } from '../app/save'
 import { notYet, press, right as rightSound, tune } from '../app/sound'
-import { Art, icon, Mark, pokeSound, room, Stage, Tap, useSize } from '../app/ui'
+import { Art, hearAgain, icon, Mark, pokeSound, room, Stage, Tap, useSize } from '../app/ui'
 import { hush, say, wait } from '../app/voice'
 import { StoryWorld } from '../app/worlds'
 import type { Question } from '../flow/plan'
@@ -17,11 +17,10 @@ import { en, happen, reason } from '../words/en'
 import { avatar, Hear, useLine } from './Start'
 
 const bug = (lit: boolean) => svg(`<g transform="translate(50 46) scale(.62)">${lit ? kislap() : ''}</g>`)
-export const flowsOf = (key: string) => { const [r = 0, l = 0, q = 0] = key.split('-').map(Number); return { in: r, out: l + q } }
 
 const MAP_HITS: [string, string, number, number, number, number][] = PLACES.map((p, i) => [`place-${i}`, i === 2 ? 'Water drum' : 'Sleeping', p.x - 115, p.y - 130, 230, 230])
-export function IslandMap({ player, done, night, onPlay, onBook, onClothes, onLeave, onGrown }: { player: Player; done: boolean; night: number; onPlay: () => void; onBook: () => void; onClothes: () => void; onLeave: () => void; onGrown: () => void }) {
-  const art = useRef<SVGSVGElement>(null), [line, setLine] = useState(en.map)
+export function IslandMap({ player, done, late, night, onPlay, onBook, onClothes, onLeave, onGrown }: { player: Player; done: boolean; late: boolean; night: number; onPlay: () => void; onBook: () => void; onClothes: () => void; onLeave: () => void; onGrown: () => void }) {
+  const art = useRef<SVGSVGElement>(null), [line, setLine] = useState(late ? en.night : en.map)
   const costume = player.costume ?? 'raincoat'
   const scene = useMemo(() => mapScene(done) + at(1030, 640, `<g class="kid">${kid(costume, player.face)}</g>`, 0.9) + `<g transform="translate(690 420)"><g class="bob">${kislap()}</g></g>`, [done, costume, player.face])
   useLine(line)
@@ -31,7 +30,7 @@ export function IslandMap({ player, done, night, onPlay, onBook, onClothes, onLe
     const e = art.current?.querySelector(`[data-p="${id}"]`); e?.classList.remove('wiggle'); void e?.getBoundingClientRect(); e?.classList.add('wiggle')
     pokeSound('duck'); if (line === en.sleeping) void say(en.sleeping); else setLine(en.sleeping)
   }
-  useEffect(() => { const t = setInterval(() => { if (document.hidden) return; const e = art.current?.querySelector('[data-p="place-2"]'); e?.classList.remove('hop'); void e?.getBoundingClientRect(); e?.classList.add('hop') }, 8000); return () => clearInterval(t) }, [])
+  useEffect(() => { if (late) return; const t = setInterval(() => { if (document.hidden) return; const e = art.current?.querySelector('[data-p="place-2"]'); e?.classList.remove('hop'); void e?.getBoundingClientRect(); e?.classList.add('hop') }, 8000); return () => clearInterval(t) }, [late])
   return <div className="app map with-acts" data-step="map">
     <Stage scene={scene} focus={ALL} night={night} svgRef={art} raft={false} hits={[...MAP_HITS, ['me', 'Change clothes', 930, 430, 170, 270]]} onHit={hit as never} />
     <Tap id="leave" label="Change player" className="round quiet leave" on={() => { hush(); onLeave() }}><Art html={icon.people} /></Tap>
@@ -52,7 +51,7 @@ export function ReminderScreen({ player, q, story, long, onAnswer, onGo, onRepla
   useLayoutEffect(() => { if (!art.current) return; const w = new StoryWorld(art.current, story); world.current = w; w.fill(stories[story]!.start); w.cue(q.flows); return () => w.destroy() }, [scene, story, q])
   useEffect(() => {
     const a = new AbortController(); ac.current = a
-    void (async () => { setLine(en.again); await say(en.again, a.signal); await wait(900, a.signal); if (a.signal.aborted) return; setPhase('ask'); setLine(en.remember); await say(en.remember, a.signal); if (a.signal.aborted) return; setLine(happen(stories[story]!.things)); await say(happen(stories[story]!.things), a.signal) })()
+    void (async () => { setLine(en.again); await say(en.again, a.signal); await wait(900, a.signal); if (a.signal.aborted) return; setPhase('ask'); setLine(stories[story]!.line); await say(stories[story]!.line, a.signal); if (a.signal.aborted) return; setLine(happen(stories[story]!.things)); await say(happen(stories[story]!.things), a.signal) })()
     return () => { a.abort(); hush() }
   }, [story])
   const answer = async (i: number) => {
@@ -67,9 +66,9 @@ export function ReminderScreen({ player, q, story, long, onAnswer, onGo, onRepla
   // Two big choices stand alone: the answer cards leave when she can replay or go on.
   const lit = player.ideas.length, side = phase === 'offer' ? 0 : r.side
   return <div ref={box} className={`app level ${r.tall ? 'tall' : ''} ${phase === 'ask' ? 'asking' : ''} ${phase === 'offer' ? 'with-acts2' : phase === 'done' ? 'with-acts' : ''}`} data-step="reminder" data-phase={phase} style={{ '--side': `${side}px`, '--bottom': `${phase === 'offer' ? 0 : r.bottom}px` } as React.CSSProperties}>
-    <Stage scene={scene} focus={PLAY} cards={phase !== 'offer'} night={0} svgRef={art} calm={phase === 'ask'} hits={HITS.filter((h) => h[0] === 'kislap')} onHit={() => { void tell(line); world.current?.call() }} />
+    <Stage scene={scene} focus={PLAY} cards={phase !== 'offer'} night={0} svgRef={art} calm={phase === 'ask'} hits={HITS.filter((h) => h[0] === 'kislap')} onHit={() => { hearAgain(line, ac.current?.signal); world.current?.call() }} />
     {phase === 'hello' && <div className="what hello"><div className="row"><div className="pick"><Art html={avatar(player.costume ?? 'raincoat', player.face)} /></div>{lit > 0 && <div className="slots still">{Array.from({ length: Math.min(8, lit) }, (_, i) => <Art key={i} className="slot lit" html={bug(true)} />)}</div>}</div></div>}
-    <Tap id="hear" label="Hear it again" className="round hear" on={() => { hush(); void tell(line) }}><Art html={icon.ear} /></Tap>
+    <Tap id="hear" label="Hear it again" className="round hear" on={() => hearAgain(line, ac.current?.signal)}><Art html={icon.ear} /></Tap>
     <div className="say"><div>{phase !== 'offer' && phase !== 'hello' && <Art className="pics" html={pic('guess')} />}<span>{line}</span></div></div>
     {phase !== 'offer' && phase !== 'hello' && <div className="cards">{q.choices.map((c, i) => <Tap key={c} id={`card-${i}`} label={c} disabled={phase !== 'ask'} on={() => void answer(i)} className={`card one ${mark && i !== q.right && i !== picked ? 'off' : ''} ${picked === i && !mark ? 'picked' : ''} ${mark && i === q.right && picked !== i ? 'hint' : ''}`}>
       <Art html={pic(c)} />{mark && i === q.right && <Mark kind="right" />}{mark && picked === i && i !== q.right && <Mark kind="notyet" />}</Tap>)}</div>}
@@ -84,17 +83,17 @@ export function EndScreen({ player, late, onHome, onGrown }: { player: Player; l
   const art = useRef<SVGSVGElement>(null), [line, setLine] = useState(late ? en.night : en.home)
   useEffect(() => { const a = new AbortController(); tune(); void (async () => { if (late) { setLine(en.night); await say(en.night, a.signal); await wait(900, a.signal) } if (a.signal.aborted) return; setLine(en.home); await say(en.home, a.signal) })(); return () => a.abort() }, [late])
   return <div className="app with-acts end" data-step="end"><Stage scene={mapScene(true)} focus={ALL} night={late ? 0.72 : 0.5} svgRef={art} raft={false} calm />
-    <div className="row"><div className="pick"><Art html={avatar(player.costume ?? 'raincoat', player.face)} /></div><Art className="pick wide" html={sentence({ in: 2, out: 1 }, 'up')} /></div>
+    <div className="row"><div className="pick"><Art html={avatar(player.costume ?? 'raincoat', player.face)} /></div><Art className="pick wide" html={svg(shape.cup()) + pic('in', 2) + pic('out', 1)} /></div>
     <Hear line={line} /><div className="say"><div>{line}</div></div>
     <div className="corner top"><Tap id="grown" label="For grown-ups" className="gup" on={onGrown}>For grown-ups</Tap></div>
     <div className="acts"><Tap id="go" label="Back to the island" className="round go" on={() => { press(); onHome() }}><Art html={icon.home} /></Tap></div><Art className="turn" html={icon.phone} /></div>
 }
 
 export function IdeaBook({ player, level, onClose }: { player: Player; level: Level; onClose: () => void }) {
-  useLine(en.book)
-  const mine = player.ideas.filter((i) => i.level === level.id), empty = Math.max(0, level.waysToFind - mine.length)
-  return <div className="app"><div className="sheet"><h1 className="title">{en.book}</h1><div className="ideas">
-    {mine.map((i) => <div key={i.key} className="idea" data-id={`idea-${i.key}`}><Art html={sentence(flowsOf(i.key), 'same')} /></div>)}
-    {Array.from({ length: empty }, (_, i) => <Art key={i} className="idea none" html={pic('guess')} />)}</div></div>
-    <Tap id="leave" label="Back to the island" className="round quiet leave" on={() => { hush(); press(); onClose() }}><Art html={icon.home} /></Tap><Hear line={en.book} /></div>
+  const art = useRef<SVGSVGElement>(null), mine = player.ideas.filter((i) => i.level === level.id), line = mine.length ? en.book : en.noBook, empty = Math.max(0, level.waysToFind - mine.length)
+  useLine(line)
+  return <div className="app book"><Stage scene="" focus={ALL} night={0.3} svgRef={art} raft={false} calm /><h1 className="title">{line}</h1><div className="sheet"><div className="ideas">
+    {mine.map((i) => <div key={i.key} className="idea" data-id={`idea-${i.key}`}><Art className="fly" html={bug(true)} /><Art html={wayPic(i.key)} /></div>)}
+    {Array.from({ length: empty }, (_, i) => <div key={i} className="idea none"><Art className="fly" html={bug(true)} /><Art html={pic('guess')} /></div>)}</div></div>
+    <Tap id="leave" label="Back to the island" className="round quiet leave" on={() => { hush(); press(); onClose() }}><Art html={icon.home} /></Tap><Hear line={line} /></div>
 }

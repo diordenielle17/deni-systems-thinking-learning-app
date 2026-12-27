@@ -22,7 +22,7 @@ test('the phone turns in every step, and nothing is lost or hidden', async ({ ga
   await game.page.setViewportSize({ width: 780, height: 360 }); await game.go(400); await game.until('ask', 'done'); await look(game, 'question, on its side'); expect(await game.step()).toBe('guess0')
   await game.page.setViewportSize({ width: 360, height: 780 }); await game.go(300); await game.playStep(); await game.playStep(); await game.playStep(); expect(await game.step()).toBe('see'); game.clean()
 })
-for (const s of ['why', 'reason', 'change', 'yours', 'know'] as const) test(`upright phone: ${s}`, async ({ game }) => {
+for (const s of ['why', 'see', 'reason', 'happen', 'change', 'yours', 'know'] as const) test(`upright phone: ${s}`, async ({ game }) => {
   await game.page.setViewportSize({ width: 360, height: 780 }); await game.open(save({ duck: player({ run: runAt(s) }) })); await look(game, 'login'); await game.login(); await game.go(3000); await look(game, s); await game.until('ask', 'done', 'play'); await look(game, `${s} ready`); await game.playStep(1); game.clean()
 })
 test('upright phone: clothes, face, map, end', async ({ game }) => {

@@ -2,10 +2,16 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode
 import { camera, type Focus } from '../art/camera'
 import { lagoon, leaves } from '../art/scenes'
 import { note } from './sound'
+import { again } from './voice'
 import type { HitId } from './hits'
 
 export const Art = ({ html, className }: { html: string; className?: string }) => <span className={className} dangerouslySetInnerHTML={{ __html: html }} />
 
+/** Hear it again. The words also jump a little, so she sees that it worked when there is no sound. */
+export function hearAgain(line: string, signal?: AbortSignal) {
+  document.querySelector('.say>div, .title')?.animate([{ scale: 1 }, { scale: 1.07 }, { scale: 1 }], { duration: 700, easing: 'ease-in-out' })
+  again(line, signal)
+}
 const lastPress = new Map<string, number>()
 /** Small hands: a finger may slide, press long, touch twice, or rest elsewhere. Each of these counts as one touch. */
 export function usePress(id: string, act: () => void) {

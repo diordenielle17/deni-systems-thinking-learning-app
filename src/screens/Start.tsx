@@ -8,8 +8,8 @@ import { svg } from '../art/words'
 import { COSTUMES, PICS, type Costume, type PicId, type Player, type Save } from '../app/save'
 import { cameraAllowed, openPicture, square, type Placed } from '../app/photo'
 import { press } from '../app/sound'
-import { Art, icon, Stage, Tap } from '../app/ui'
-import { hush, say } from '../app/voice'
+import { Art, hearAgain, icon, Stage, Tap } from '../app/ui'
+import { say } from '../app/voice'
 import { en } from '../words/en'
 
 export const PIC_ART: Record<PicId, () => string> = {
@@ -22,7 +22,7 @@ const nothing = '<g></g>'
 export function useLine(line: string, speak = true) {
   useEffect(() => { if (!speak) return; const a = new AbortController(); void say(line, a.signal); return () => a.abort() }, [line, speak])
 }
-export const Hear = ({ line }: { line: string }) => <Tap id="hear" label="Hear it again" className="round hear" on={() => { hush(); void say(line) }}><Art html={icon.ear} /></Tap>
+export const Hear = ({ line }: { line: string }) => <Tap id="hear" label="Hear it again" className="round hear" on={() => hearAgain(line)}><Art html={icon.ear} /></Tap>
 const Back = ({ children, calm }: { children: React.ReactNode; calm?: boolean }) => { const r = useRef<SVGSVGElement>(null); return <div className="app"><Stage scene={nothing} focus={ALL} night={0} svgRef={r} raft={false} calm={!!calm} />{children}</div> }
 
 export function Login({ save, voice, onPick, onGrown }: { save: Save; voice: boolean | null; onPick: (p: PicId) => void; onGrown: () => void }) {

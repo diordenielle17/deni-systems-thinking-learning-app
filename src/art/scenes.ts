@@ -49,7 +49,7 @@ export const drumScene = (costume: Costume, photo?: string) => `<defs><clipPath 
  <g data-p="duck"><circle class="hold" data-p="hold" cy="-22" r="62" fill="none" stroke="#fff6c2" stroke-width="12" stroke-linecap="round" transform="rotate(-90 0 -22)"/><g data-p="duckIn">${duck()}</g></g>
  <g class="spill" fill="none" stroke-linecap="round"><path d="M664 282Q606 300 610 400T604 612M936 282Q994 300 990 400T996 612" stroke="#35b8c4" stroke-width="26"/><path class="flow" d="M664 282Q606 300 610 400T604 612M936 282Q994 300 990 400T996 612" stroke="#eaffff" stroke-width="9"/></g>
  ${at(934, 258, halo(0, -60, 130, 'mango', 0.5) + `<g class="kid" data-p="kid">${kid(costume, photo)}</g>`)}
- <g class="cara" data-p="cara">${halo(414, 590, 300, 'ube', 1, 'lamp')}${at(412, 548, carabao())}<ellipse cx="430" cy="688" rx="176" ry="26" fill="${k}"/><ellipse cx="430" cy="690" rx="160" ry="18" fill="#5fe6ee"/>
+ <g class="cara" data-p="cara">${halo(414, 590, 300, 'ube', 1, 'lamp')}${at(412, 548, carabao())}<ellipse cx="430" cy="688" rx="176" ry="26" fill="${k}"/><ellipse class="tubwater" cx="430" cy="690" rx="160" ry="18" fill="#5fe6ee"/>
   <g class="bubbles">${[[312, 676, 17], [340, 662, 12], [520, 668, 15], [546, 682, 10], [366, 684, 10], [492, 682, 12]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#35b8c4" stroke-width="3"/>`).join('')}</g>
   ${P('M254 688Q430 732 606 688L584 782Q430 816 276 782Z', 'red')}<path d="M254 688Q430 732 606 688L584 782Q430 816 276 782Z" fill="url(#capiz)"/>${many(5, (i) => P(star(310 + i * 60, 748 + 12 * (1 - ((i - 2) / 2) ** 2), 20, 9), 'mango'))}</g>
  <g class="streamL"><path d="M572 590Q568 640 556 690" fill="none" stroke="#35b8c4" stroke-width="24" stroke-linecap="round"/><path class="flow" d="M572 590Q568 640 556 690" fill="none" stroke="#eaffff" stroke-width="10"/></g>
@@ -82,10 +82,10 @@ const CONTAINER: Record<string, string> = {
   toys: holed('M630 362H970V660H630Z', 'ube') + P('M616 336H984V368H616Z', 'mango') + many(5, (i) => P(star(680 + i * 60, 624, 17, 8), 'mango', 3)),
 }
 const SOURCE: Record<string, () => string> = { cookies: () => at(400, 630, oven()), jeepney: () => at(400, 634, shed(), 1.15), shells: () => at(400, 640, crab(), 1.25), eggs: () => at(390, 620, P('M-110 40Q0 74 110 40L92 84H-92Z', 'straw') + hen(), 1.15), toys: () => at(400, 630, frog(), 1.3) }
-export const storyScene = (id: string, costume: Costume, photo?: string) => `${halo(800, 480, 330, 'mango', 0.6)}<path d="${boxHole}" fill="#0d3038"/>
+export const storyScene = (id: string, costume: Costume, photo?: string) => `<g class="prop">${halo(800, 480, 330, 'mango', 0.6)}<path d="${boxHole}" fill="#0d3038"/>
  ${P('M604 660H996V686H604Z', 'capiz')}<g class="bobless" data-p="source">${SOURCE[id]!()}</g>
- <g data-p="things"></g><g data-p="drum">${CONTAINER[id]}</g>${at(1206, 646, halo(0, -60, 180, 'mango', 0.6) + `<g class="kid" data-p="kid">${kid(costume, photo)}</g>`, 1.3)}<g data-p="cue-in"></g><g data-p="cue-out"></g><g data-p="flying"></g>
- ${board(1212, 180)}<path data-p="line" fill="none" stroke="#149bb0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><g data-p="dot">${at(0, 0, item[id]!(), 0.62)}</g>${guide}<g class="kislap" data-p="kislap"><g class="bob">${kislap()}</g></g>`
+ <g data-p="things"></g><g data-p="drum">${CONTAINER[id]}</g></g>${at(1206, 646, halo(0, -60, 180, 'mango', 0.6) + `<g class="kid" data-p="kid">${kid(costume, photo)}</g>`, 1.3)}<g data-p="cue-in"></g><g data-p="cue-out"></g><g data-p="flying"></g>
+ <g class="prop">${board(1212, 180)}<path data-p="line" fill="none" stroke="#149bb0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><g data-p="dot">${at(0, 0, item[id]!(), 0.62)}</g></g>${guide}<g class="kislap" data-p="kislap"><g class="bob">${kislap()}</g></g>`
 
 // ---------- the island map ----------
 export const PLACES = [{ x: 330, y: 560 }, { x: 560, y: 330 }, { x: 830, y: 560 }, { x: 1060, y: 330 }, { x: 1290, y: 560 }]

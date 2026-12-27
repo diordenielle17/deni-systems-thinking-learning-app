@@ -26,7 +26,7 @@ export const kislap = () => `<circle r="74" cy="26" fill="url(#kGlow)"/><g trans
 
 /** Her avatar: one full costume with a round opening. Her photo, or a drawn face, goes inside. */
 export function kid(costume: Costume, photo?: string) {
-  const legs = P('M-34 6 L-30 62 L-8 62 L-6 14Z', 'boot') + P('M34 6 L30 62 L8 62 L6 14Z', 'boot')
+  const legs = P('M-34 6 L-30 62 L-8 62 L-6 14Z', 'boot') + `<g class="legR">${P('M34 6 L30 62 L8 62 L6 14Z', 'boot')}</g>`
   const arm = (t: 'coat' | 'capiz' | 'mango' | 'frog') => `<g class="armL">${P('M-38 -36 C-62 -26 -70 -8 -66 6 C-60 14 -50 10 -48 2 C-46 -8 -40 -14 -30 -18Z', t)}</g><g class="armR">${P('M38 -36 C62 -26 70 -8 66 6 C60 14 50 10 48 2 C46 -8 40 -14 30 -18Z', t)}</g>`
   const body = (t: 'coat' | 'capiz' | 'mango' | 'frog') => P('M-46 22 C-44 -30 -30 -58 0 -58 C30 -58 44 -30 46 22 C20 32 -20 32 -46 22Z', t)
   const hood = 'M-52 -98 C-52 -160 52 -160 52 -98 C52 -40 -52 -40 -52 -98Z'

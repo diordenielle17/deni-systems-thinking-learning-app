@@ -2,7 +2,7 @@ import type { Player } from '../app/save'
 import { random } from '../engine/sim'
 import { wayOf, type Level } from '../levels/types'
 import { ask, freshStory, makePlan, storyQuestion, type Question } from './plan'
-import { grade, QUESTIONS, STEPS, type Run } from './run'
+import { grade, planOf, QUESTIONS, start, STEPS, type Run } from './run'
 
 const MIN = 60_000
 export const HOUR = 60 * MIN, WEEK = 7 * 24 * HOUR
@@ -30,13 +30,19 @@ export function freshSeed(level: Level, p: Pick<Player, 'results' | 'stories'>, 
   return seed
 }
 
+/** Every place she has met, oldest first, with the one in a play she has not finished. */
+export const seen = (level: Level, p: Pick<Player, 'stories' | 'run'>): string[] => (p.run && past(p.run, 'reason') ? [...p.stories, planOf(level, p.run).story] : p.stories)
+
+/** A new play: other answers than last time, and a place she has not met for the longest time. */
+export const newRun = (level: Level, p: Player, roll: () => number): Run => start(level, freshSeed(level, p, roll), seen(level, p))
+
 /** One easy picture question in a place she has not seen for the longest time, with a new answer. */
-export function remind(level: Level, p: Pick<Player, 'results' | 'stories' | 'reminders'>, seed: number): { story: string; q: Question } {
+export function remind(level: Level, p: Pick<Player, 'results' | 'stories' | 'reminders' | 'run'>, seed: number): { story: string; q: Question } {
   const r = random(seed), last = p.results.at(-1)
   const avoid = last?.seed === undefined ? null : wayOf(makePlan(level, last.seed, []).happen.flows)
   let q = storyQuestion(r)
   for (let i = 0; i < 50 && wayOf(q.flows) === avoid; i++) q = storyQuestion(r)
-  return { story: freshStory(level.stories, [...p.stories, ...p.reminders.map((x) => x.story)]), q: ask(q.flows, r) }
+  return { story: freshStory(level.stories, [...p.reminders.map((x) => x.story), ...seen(level, p)]), q: ask(q.flows, r) }
 }
 
 /** Closes a finished play and keeps what a grown-up may want to know. */

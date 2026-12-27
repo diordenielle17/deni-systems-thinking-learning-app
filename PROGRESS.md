@@ -44,4 +44,18 @@ Step 2: automatic checks, then chapter 3 level B at finished quality.
 - Built: engine, chapter 3 level B with all steps, log-in, clothes, photo, map, reminder, Find 3 ways, What if cards, friends to place, idea book, end screen, a small grown-up page, offline copy, automatic checks, child-reviewer agent.
 - Decision: back within 30 minutes in the middle of a level goes straight to the same place, without a new selfie. After an hour or more she gets the reminder question.
 - Decision: the two what-goes-in-and-out sentences were shortened to fit 8 words: "More goes out than in. Down!" The brief's own phrase has 10.
-- Next: wild-child run at small and tablet size, reviewer, smoothness, time of one play, then show the parent. Not pushed: the repository is public.
+- The parent said "push it anyway": the branch is pushed while the repository is public, notes included. No photos, names or addresses are in it.
+- One whole play takes about 1.5 to 2 minutes plus her thinking time.
+
+### Fix loop, round 1 (child-reviewer, 27 Dec 2026)
+Nothing stopped play. 13 confusing and 9 small problems. Each has a test in `tests/truth.spec.ts` or `tests/kit.ts`, written before the fix.
+- The right card was brighter for a moment before she answered. A new step now never shows a frame of the old one.
+- The replay used her last faucets for the whole film, so water could rise with more going out. It now starts just before her last turn and shows the faucets as they were (`src/flow/replay.ts`).
+- The replay no longer says "One in, one out. Same!". That gave away the next question. The brief does not ask for it there.
+- The question or goal always comes back after a hint. The mark comes only after the scene has played.
+- Help after two misses shows in and out without a number, because a number could be false.
+- The reminder and the next play never use the same place. The reminder no longer says "Do you remember this?" about a place she has not seen.
+- What if cards now open a problem, not a ready answer. Left and right ways have their own pictures (carabao, flower).
+- Hear it again repeats the whole line and the story waits. The words jump a little when there is no sound.
+- New friends appear in free places only.
+Left as it is, on purpose: the second guess never has the same answer as the first, so an attentive child could rule one card out. The two "alone" questions do not have this.
