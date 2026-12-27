@@ -25,7 +25,7 @@ export class Game {
   constructor(readonly page: Page) {
     page.on('pageerror', (e) => this.errors.push(e.message))
     page.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !m.text().includes('Service Worker registration blocked')) this.errors.push(m.text()) })
-    page.on('request', (r) => { const u = new URL(r.url()); if (!['data:', 'blob:'].includes(u.protocol) && u.origin !== 'http://127.0.0.1:4173') this.outside.push(r.url()) })
+    page.on('request', (r) => { const u = new URL(r.url()); if (!['data:', 'blob:'].includes(u.protocol) && u.origin !== (process.env.KISLAP_HOME ?? 'http://127.0.0.1:4173')) this.outside.push(r.url()) })
   }
   async open(data?: Save | string, { at = NOW, voice = true } = {}) {
     await this.page.clock.install({ time: at })

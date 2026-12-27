@@ -63,8 +63,11 @@ export async function say(text: string, signal?: AbortSignal): Promise<void> {
     signal?.addEventListener('abort', stop); job = j; begin(j)
   })
 }
-/** Says her name with the sound a grown-up chose. The clock ends it, so log-in never gets stuck. */
-export async function greet(h: { audio: string; ms: number }) { hush(); if (soundOn() && playClip(h.audio)) await wait(h.ms + 250) }
+/** Says her name with the sound a grown-up chose. The clock ends it, so the story never gets stuck. */
+export async function greet(h: { audio: string; ms: number }, signal?: AbortSignal) {
+  hush(); if (signal?.aborted || !soundOn() || !playClip(h.audio)) return
+  signal?.addEventListener('abort', stopClip, { once: true }); await wait(h.ms + 150, signal); signal?.removeEventListener('abort', stopClip)
+}
 let extra: Promise<void> | null = null
 /** Done when a line she asked to hear again has ended. The story waits for this before its next line. */
 export const settled = async () => { while (extra) await extra }

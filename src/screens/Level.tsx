@@ -9,7 +9,7 @@ import type { HitId } from '../app/hits'
 import type { Player, Sticker } from '../app/save'
 import { firefly, notYet, right as rightSound, press as pressSound, tune } from '../app/sound'
 import { Art, hearAgain, icon, Mark, pokeSound, room, Stage, Tap, useSize } from '../app/ui'
-import { hush, say, settled, wait } from '../app/voice'
+import { greet, hush, say, settled, wait } from '../app/voice'
 import { stories } from '../levels/stories'
 import { wayOf, type Flows, type Level, type Way } from '../levels/types'
 import { askWhy, WAYS } from '../flow/plan'
@@ -58,6 +58,9 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
   /** Changes the screen only while this step is still open. */
   const shower = useCallback((sig: AbortSignal) => (p: Partial<Ui>) => { if (!sig.aborted) setUi((u) => ({ ...u, ...p })) }, [])
   const speak = useCallback(async (line: string, sig: AbortSignal, pics = '') => { await settled(); if (sig.aborted) return; shower(sig)({ line, pics }); await say(line, sig) }, [shower])
+  /** Her name and then the praise, for the big moments only. Never while a question waits: calling her would break her thinking. */
+  const [hello] = useState(player.hello)
+  const cheer = useCallback(async (line: string, sig: AbortSignal, pics = '') => { await settled(); if (sig.aborted) return; shower(sig)({ line, pics }); if (hello) await greet(hello, sig); await speak(line, sig, pics) }, [hello, shower, speak])
   /** Small talk that anything newer may stop: hints, praise, and then the question or the goal again. */
   const chatter = useCallback((f: (sig: AbortSignal) => Promise<unknown>) => {
     const sig = stop.current?.signal; if (!sig || sig.aborted) return
@@ -145,7 +148,7 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
         d.onTick = null; d.running = false; d.on('busy', false); d.on('paused', true); d.point(null)
         if (sig.aborted) return
         chat.current?.abort(); show({ phase: 'watch' }); rightSound(); d.play('duckIn', 'hop'); d.play('kid', 'hop')
-        await speak(en.didIt, sig)
+        await cheer(en.didIt, sig)
         const part = whatMattered(m.way, trace)
         if (!sig.aborted) act({ do: 'did', flows: d.flows, trace: part.map((x) => x.v), open: part.map((x) => [x.l, x.r]) })
       } else if (step === 'see' && d) {
@@ -189,7 +192,7 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
     }
     void go()
     return () => { ac.abort(); hush() }
-  }, [run.step, key, scene, level, plan, act, shower, speak, chatter, home, task, taskPics])
+  }, [run.step, key, scene, level, plan, act, shower, speak, cheer, chatter, home, task, taskPics])
 
   const next = () => { hush(); pressSound(); log(`next ${run.step}`); act({ do: 'next' }) }
 
@@ -200,7 +203,7 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
     const q = question(level, now.current)!, step = run.step, good = card === q.right, d = drum.current, t = tale.current, show = shower(sig)
     show({ phase: 'show', line: task, pics: taskPics, mark: undefined, hint: false })
     const after = act({ do: 'answer', card }), misses = after.misses[step] ?? 0
-    const praise = async (line: string, pics: string) => { rightSound(); show({ mark: 'right' }); await speak(line, sig, pics) }
+    const praise = async (line: string, pics: string, big = false) => { rightSound(); show({ mark: 'right' }); await (big ? cheer : speak)(line, sig, pics) }
     // Show first, mark second: she sees the result with her own eyes before the mark appears.
     if (d && (step === 'guess0' || step === 'guess1')) {
       const g = plan.guesses[step === 'guess0' ? 0 : 1]!
@@ -209,11 +212,11 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
     } else if (d && step === 'reason') {
       const did = after.did ?? { in: 1, out: 1 }
       d.on('hush', false); d.on('paused', false); await d.trail(sig)
-      if (good && !sig.aborted) await praise(level.phrase[wayOf(did)], pic(wayOf(did)))
+      if (good && !sig.aborted) await praise(level.phrase[wayOf(did)], pic(wayOf(did)), true)
     } else if (t) {
       const f = step === 'happen' ? plan.happen.flows : plan.change.choices[card]!
       t.fill(stories[plan.story]!.start); t.cue(f); await t.run(2, sig)
-      if (good && !sig.aborted) await praise(reason(f, wayOf(f)), pic(wayOf(f)))
+      if (good && !sig.aborted) await praise(reason(f, wayOf(f)), pic(wayOf(f)), step === 'change')
     }
     if (sig.aborted) return
     if (good) return show({ phase: 'done' })
@@ -281,10 +284,10 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
       if (now.current.ways.includes(key)) { notYet(); return lead(en.oldWay, pic('same')) }
       const own = !(lock.current && performance.now() < lock.current.until)
       const n = act({ do: 'way', key }); onIdea(key, own); firefly(); d.play('duckIn', 'hop'); d.play('kid', 'hop')
-      chatter(async (s) => { await speak(key === level.secret ? en.secret : en.newWay, s, wayPic(key)); if (n.ways.length === level.waysToFind && !s.aborted) tune(); await home(s) })
+      chatter(async (s) => { await (n.ways.length === level.waysToFind ? cheer : speak)(key === level.secret ? en.secret : en.newWay, s, wayPic(key)); if (n.ways.length === level.waysToFind && !s.aborted) tune(); await home(s) })
     }
     return () => { d.onTick = null }
-  }, [run.step, scene, act, onIdea, speak, chatter, home, level, task, taskPics])
+  }, [run.step, scene, act, onIdea, speak, cheer, chatter, home, level, task, taskPics])
   const whatIf = (w: Level['whatIfs'][number]) => {
     setWhat(false); const d = drum.current; if (!d) return
     pressSound(); log(`what-if ${w.id}`); d.set(w.set, 0.5); d.setLine([0.5]); lock.current = { id: w.lock, until: performance.now() + 14000 }

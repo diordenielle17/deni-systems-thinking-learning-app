@@ -92,5 +92,7 @@ Nothing stopped play. 1 confusing and 6 small problems were left. No reviewer ha
 - The privacy scan still refuses every recording in the project. It now knows the computer-made lines by their exact fingerprint.
 - A computer listened to all lines and understood 74 of 75. "Carabao" is the one it does not know. A person must listen.
 - Kislap can say her name at log-in. A grown-up adds the sound once in "For grown-ups". It is kept like the photo: on the device only, never in the project, erased with the player.
-- Her name is not said during questions, because calling her would break her thinking.
+- Her name is not said during questions, because calling her would break her thinking. It comes before the big praise, four times in a play: "You did it!", the right reason, the last new-place question, and the third way. A test keeps it out of every question.
+- Still open: nothing nice happens after she explains out loud. A thank-you line needs the grown-up's yes. It must not sound like a mark, because the app cannot hear her.
+- The grown-up finds the voice too robotic. A more human free voice is being looked for.
 - On a slow connection the first line waits for the voice, at most 4 seconds.

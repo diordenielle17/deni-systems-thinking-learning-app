@@ -1,5 +1,5 @@
 // Her name is private, so these tests use a plain beep in its place.
-import { expect, NOW, player, save, test, type Game } from './kit'
+import { expect, NOW, player, runAt, save, test, type Game } from './kit'
 const beep = (seconds: number) => { const rate = 8000, n = Math.round(rate * seconds), b = Buffer.alloc(44 + n * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(Math.sin(i / 3) * 9000), 44 + i * 2); return b }
 const hello = { audio: beep(1.1).toString('base64'), ms: 1100 }
 const listen = (g: Game) => g.page.addInitScript(() => { const w = window as unknown as { played: number[] }; w.played = []; const p = AudioBufferSourceNode.prototype, go = p.start; p.start = function (...a) { if (!this.loop) w.played.push(Math.round(this.buffer!.duration * 1000)); return go.apply(this, a as []) } })
@@ -20,4 +20,21 @@ test('with the sound off, or a broken sound, log-in goes straight on', async ({ 
 test('the sound of her name can be removed, and goes when the player is erased', async ({ game }) => {
   await game.open(save({ duck: player({ hello }) })); await enter(game); await game.page.locator('[data-id=hello-remove]').click(); expect((await game.saved()).players.duck!.hello).toBeUndefined(); await choose(game, 'name.wav', beep(1)); await expect(game.page.locator('[data-id=hello-play]')).toBeVisible()
   await game.page.locator('[data-id=erase-duck]').click(); await game.page.locator('[data-id=erase-duck]').click(); expect(await game.page.evaluate(() => Object.values(localStorage).join())).not.toContain('hello'); game.clean()
+})
+
+/** Her name is 1100 ms in these tests. Writes down the step and the phase in which it starts. */
+const NAME = 1100
+const watch = (g: Game) => g.page.addInitScript((name) => { const w = window as unknown as { at: string[]; order: number[] }; w.at = []; w.order = []; const p = AudioBufferSourceNode.prototype, go = p.start; p.start = function (...a) { if (!this.loop) { const ms = Math.round(this.buffer!.duration * 1000), e = document.querySelector<HTMLElement>('.level'); w.order.push(ms); if (ms === name) w.at.push(`${e?.dataset.step ?? 'login'} ${e?.dataset.phase ?? ''}`.trim()) } return go.apply(this, a as []) } }, NAME)
+const named = async (g: Game) => { await g.page.waitForTimeout(150); return g.page.evaluate(() => (window as unknown as { at: string[] }).at) }
+test('her name comes with the big praise, and never while a question waits', async ({ game }) => {
+  await watch(game); await game.open(save({ duck: player({ hello, run: runAt('why') }) })); await game.login(); await game.go(1600)
+  for (let i = 0; i < 20 && (await game.step()) !== 'yours'; i++) await game.playStep(i % 2)
+  expect(await game.step()).toBe('yours'); expect(await named(game)).toEqual(['login', 'try watch', 'reason show', 'change show']); game.clean()
+})
+test('her name comes with the third way she finds, not with every way', async ({ game }) => {
+  await watch(game); await game.open(save({ duck: player({ hello, run: { ...runAt('yours'), ways: ['1-1-0'] } }) })); await game.login(); await game.until('play'); await game.touch('right'); await game.go(6000); await named(game)
+  expect((await game.run())!.ways).toHaveLength(2); expect(await named(game)).toEqual(['login']); await game.touch('left'); await game.touch('rain'); await game.go(6000); expect((await game.run())!.ways).toHaveLength(3); expect(await named(game)).toEqual(['login', 'yours play']); game.clean()
+})
+test('without a sound of her name the praise is the same as before', async ({ game }) => {
+  await watch(game); await game.open(save({ duck: player({ run: runAt('reason') }) })); await game.login(); await game.playStep(); expect(await named(game)).toEqual([]); expect(await game.step()).not.toBe('reason'); game.clean()
 })
