@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Kislap's island plan</title>
+<meta name="claude:search" content="A one-page plan for a children's learning game about how things connect, set on a small Philippine island. It shows two playable art styles for the same water drum scene, a set of picture shapes with body moves that stand in for hard words, and the build steps. For the parent, not the child.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Andika;font-weight:400;src:url(andika-400.woff2) format("woff2")}
+@font-face{font-family:Andika;font-weight:700;src:url(andika-700.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b2229);--ink:light-dark(#14272d,#eaf4f1);--soft:light-dark(#4c6169,#a9c4c4);--line:light-dark(#cfdcdc,#28474f);--mango:#ffb83d;--red:light-dark(#c8264a,#ff8fa3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16.5px/1.55 Andika,"Trebuchet MS",sans-serif;overflow-x:clip}
+.band{padding:clamp(30px,4.5vw,60px) max(5vw,18px)}.in{max-width:1180px;margin:auto}
+h1{font-size:clamp(31px,5vw,48px);line-height:1.08;margin:0 0 12px}h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 10px}h3{font-size:20px;margin:0 0 4px;line-height:1.25}
+p{margin:0 0 12px;max-width:66ch}a{color:inherit}
+#look{background:#0c3a47;color:#f4fbf8}
+#look .two{display:grid;gap:30px;margin-top:22px}@media(min-width:880px){#look .two{grid-template-columns:1fr 1fr}}
+iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:18px;background:#0a2a33;margin-bottom:12px}
+.big{display:inline-block;background:var(--mango);color:#2b1a05;font-weight:700;text-decoration:none;padding:11px 18px;border-radius:12px;min-height:46px}
+.pick{background:var(--mango);color:#2b1a05}.pick p{margin:0 0 8px;max-width:74ch}
+#words{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 18px;margin:24px 0 18px;padding:0;list-style:none}
+#words svg{width:92px;height:92px;display:block;margin-bottom:8px;overflow:visible}#words b{display:block;font-size:19px;line-height:1.2}#words span{color:var(--soft);font-size:15px;line-height:1.4;display:block}
+.cols{display:grid;gap:26px 44px}@media(min-width:760px){.cols{grid-template-columns:1fr 1fr}}
+dl{margin:0}dt{font-weight:700;margin-top:14px}dd{margin:0;max-width:62ch}
+ol.steps{list-style:none;padding:0;margin:18px 0 0;counter-reset:s}ol.steps li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:12px;padding:11px 0;border-top:1px solid var(--line)}ol.steps li::before{content:counter(s);font-weight:700;font-size:21px;line-height:1.3}
+ol.steps li.now{border-top:3px solid var(--mango)}
+.rule{border-top:1px solid var(--line)}a:focus-visible{outline:3px solid var(--mango);outline-offset:3px}
+</style></head><body>
+<section class="band" id="look"><div class="in"><h1>Pick the look of Kislap's island</h1>
+<p>Same water drum, two art styles. Tap a faucet, tap the cloud, then tap the firefly to see what is connected. This page is for you. Please do Story A with her before she sees it.</p>
+<div class="two"><article><iframe name="embed" src="scene-a.html" title="Morning paper island, playable scene"></iframe><h3>A. Morning paper island</h3><p>Cut sheets of paper in morning light, with a banig mat and a nipa hut. Bright and calm, and easiest to see outdoors.</p><a class="big" href="scene-a.html">Open A full size</a></article>
+<article><iframe name="embed" src="scene-b.html" title="Lantern lagoon, playable scene"></iframe><h3>B. Lantern lagoon</h3><p>Everything is a paper lantern on a bamboo raft at sunset. A part that has water glows. A part without water goes dark.</p><a class="big" href="scene-b.html">Open B full size</a></article></div></div></section>
+<section class="band pick"><div class="in"><h2>I recommend B, the lantern lagoon</h2>
+<p>In B, the light teaches. She can see what is working and what has stopped before anyone says a word. In A, the scene has to turn grey before the trail stands out.</p>
+<p>B also fits her love of stage lights and songs. Its weak points are that it is harder to see in strong sun, and it changes your "morning light" rule: her play would run from sunset into night. A is a good choice if she will mostly play outdoors.</p></div></section>
+<section class="band"><div class="in"><h2>One shape for each hard word</h2>
+<p>Each idea has one shape that never changes, so she can follow without reading. She sees the shape while the thing happens on the island, hears the word, and copies the move. Only then does the shape appear in a question.</p>
+<ul id="words"></ul>
+<p>The first level uses only seven of these: in, out, up, down, same, too full and guess. The shapes also differ in outline, so they work without color. The body moves are my own idea, chosen because she loves gymnastics. We will see if they help her.</p></div></section>
+<section class="band rule"><div class="in cols"><div><h2>What she loves, in the game</h2><dl>
+<dt>Gymnastics</dt><dd>Kislap's glowing trail moves like a gymnast's ribbon. "Same" is a balance beam. Each hard word has a safe body move.</dd>
+<dt>Toca Boca</dt><dd>At the end of each level she gets an open play place, like a dollhouse. She can move, color and name everything, with no wrong answers. Every character also reacts when she pokes it.</dd>
+<dt>KPop Demon Hunters</dt><dd>Friends who win together with songs and light. Each link plays one note, and a full circle plays the whole tune. In the last chapter the island gives a lantern concert, and if one part is missing, the song has a hole in it. All songs and characters are our own, and nothing is scary.</dd></dl></div>
+<div><h2>What changes from your brief</h2><dl>
+<dt>English first</dt><dd>The app is built so Filipino and Bisaya can be added later without rebuilding it.</dd>
+<dt>Short words on screen</dt><dd>She can read a few, so buttons may show one short word. Voice and pictures still do all the work.</dd>
+<dt>You beside her</dt><dd>Help as much as you like, except in "New place". Please stay quiet there, or "got it alone" will not be true.</dd>
+<dt>Samsung A54 and tablets</dt><dd>I took "open in tabs" to mean tablets. It will also open in a normal browser tab. Please correct me if you meant something else.</dd>
+<dt>No selfie in the first test</dt><dd>A private Claude page blocks the camera, the microphone and offline use. She will use a drawn face until we choose a web address together.</dd>
+<dt>Ten minutes may be too short</dt><dd>Login, selfie and nine parts is a lot. I will time the first level. If it runs long, I suggest asking for a selfie once a day, not at every login.</dd></dl></div></div></section>
+<section class="band rule"><div class="in"><h2>The build, one step at a time</h2><p>I stop after each step and wait for your yes.</p><ol class="steps">
+<li class="now"><div><b>Now.</b> You do Story A with her on paper, then choose A or B.</div></li>
+<li><div><b>One finished level:</b> the water drum, chapter 3 level B. It has sound, picture login, saving, the reminder and "Find 3 ways". I set up automatic checks first.</div></li>
+<li><div><b>She plays it, and you watch quietly.</b> We continue only if she finishes it, explains why in her own words, and asks to play again another day.</div></li>
+<li><div><b>The grown-up area,</b> with her results, your voice recordings and backups.</div></li>
+<li><div><b>The rest of chapter 3, then one early test of chapter 4,</b> the hardest idea. Then chapters 1 and 2.</div></li>
+<li><div><b>The rest of chapter 4, chapter 5 and the island concert</b> that joins everything.</div></li>
+<li><div><b>Final check,</b> with a Grade 1 teacher and another child if possible.</div></li></ol></div></section>
+<script src="kit.js"></script><script>{
+const c={ink:'currentColor',water:'#35b8c4',hill:'#7cc96a',pop:'#ff9e2c',paper:'var(--bg)'};
+const W=[['in','In','Hug your tummy'],['out','Out','Push both hands away'],['up','Up','Stretch tall on your toes'],['down','Down','Squat down low'],['same','Same','Balance on one foot'],['spill','Too full','Open your arms wide'],['guess','Guess','Tap your head'],['need','They need each other','Hold hands'],['then','And then what?','Step, step, step'],['round','Comes back around','Turn in one circle'],['wait','Wait for it','Freeze like a statue'],['miss','Something is missing','Look under your hand']];
+document.getElementById('words').innerHTML=W.map(([k,w,m])=>`<li><svg viewBox="0 0 100 100" aria-hidden="true">${WORD[k](c)}</svg><b>${w}</b><span>${m}</span></li>`).join('');
+}</script></body></html>

@@ -1,0 +1,40 @@
+# Progress
+
+Read BRIEF.md and this file at the start of every session.
+
+## Where we are
+Step 1 of 7. Waiting for the parent to (1) do Story A on paper and (2) choose art direction A or B.
+
+## Answers to the four questions (27 Dec 2026)
+1. Device: Samsung A54, held sideways, and "tabs" (taken to mean tablets; it also runs in a normal browser tab).
+2. Language: English only for now. Keep Filipino and Bisaya possible without a rebuild.
+3. Reading: some short words. A grown-up sits beside her. Voice and pictures must still carry everything.
+4. Loves: gymnastics, Toca Boca (confirmed), KPop Demon Hunters. Original characters and music only.
+
+## Decisions
+- Picture words: one fixed shape for each hard idea, plus a safe body move (parent's request). Shapes live in design/step1/kit.js (WORD).
+- Kislap's trail moves like a gymnast's ribbon. Each link plays one note.
+- Recommended art: B, Lantern lagoon. It changes the "morning light" rule, so it needs the parent's yes.
+- Every tap must survive a sliding finger, a long press, a fast double tap and a second resting finger. Every character reacts when poked.
+
+## Open points
+- The GitHub repository is PUBLIC. Nothing is pushed until the parent makes it private.
+- sample-level.html was never attached.
+- A private Claude page cannot use the camera, microphone or offline mode, so the first test uses a drawn face.
+- The full flow may run longer than 10 minutes. Time it in step 2.
+- Suggested and not yet approved: a gymnast costume; a selfie once a day instead of at every login.
+
+## Tools
+- Frontend Design plugin: works. Playwright plugin: works (opened a page, tapped, read the console).
+
+## Files
+- design/step1/: plan page, two art scenes, paper stories, child-test.cjs
+- Child test: `cd design/step1 && python3 -m http.server 8124`, then `NODE_PATH=$(npm root -g) node child-test.cjs`
+
+## Child test, 27 Dec 2026
+Found and fixed 14 problems in each art scene: sliding and double-tapping fingers; tap areas under 96 px; friends that did not react; happy faces with too little water; no invitation when idle; no turn-the-phone picture; easy to leave by accident; duck hidden when the drum is full. All 74 checks pass (50 short, 24 wild, 1,000 random touches per scene).
+A second resting finger also works now (the first test for that was wrong, so the old behaviour is unproven).
+Not tested: a real Samsung A54, the phone's own voice, a real child.
+
+## Next
+Step 2: automatic checks, then chapter 3 level B at finished quality.
