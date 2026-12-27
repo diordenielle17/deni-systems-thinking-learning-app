@@ -23,6 +23,7 @@ export const en = {
   didIt: 'You did it!',
   look: 'Look what you did!',
   tell: 'Why did that happen? Tell us!',
+  thanks: 'Thank you for telling me!',
   why: 'Which picture shows why?',
   goal: { up: 'Make it go up. Which one?', same: 'Keep it the same. Which one?', down: 'Make it go down. Which one?' } satisfies Record<Way, string>,
   know: { up: 'More in. Up! Stretch up tall!', same: 'The same. Stand on one foot!', down: 'More out. Down! Go down low!' } satisfies Record<Way, string>,

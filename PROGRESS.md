@@ -88,11 +88,11 @@ Nothing stopped play. 1 confusing and 6 small problems were left. No reviewer ha
 - Next: Story A on paper first, then step 3 (she plays, the grown-up stays quiet).
 
 ### Voice and name (28 Dec 2026)
-- The grown-up asked for a voice, so she can also play when nobody can read aloud. All 75 lines are now spoken by a computer voice inside the app, also offline. Which voice (1, 2 or 3) is still open. Changing it means one run of `npm run voice -- --all`.
+- The grown-up asked for a voice, so she can also play when nobody can read aloud. All lines are now spoken by a computer voice inside the app, also offline. Which voice (1, 2 or 3) is still open. Changing it means one run of `npm run voice -- --all`.
 - The privacy scan still refuses every recording in the project. It now knows the computer-made lines by their exact fingerprint.
-- A computer listened to all lines and understood 74 of 75. "Carabao" is the one it does not know. A person must listen.
+- A computer listened to all lines and understood all but one. "Carabao" is the one it does not know. A person must listen.
 - Kislap can say her name at log-in. A grown-up adds the sound once in "For grown-ups". It is kept like the photo: on the device only, never in the project, erased with the player.
-- Her name is not said during questions, because calling her would break her thinking. It comes before the big praise, four times in a play: "You did it!", the right reason, the last new-place question, and the third way. A test keeps it out of every question.
-- Still open: nothing nice happens after she explains out loud. A thank-you line needs the grown-up's yes. It must not sound like a mark, because the app cannot hear her.
+- Her name is not said during questions, because calling her would break her thinking. It comes before the big praise, five times in a play: "You did it!", the thank-you after she explains, the right reason, the last new-place question, and the third way. A test keeps it out of every question.
+- After she explains out loud, Kislap says "Thank you for telling me!" (the grown-up said yes). It is a thank-you and never a mark, because the app cannot hear her.
 - The grown-up finds the voice too robotic. A more human free voice is being looked for.
 - On a slow connection the first line waits for the voice, at most 4 seconds.

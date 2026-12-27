@@ -194,6 +194,12 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
     return () => { ac.abort(); hush() }
   }, [run.step, key, scene, level, plan, act, shower, speak, cheer, chatter, home, task, taskPics])
 
+  /** She told why, out loud. The app cannot hear her, so this thanks her for telling and never says that it was right. */
+  const thank = async () => {
+    const sig = stop.current?.signal, d = drum.current; if (ui.phase !== 'tell' || !sig || sig.aborted) return
+    hush(); pressSound(); log('next tell'); shower(sig)({ phase: 'watch' }); d?.play('duckIn', 'hop'); d?.play('kid', 'hop')
+    await cheer(en.thanks, sig, pic('talk')); if (!sig.aborted) act({ do: 'next' })
+  }
   const next = () => { hush(); pressSound(); log(`next ${run.step}`); act({ do: 'next' }) }
 
   const answer = async (card: number) => {
@@ -326,7 +332,7 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
       {tray && <div className="tray">{Object.entries(STICKERS).map(([k, f]) => <Tap key={k} id={`add-${k}`} label={`Add ${k}`} on={() => { if (player.stickers.length < 8) { pressSound(); onStickers([...player.stickers, { k, ...freeSpot(box.current!, player.stickers), c: 0 }]) } setTray(false) }}><Art html={svg(at(50, 54, f(), 0.52))} /></Tap>)}</div>}
       {what && <div className="what" onPointerUp={(e) => { if (e.target === e.currentTarget) setWhat(false) }}>{level.whatIfs.map((w) => <Tap key={w.id} id={`if-${w.id}`} label={w.line} on={() => whatIf(w)}><Art html={w.id === 'dry' ? pic('in', 0) : w.id === 'wet' ? pic('in', 2) : svg(shape.out(1) + at(118, 46, carabao(), 0.19), '0 0 150 100')} /><span className="txt">{w.line}</span></Tap>)}</div>}
     </>}
-    {ui.phase === 'tell' && <div className="acts"><Tap id="go" label="I said it" className="round go" on={next}><Art html={svg(shape.talk())} /></Tap></div>}
+    {ui.phase === 'tell' && <div className="acts"><Tap id="go" label="I said it" className="round go" on={() => void thank()}><Art html={svg(shape.talk())} /></Tap></div>}
     {ui.phase === 'done' && run.step !== 'yours' && <div className="acts" style={{ right: r.side + 14 }}>
       {run.step === 'see' && <Tap id="again" label="Watch again" className="round quiet" on={() => setTurn(turn + 1)}><Art html={icon.again} /></Tap>}
       <Tap id="go" label="Go on" className="round go" on={next}><Art html={icon.go} /></Tap></div>}

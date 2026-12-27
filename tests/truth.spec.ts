@@ -1,5 +1,5 @@
 // Words, pictures, water and marks must always tell the same truth, and nothing may give an answer away.
-// Every test here began as a problem that a reviewer reproduced on 27 Dec 2026.
+// Every test here began as a problem that a reviewer or the grown-up found.
 import { ch3b } from '../src/levels/ch3b'
 import { planOf, STEPS, type Run, type Step } from '../src/flow/run'
 import { wayOf } from '../src/levels/types'
@@ -161,4 +161,8 @@ test('the reminder shows the answer in its words box, not a question', async ({ 
   await game.open(save({ duck: player({ lastSeen: NOW - 26 * 3600_000, run: runAt('place'), ideas: FOUR }) })); await game.login(); await game.touch('no-photo'); await game.until('ask'); const before = await game.page.locator('.say .pics').innerHTML(); await game.touch('card-0'); for (let i = 0; i < 80 && !(await game.page.locator('.mark').count()); i++) await game.go(100)
   expect(await game.page.locator('.say .pics').innerHTML()).not.toBe(before)
 })
-
+test('after she explains out loud, Kislap thanks her and does not mark her', async ({ game }) => {
+  await game.open(save({ duck: player({ run: runAt('tell') }) })); await game.login(); await game.until('tell'); await game.touch('go')
+  expect(await game.page.locator('.say').innerText()).toContain('Thank you for telling me!'); expect(await game.has('go'), 'one touch is enough').toBe(false); expect(await game.page.locator('.mark').count(), 'the app cannot hear her, so there is no check mark').toBe(0)
+  await game.go(4000); expect(await game.step()).toBe('reason'); game.clean()
+})

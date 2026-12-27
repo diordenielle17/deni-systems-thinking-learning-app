@@ -73,7 +73,7 @@ export class Game {
   async playStep(misses = 0) {
     const s = await this.step()
     if (s === 'try') return this.tryIt()
-    if (s === 'tell') { await this.until('tell'); return this.touch('go') }
+    if (s === 'tell') { await this.until('tell'); await this.touch('go'); for (let i = 0; i < 30 && (await this.step()) === 'tell'; i++) await this.go(300); return expect(await this.step(), 'after the thank-you the next question comes').toBe('reason') }
     if (s === 'yours') { await this.until('play'); await this.go(2500); await this.touch('go'); await this.go(3000); return this.touch('go') }
     const q = question(ch3b, (await this.run())!)
     if (q) {

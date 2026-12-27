@@ -104,6 +104,11 @@
   "ms": 1784,
   "sha256": "90246ed9b44be647d5af758f3f0683e13a775b94e2c19c7153e09549ff0be720"
  },
+ "Thank you for telling me!": {
+  "file": "thank-you-for-telling-me.mp3",
+  "ms": 1415,
+  "sha256": "283fc612578d5305710590339201f0e8b8a9cbbf30fb874a4cf47e5d583b7592"
+ },
  "Which picture shows why?": {
   "file": "which-picture-shows-why.mp3",
   "ms": 1449,

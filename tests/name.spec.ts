@@ -29,7 +29,7 @@ const named = async (g: Game) => { await g.page.waitForTimeout(150); return g.pa
 test('her name comes with the big praise, and never while a question waits', async ({ game }) => {
   await watch(game); await game.open(save({ duck: player({ hello, run: runAt('why') }) })); await game.login(); await game.go(1600)
   for (let i = 0; i < 20 && (await game.step()) !== 'yours'; i++) await game.playStep(i % 2)
-  expect(await game.step()).toBe('yours'); expect(await named(game)).toEqual(['login', 'try watch', 'reason show', 'change show']); game.clean()
+  expect(await game.step()).toBe('yours'); expect(await named(game)).toEqual(['login', 'try watch', 'tell watch', 'reason show', 'change show']); game.clean()
 })
 test('her name comes with the third way she finds, not with every way', async ({ game }) => {
   await watch(game); await game.open(save({ duck: player({ hello, run: { ...runAt('yours'), ways: ['1-1-0'] } }) })); await game.login(); await game.until('play'); await game.touch('right'); await game.go(6000); await named(game)
