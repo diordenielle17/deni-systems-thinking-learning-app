@@ -97,3 +97,9 @@ Nothing stopped play. 1 confusing and 6 small problems were left. No reviewer ha
 - The first voice (Kokoro) sounded too robotic. The grown-up chose "voice A" (Qwen3-TTS). A new line takes about a minute. In a new cloud session `npm run voice` first downloads about 10 GB, a few minutes.
 - One sound outside the project, such as her name: `scripts/voice.py <home> voice --say "..." file.mp3`. Never save it in the project.
 - On a slow connection the first line waits for the voice, at most 4 seconds.
+
+### Design check (28 Dec 2026)
+- Checked with the ui-ux-pro-max rules at phone and tablet size: button sizes, gaps, word sizes, contrast, names for buttons, motion. The look stays as approved.
+- Fixed, each with a test in `tests/design.spec.ts`: a fast double touch on "Erase" wiped a player; the sound button touched the first picture on a phone; buttons did not keep clear of a phone's camera hole; hints kept blinking when the device asks for less motion.
+- The new voice left long gaps between short sentences, so one step was 10.5 s of only watching. The voice maker now shortens gaps to 0.35 s.
+- Left on purpose: pinch zoom is off, so her fingers cannot zoom the game by accident.

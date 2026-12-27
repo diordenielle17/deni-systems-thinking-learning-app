@@ -15,6 +15,8 @@ Approved by the parent on 27 Dec 2026 (direction B). The island is made of glowi
 
 **Motion** Water moves the way the effect goes. The trail flies along each working link, one note per link. When she thinks, a veil dims the scene and decoration stops. Reduced motion is respected. Nothing flashes.
 
+**Room** Buttons stay at least 8 px apart, also from the sound button, and clear of the camera hole of a phone. A "yes, erase" never takes the place of the button that was just touched.
+
 **Sound** Notes and water are made in the browser, soft triangle notes, no files. Water gets louder when more water moves.
 **Voice** Built into the app, one small file per line in `voice/en`, made by `npm run voice`: Qwen3-TTS (free, Apache 2.0). Chosen by the grown-up on 28 Dec 2026: "voice A", a warm young mother reading a picture book at bedtime. `voice/kislap.flac` is the sample that every line follows, computer-made from the words in `voice/kislap.json`. If the voice does not load, the device's own voice reads. Local words are written the way they sound in `scripts/voice.py` (ka-ra-BAO). No real person's recording is ever kept in the project.
 
