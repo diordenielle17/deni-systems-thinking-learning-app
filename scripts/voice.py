@@ -10,7 +10,7 @@ sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
 assert sha(root / who['file']) == who['sha256'], 'the voice sample is not the one that was chosen'
 name = lambda t: re.sub(r'[^a-z0-9]+', '-', t.lower()).strip('-')
 # Local words are written the way they sound, so the stress is right: ka-ra-BAO. Other spellings are tried when one is not understood.
-SAY = [lambda t: t.replace('arabao', 'arabow'), lambda t: t, lambda t: t.replace('arabao', 'ara-bow')]
+SAY = [lambda t: t.replace('Carabao', 'Kara Bao'), lambda t: t.replace('Carabao', 'Kara Bow'), lambda t: t]
 spoken = lambda t, go: SAY[go % 3](t).replace(' 3 ', ' three ')
 torch.set_num_threads(max(1, min(4, os.cpu_count() or 1) - ('--quiet' in sys.argv)))
 voice = Qwen3TTSModel.from_pretrained(str(home / 'model'), device_map='cpu', dtype=torch.bfloat16)
@@ -18,7 +18,9 @@ sample = voice.create_voice_clone_prompt(ref_audio=str(root / who['file']), ref_
 d = next((home / 'asr').glob('*/*-encoder.int8.onnx')).parent; p = next(d.glob('*-tokens.txt')).name.replace('-tokens.txt', '')
 ear = sherpa_onnx.OfflineRecognizer.from_whisper(encoder=str(d / f'{p}-encoder.int8.onnx'), decoder=str(d / f'{p}-decoder.int8.onnx'), tokens=str(d / f'{p}-tokens.txt'), num_threads=2)
 SAME = {'0': 'none', '1': 'one', '2': 'two', '3': 'three', 'to': 'two', 'too': 'two', 'flour': 'flower', 'caribou': 'carabao'}
-words = lambda t: [SAME.get(w, w) for w in re.findall(r"[a-z0-9']+", t.lower())]
+# The computer that listens does not know the word carabao and writes what it hears.
+local = lambda t: re.sub(r'\b[ck]arr?a[ -]?(bao|bau|bow|bowe)\b', 'carabao', t.lower())
+words = lambda t: [SAME.get(w, w) for w in re.findall(r"[a-z0-9']+", local(t))]
 def heard(f):
     with tempfile.NamedTemporaryFile(suffix='.wav') as w:
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(f), '-ar', '16000', w.name], check=True); a, rate = sf.read(w.name, dtype='float32')

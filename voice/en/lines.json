@@ -1,8 +1,9 @@
 {
  "Hello! Touch your picture.": {
   "file": "hello-touch-your-picture.mp3",
-  "ms": 1591,
-  "sha256": "bc1624e8660f9ba989ef8b673c86727b68f6bae25091d722541b1661711b3f70"
+  "ms": 1783,
+  "voice": "dea76126",
+  "sha256": "e5138b13b479bda0d1a7b088b1216cbc3469fcceffcd5634bed506a51556e58c"
  },
  "Hello again!": {
   "file": "hello-again.mp3",
@@ -14,47 +15,55 @@
   "file": "pick-your-clothes.mp3",
   "ms": 949,
   "voice": "dea76126",
-  "sha256": "5540f32f19ec72ab31aa6091892fe60080b1e1a254b24d999a9372df7254d1fe"
+  "sha256": "a0cffd51755ba8e53ebb86b5368c25a71c44801a472499c9e110669e21474e27"
  },
  "Show me your face today!": {
   "file": "show-me-your-face-today.mp3",
-  "ms": 1415,
-  "sha256": "594c20454f9b8f92872d99872ea7e604cf76812fcdc8cd0968c05fe65e2344ee"
+  "ms": 1289,
+  "voice": "dea76126",
+  "sha256": "3b4cfb10d7af0ebfc0a834d6098b35b32d33a164bdc00001b8ad7c997878b195"
  },
  "Move your face. Then touch the check.": {
   "file": "move-your-face-then-touch-the-check.mp3",
-  "ms": 2187,
-  "sha256": "375684738b301717c76e4578cbe799757c76d73e6e8bb27c81d98609894e83ef"
+  "ms": 2751,
+  "voice": "dea76126",
+  "sha256": "6f1d393838f3fbe077489b402fdaa6d2edef82f576bbd0972bd7078f31dc650a"
  },
  "Touch the glowing drum!": {
   "file": "touch-the-glowing-drum.mp3",
-  "ms": 1378,
-  "sha256": "63d69463d722d1483924bce77dfeb3dcdd2be0aff260258355ee96a7cd417132"
+  "ms": 1375,
+  "voice": "dea76126",
+  "sha256": "937b4cc03eca9a93f21d2aaf87d75355325be1536877f3b1f0596098bd5076ab"
  },
  "This one is still sleeping.": {
   "file": "this-one-is-still-sleeping.mp3",
-  "ms": 1604,
-  "sha256": "00819e38416243a8ee92aafa1b11fdcc79208d4e49410941518b38174098b5ee"
+  "ms": 1473,
+  "voice": "dea76126",
+  "sha256": "bae29a45532ee201dd6844d6f39ef4387c86a9738e036413d3355b327c42ec01"
  },
  "The island is sleeping. Good night!": {
   "file": "the-island-is-sleeping-good-night.mp3",
-  "ms": 2210,
-  "sha256": "b03e617009822348f3ffc08b37c5e5eb8afc971bd6753089255bb63269ae77ff"
+  "ms": 2230,
+  "voice": "dea76126",
+  "sha256": "c112ea30beea95e4391eb64d2b1fe923f5ae940785a7219d69262e68eee7c7ad"
  },
  "Play it again, or go on?": {
   "file": "play-it-again-or-go-on.mp3",
-  "ms": 1661,
-  "sha256": "1e8af1ae66070067aa13dbcd490101d092e2fd317d97ffa056dc720c58a85ea8"
+  "ms": 2015,
+  "voice": "dea76126",
+  "sha256": "0c52781a48bc8ceafb71d636e4d05d21a3454d14d3009ee7b20c6a52307d252f"
  },
  "What will the water do?": {
   "file": "what-will-the-water-do.mp3",
-  "ms": 1308,
-  "sha256": "89408e2c768c69b2188986200788f7e57dc50640754cb4591acbeba552ba9950"
+  "ms": 1403,
+  "voice": "dea76126",
+  "sha256": "69d64daa44a293bd73b339ec1e0e41eb1ef5098ec9c49d9e5b8083895443b909"
  },
  "How many in? How many out?": {
   "file": "how-many-in-how-many-out.mp3",
-  "ms": 1719,
-  "sha256": "464720011e1a171d5f41e6232fc92f54e5b55330e3cff506e9d94dfa56463583"
+  "ms": 2498,
+  "voice": "dea76126",
+  "sha256": "72264eb74b33069a7da8dc63f573a2a9285331f6d38aa8f3662809a04b2529af"
  },
  "Not yet. Look!": {
   "file": "not-yet-look.mp3",
@@ -64,13 +73,15 @@
  },
  "Help the duck reach the star!": {
   "file": "help-the-duck-reach-the-star.mp3",
-  "ms": 1647,
-  "sha256": "9292103a44b64cd6a61206437bda61d7186418e47914d5e10c3fda87ff0695ff"
+  "ms": 1734,
+  "voice": "dea76126",
+  "sha256": "82ddbea3f691b8a7c38cdf4569681db1a9c46d00faf783081e3af32acc0efa57"
  },
  "Make the duck stay still!": {
   "file": "make-the-duck-stay-still.mp3",
-  "ms": 1444,
-  "sha256": "6c2ea1f40e9c0d6e9b6bc4921784b6892aca2ebdc8634c87c4e5e304bf6affd3"
+  "ms": 1445,
+  "voice": "dea76126",
+  "sha256": "4b5d6cc0c48e26e51322b7310b5b879a2509dade7deb70deba2cb433ca0fab34"
  },
  "Touch a faucet.": {
   "file": "touch-a-faucet.mp3",
@@ -110,53 +121,63 @@
  },
  "Why did that happen? Tell us!": {
   "file": "why-did-that-happen-tell-us.mp3",
-  "ms": 1784,
-  "sha256": "90246ed9b44be647d5af758f3f0683e13a775b94e2c19c7153e09549ff0be720"
+  "ms": 2416,
+  "voice": "dea76126",
+  "sha256": "ee400a7ae9c6b1f130c9f7c3abefd27336e8c97fce31954c67d8eeacd89b3103"
  },
  "Thank you for telling me!": {
   "file": "thank-you-for-telling-me.mp3",
-  "ms": 1415,
-  "sha256": "283fc612578d5305710590339201f0e8b8a9cbbf30fb874a4cf47e5d583b7592"
+  "ms": 1122,
+  "voice": "dea76126",
+  "sha256": "27e7f9da7ed2622fd236c2dca450047a4c8322bfb9c61f5b7bb09257749521d3"
  },
  "Which picture shows why?": {
   "file": "which-picture-shows-why.mp3",
-  "ms": 1449,
-  "sha256": "5727888386b7d102e52e3b3c259e9b3cd44fddcabafa14eb41099ce901544b85"
+  "ms": 1700,
+  "voice": "dea76126",
+  "sha256": "9c9d54bb6c2f3bddf2beb4e396dc35512b89b5752ab0b6538f500df9e99fc922"
  },
  "Make it go up. Which one?": {
   "file": "make-it-go-up-which-one.mp3",
-  "ms": 1700,
-  "sha256": "cbd13b054674f5a35f879a1774242f5379d2e4cfc9dabd1e7d375db9ce216254"
+  "ms": 2153,
+  "voice": "dea76126",
+  "sha256": "69c062b610b68fcf18a89caa5195a8df669c48d087f64dcd5563147780ccbc9b"
  },
  "Keep it the same. Which one?": {
   "file": "keep-it-the-same-which-one.mp3",
-  "ms": 1850,
-  "sha256": "8d4d40725162d5061703c080b9289ed7eade98eca8300aa3d02d76fbb0a12fff"
+  "ms": 1929,
+  "voice": "dea76126",
+  "sha256": "4859d407b64aaad20bbb59261a03b90c840b70f0154789c40a1f273e329dad23"
  },
  "Make it go down. Which one?": {
   "file": "make-it-go-down-which-one.mp3",
-  "ms": 1821,
-  "sha256": "f1d0207dc2201ed96a60f6660431c4e1669072e4f28383fff93be47b58a091ca"
+  "ms": 2091,
+  "voice": "dea76126",
+  "sha256": "9e7d75ca091f35c129f88492de8cc4cf7b028bba7af9a215046f843b6935ba8d"
  },
  "More in. Up! Stretch up tall!": {
   "file": "more-in-up-stretch-up-tall.mp3",
-  "ms": 2003,
-  "sha256": "995928dae034bffeed05eb49b9524f8786658b8b3d4cf6c657033c88e2fc4de1"
+  "ms": 3153,
+  "voice": "dea76126",
+  "sha256": "5ff23a447bff266189d8f5deb7cb2ce8adfe8d03ec76ee75d3a02d7552da6011"
  },
  "The same. Stand on one foot!": {
   "file": "the-same-stand-on-one-foot.mp3",
-  "ms": 1913,
-  "sha256": "1d2ca56aaa28ac6e34267eb9abf5f19b54f0e6e2b44df85db210d4cf693987a8"
+  "ms": 2287,
+  "voice": "dea76126",
+  "sha256": "6bfb5653d85b86b2d9c94f7b3fd3cf80068420da7e138b8d1d9f349560215cab"
  },
  "More out. Down! Go down low!": {
   "file": "more-out-down-go-down-low.mp3",
-  "ms": 1907,
-  "sha256": "6a44d1b4e251530cdb0ce2af46d577de2a8f80b8ed6a4a26ebbc1eeb9d1f9cb6"
+  "ms": 3030,
+  "voice": "dea76126",
+  "sha256": "ebea93f18b68733b1ddf5cb81c57547e89415a48c704e902985bf3af67d529de"
  },
  "Find 3 ways to keep it the same.": {
   "file": "find-3-ways-to-keep-it-the-same.mp3",
-  "ms": 2039,
-  "sha256": "c082e2a7e8c45f454e6f4f7fb54e7b561b1cd0c684c3cce6e501dca0e58b83dc"
+  "ms": 2031,
+  "voice": "dea76126",
+  "sha256": "fe5847966406628edbee78d764d8f22fea5f67321e627274a1d78caeec3d68c0"
  },
  "That is a new way!": {
   "file": "that-is-a-new-way.mp3",
@@ -166,13 +187,15 @@
  },
  "You know this one. Try a new way!": {
   "file": "you-know-this-one-try-a-new-way.mp3",
-  "ms": 2048,
-  "sha256": "77d521906dce3851da519197dd00e40e34febe53606abee38d83bc0bd5891cb5"
+  "ms": 2483,
+  "voice": "dea76126",
+  "sha256": "891a8daf6e3b7571f7287bcf9ca10d72f47dc2ac2669bb779580dbbbbf94c832"
  },
  "A secret way! None in, none out.": {
   "file": "a-secret-way-none-in-none-out.mp3",
-  "ms": 2346,
-  "sha256": "f1ec5a51e7b6d2f85a4c5328fe21ff94a910f3b91f690ab6bda745b9392ff1d0"
+  "ms": 2715,
+  "voice": "dea76126",
+  "sha256": "657ddc72ea660db406e70a13960f2bb387804cade0ca59fc01e8f317145174c4"
  },
  "You found three ways!": {
   "file": "you-found-three-ways.mp3",
@@ -188,13 +211,15 @@
  },
  "Tell me about your island.": {
   "file": "tell-me-about-your-island.mp3",
-  "ms": 1397,
-  "sha256": "e74ac584f2e48c2f3a65c4637d8737c550a019b2600448dd7a69d671a5fb4100"
+  "ms": 1461,
+  "voice": "dea76126",
+  "sha256": "5015406ef671da1f461d37c83e28c61fbd9a550a6cbe046094985a15c7940cf0"
  },
  "Now play with a real cup!": {
   "file": "now-play-with-a-real-cup.mp3",
-  "ms": 1566,
-  "sha256": "c948c10ab911cc4fa8d8b5c6b4d85c255b1fb1334ddea8a991b553006d916984"
+  "ms": 1512,
+  "voice": "dea76126",
+  "sha256": "f29409c4fe40d502dac0053cafe5258ab9cd601de9217712ebb77f81f03a5faa"
  },
  "These are your ideas.": {
   "file": "these-are-your-ideas.mp3",
@@ -204,29 +229,33 @@
  },
  "Your ideas will live here.": {
   "file": "your-ideas-will-live-here.mp3",
-  "ms": 1602,
-  "sha256": "f5334636dbc789fab1959615a5db95f1a05e5a4177ca4b5e560ed60245687318"
+  "ms": 1471,
+  "voice": "dea76126",
+  "sha256": "923f36b064620d11b3daecc9e1951feacd3b75c295240130961ca1a6e0fbd5ec"
  },
  "More goes in than out. Up!": {
   "file": "more-goes-in-than-out-up.mp3",
-  "ms": 1888,
-  "sha256": "7d8603590b1d4499e5fb8d9caab2da121961d53f18bcc756e082c2c9b781c9bb"
+  "ms": 2268,
+  "voice": "dea76126",
+  "sha256": "2dec8e62e15a20990aa9db208bb0887e66512f4daaa51b5e49161b1225918d57"
  },
  "Same in, same out. It stays the same!": {
   "file": "same-in-same-out-it-stays-the-same.mp3",
-  "ms": 2659,
-  "sha256": "a4ed91bcc817ef5a01ccd63d43f84b81e97178ec3c4015b84118fe0b3f2f5d3e"
+  "ms": 3290,
+  "voice": "dea76126",
+  "sha256": "563bff037347ec0a5d2251466cdcdbe88d6287d0544db37ac780f360c0220b3a"
  },
  "More goes out than in. Down!": {
   "file": "more-goes-out-than-in-down.mp3",
-  "ms": 2094,
-  "sha256": "ac2f26dbe229fb993089193599f28bfaa44b6f8dc738078aa2998916807006a2"
+  "ms": 2303,
+  "voice": "dea76126",
+  "sha256": "fbf310e7ad3fb76cc7bc8ba9306001d728b2c64a73ddee2ed9a5fe060142f60f"
  },
  "Carabao wants a bath.": {
   "file": "carabao-wants-a-bath.mp3",
-  "ms": 1373,
+  "ms": 1419,
   "voice": "dea76126",
-  "sha256": "a379d963209585a01c4535f1728afc7574d1c219ac3ccb11ee26ffa4f46674fd"
+  "sha256": "10aed1d0d8b1b9f022aacffd3b6eec09ad5b0aa3a405bf0ad8519e86f170d46c"
  },
  "Flower wants water.": {
   "file": "flower-wants-water.mp3",
@@ -236,8 +265,9 @@
  },
  "No water, no bath! Help me watch.": {
   "file": "no-water-no-bath-help-me-watch.mp3",
-  "ms": 2264,
-  "sha256": "324160b7402d388d23b7ed27ea664deab4255e63d9c0f6a5a0defae8e7336275"
+  "ms": 3177,
+  "voice": "dea76126",
+  "sha256": "2bf93998dcf4ab4b52f529cf6fd594ed4ecac607a11f77770cb02acfe49b540c"
  },
  "Rain goes in.": {
   "file": "rain-goes-in.mp3",
@@ -253,113 +283,135 @@
  },
  "What if it never rains?": {
   "file": "what-if-it-never-rains.mp3",
-  "ms": 1433,
-  "sha256": "121ec98a56c926c340769f3c6667ce66eae3f404e4ed6d8878e116bcd3d664be"
+  "ms": 1486,
+  "voice": "dea76126",
+  "sha256": "ca4472bebcd9f1cad111e645298ee338d3fb3396ce2a803485f8d6d5cbbc7b1d"
  },
  "What if it rains a lot?": {
   "file": "what-if-it-rains-a-lot.mp3",
-  "ms": 1478,
-  "sha256": "a5bae08b4a31f04502483511320b7cbea7cc5b8f7cfe66c9e915d91c750571df"
+  "ms": 1364,
+  "voice": "dea76126",
+  "sha256": "f0570bbcc879931ee568eec8212f58cc8505a9c50a430eab986237dfa2db9bad"
  },
  "What if the bath never stops?": {
   "file": "what-if-the-bath-never-stops.mp3",
-  "ms": 1674,
-  "sha256": "1133e3bb7502b0d9237ffa16e2b89cf991f30ce5d9b564e151948b9f3e6caa9d"
+  "ms": 1797,
+  "voice": "dea76126",
+  "sha256": "a8d275cb8d0e3f0ef654aeab3925a3bfe27efc01fe5ffca52809fa203d0e4645"
  },
  "Now cookies! They go in and out too.": {
   "file": "now-cookies-they-go-in-and-out-too.mp3",
-  "ms": 2294,
-  "sha256": "a0c4ae140580c8a13323eb02c928cab6a8a590f1fbf519e4ecfef5ee3bde6443"
+  "ms": 2375,
+  "voice": "dea76126",
+  "sha256": "0eeabc13d71a6a074b7891a66150b66c255a6528fcdd4a146d51cef81d062ff5"
  },
  "What will happen to the cookies?": {
   "file": "what-will-happen-to-the-cookies.mp3",
-  "ms": 1608,
-  "sha256": "40079756eae1d732df552555b0098e64d0bd3b8cc260d5054c38b87ffe4d84ad"
+  "ms": 1485,
+  "voice": "dea76126",
+  "sha256": "7012970d80b62defdc25fed616fb9e9346922457235c56c600aa8f5b60a3b052"
  },
  "Now a jeepney! Ducks get on and off.": {
   "file": "now-a-jeepney-ducks-get-on-and-off.mp3",
-  "ms": 2471,
-  "sha256": "374ade70a40a4e11656305126e974e6a5a8582516160ee6c520172b3d83cee62"
+  "ms": 2812,
+  "voice": "dea76126",
+  "sha256": "11a256133d6656abdd411a627b014458c08c3bd988998899653a88c5090fd7d9"
  },
  "What will happen to the ducks?": {
   "file": "what-will-happen-to-the-ducks.mp3",
-  "ms": 1462,
-  "sha256": "19e1c5c61d07a94b14f3bd123bfba9340864979a5138d70044452c559d43f49c"
+  "ms": 1437,
+  "voice": "dea76126",
+  "sha256": "64443bbab26ba17cc72cb68ae1443d14e50ec808dff46c16f558bdfe04916995"
  },
  "Now shells! We find some and give some.": {
   "file": "now-shells-we-find-some-and-give-some.mp3",
-  "ms": 2269,
-  "sha256": "455150f7e72d096857bce486744475840b55a985f0f1fd892b94785c06be0fd2"
+  "ms": 3191,
+  "voice": "dea76126",
+  "sha256": "bccc04de4287953f47be6187efea2535e51ee9bb9284dcbfeddc469347e82e6a"
  },
  "What will happen to the shells?": {
   "file": "what-will-happen-to-the-shells.mp3",
-  "ms": 1481,
-  "sha256": "b28d8b92d467acfc4ce380a66f6f671fc13f0147f396c6b382862f1af0877e06"
+  "ms": 1460,
+  "voice": "dea76126",
+  "sha256": "74e5bc70d5d0edefe95911b0c241a9c9a33f078ebb58006b6bef21e8673a5740"
  },
  "Now eggs! The hen lays, we take.": {
   "file": "now-eggs-the-hen-lays-we-take.mp3",
-  "ms": 2166,
-  "sha256": "295b3f12c98ae2c5c892f3dabc08b8b17fcfd05fa288f0ffa62ea074e5e82ecb"
+  "ms": 2991,
+  "voice": "dea76126",
+  "sha256": "0e7096008832b79bab86ee4fffc9a70ce832279e87bc5a92e12cba96ee4bfced"
  },
  "What will happen to the eggs?": {
   "file": "what-will-happen-to-the-eggs.mp3",
-  "ms": 1480,
-  "sha256": "95197e6c08da2b1fd8765ceca17919a3943fe3cd63fd84d5e6bedbb686e38081"
+  "ms": 1332,
+  "voice": "dea76126",
+  "sha256": "174d1054b4f456c83643ec9ae8e46175ccaf226432a592b6cfea61b6ca55cccc"
  },
  "Now toys! They go in and out too.": {
   "file": "now-toys-they-go-in-and-out-too.mp3",
-  "ms": 2141,
-  "sha256": "1c3ba6ebcfa0ef01d565dbaa34cbdd14c40e29f15284f970ea82c6ed3f99d6ad"
+  "ms": 2798,
+  "voice": "dea76126",
+  "sha256": "6dee4f9c63528c5491caab6800586224c9559b61382410d02885fd233ed60441"
  },
  "What will happen to the toys?": {
   "file": "what-will-happen-to-the-toys.mp3",
-  "ms": 1500,
-  "sha256": "324cb28f5938ab1b3313faf484387ddcd337336b5d9346ca3c14e9fae397b17c"
+  "ms": 1578,
+  "voice": "dea76126",
+  "sha256": "c2a5e11c58532bc6867dbc8f658ac501452acae269a707020f9231254e143569"
  },
  "None in, none out. Same!": {
   "file": "none-in-none-out-same.mp3",
-  "ms": 1713,
-  "sha256": "e688a841ad3d5225c940b60cdef1ea1da73d6271b3e3bf62ef719d2b6a7bc81b"
+  "ms": 2270,
+  "voice": "dea76126",
+  "sha256": "5d3c217b8745036922759885870fd223f01e9771890a2070afa82512f69e7382"
  },
  "None in, one out. Down!": {
   "file": "none-in-one-out-down.mp3",
-  "ms": 1664,
-  "sha256": "4d1fac4a0aca542d7822dfad56809ea13477d02981f9a1cc29eb7e15bdd2653a"
+  "ms": 2377,
+  "voice": "dea76126",
+  "sha256": "453b714827998b6555a2ff3c41834a1f4ac61ded3a5bbee6ff4cbf47e5640d51"
  },
  "None in, two out. Down!": {
   "file": "none-in-two-out-down.mp3",
-  "ms": 1719,
-  "sha256": "81068fb5ccf821b529a453875aff62869ecd30ddd1c9a20ae45b77b8fdaf5574"
+  "ms": 2421,
+  "voice": "dea76126",
+  "sha256": "f5c2fa07312e815981ea30561aeb692db0f8b3f326ab77edec35fd1671198855"
  },
  "None in, three out. Down!": {
   "file": "none-in-three-out-down.mp3",
-  "ms": 1749,
-  "sha256": "cf457de082ff312b48b78579cb4e1a7a0037e7ba461149163b06ae961a898a1d"
+  "ms": 2301,
+  "voice": "dea76126",
+  "sha256": "8924891f81f8603fdcf2b8ae9c658a806600b485ad88df95ca86a4bff2f5d2c3"
  },
  "One in, none out. Up!": {
   "file": "one-in-none-out-up.mp3",
-  "ms": 1714,
-  "sha256": "04b92eda2e0fc3282b9bd5ed931c72acd8e1c6833122ba8533d5cbd4587817ab"
+  "ms": 2764,
+  "voice": "dea76126",
+  "sha256": "a759d2bef59ab086e5fa5f71b6da0365f2a12d2a39cff7474e3fca81ce795b66"
  },
  "One in, one out. Same!": {
   "file": "one-in-one-out-same.mp3",
-  "ms": 1763,
-  "sha256": "fb8a9278bda3b271733f31115a2da0f5302121ba1d45b4adb50bb1ba9c139a46"
+  "ms": 2247,
+  "voice": "dea76126",
+  "sha256": "772b0618a56d82a7b639f5e14700032a82cc9d655fe599bb0784f5d1a5eec845"
  },
  "One in, two out. Down!": {
   "file": "one-in-two-out-down.mp3",
-  "ms": 1720,
-  "sha256": "2a7c0e703b467157f7845cc211872e75f0091be3ded4c9d1572d561bfc332bd9"
+  "ms": 2210,
+  "voice": "dea76126",
+  "sha256": "a9b8010f8d02ab10b307c4f368b8ced0f436bc5f7054002bd9470855985954c2"
  },
  "One in, three out. Down!": {
   "file": "one-in-three-out-down.mp3",
-  "ms": 1712,
-  "sha256": "552483d2fa5314b4174f5113aaa05b4c6990434e00ed7cd845839c5402c05aff"
+  "ms": 2646,
+  "voice": "dea76126",
+  "sha256": "35410b1c5c01aa58e51332f441d3d722f13cb09fc81ce325802adbea54e8ab72"
  },
  "Two in, none out. Up!": {
   "file": "two-in-none-out-up.mp3",
-  "ms": 1684,
-  "sha256": "59946fb72283b47d78a55a3db4b69794bed9caa3822f5b54ed28a533cc8f12bb"
+  "ms": 2434,
+  "voice": "dea76126",
+  "sha256": "00b17552de6b52849b58ee8c6c65ae60ed56954e26c833fa10d07eec527c65f9"
  },
  "Two in, one out. Up!": {
   "file": "two-in-one-out-up.mp3",
@@ -369,32 +421,38 @@
  },
  "Two in, two out. Same!": {
   "file": "two-in-two-out-same.mp3",
-  "ms": 1691,
-  "sha256": "531d0ba99623f6c1e941ef6a351786c1ed7bbf45f3608b65dfb09093d750ed66"
+  "ms": 2184,
+  "voice": "dea76126",
+  "sha256": "ad1c9ef69af50aa2b7f15b1c198b434a2cdbdbacbe872b91bdf598600c5c656c"
  },
  "Two in, three out. Down!": {
   "file": "two-in-three-out-down.mp3",
-  "ms": 1664,
-  "sha256": "996824f5e1fc4028c01ef920fe229c65881d1958246877062d4f4b3ad96db66d"
+  "ms": 3023,
+  "voice": "dea76126",
+  "sha256": "bf456a707c0b71ac59c2b2a3af3c7586ab117883364a7061b46fa1df867823e3"
  },
  "Three in, none out. Up!": {
   "file": "three-in-none-out-up.mp3",
-  "ms": 1784,
-  "sha256": "637b22faba6a1d025966e5c933037bac6713c53f12b369effa3807abd1081876"
+  "ms": 2538,
+  "voice": "dea76126",
+  "sha256": "6a60e10705d2fc2ef8976cd180ca2657d21e4ad2f955ae20fb941f6a2cfe1d8f"
  },
  "Three in, one out. Up!": {
   "file": "three-in-one-out-up.mp3",
-  "ms": 1799,
-  "sha256": "966cfa9758fd2138d411f353cc5892be0085474e6d85b3db06198ad0d4f2e90d"
+  "ms": 2277,
+  "voice": "dea76126",
+  "sha256": "c62840acc8470c99c481e6b38d3040d8e9e49bc6ba220336fd3a56572abaadf2"
  },
  "Three in, two out. Up!": {
   "file": "three-in-two-out-up.mp3",
-  "ms": 1698,
-  "sha256": "5274caa3021089b7acc21fc0c29358240a2589dc84dde6865081fceffb202bb6"
+  "ms": 2360,
+  "voice": "dea76126",
+  "sha256": "9c36041fc9fbc6950e978d307935e57a79e7e1b093e7d6926bf3b0d13ac1207a"
  },
  "Three in, three out. Same!": {
   "file": "three-in-three-out-same.mp3",
-  "ms": 1892,
-  "sha256": "82421f516bfa0efb77ba2a98af6557c44727923e04de51c18b99ded75935e35e"
+  "ms": 2801,
+  "voice": "dea76126",
+  "sha256": "af3bf827947de1a95e009550b2c8174cda07396038f34598f4db9b347ceef8a9"
  }
 }
