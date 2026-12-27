@@ -59,3 +59,15 @@ Nothing stopped play. 13 confusing and 9 small problems. Each has a test in `tes
 - Hear it again repeats the whole line and the story waits. The words jump a little when there is no sound.
 - New friends appear in free places only.
 Left as it is, on purpose: the second guess never has the same answer as the first, so an attentive child could rule one card out. The two "alone" questions do not have this.
+
+### Fix loop, round 2 (27 Dec 2026)
+Nothing stopped play. Of the 22 fixes, the reviewer found 17 fixed or mostly fixed and 5 partly. 4 confusing and 7 small problems were left. Each has a test.
+- The reminder now never uses the place that an unfinished play will use later.
+- Touching go early in Find 3 ways no longer switches off the help. If she plays on, go asks for her story again.
+- After three ways nobody tells her to touch more faucets. Kislap only waves.
+- Upright: the picture of a new way fits, and the greeting does not cover her.
+- "What makes this?": the result now stands in the words box beside the question. The big card hid the flower's face.
+- Friends keep their whole body clear of the words. Three ducks fit on a card. A replay with very many turns runs slower, so nothing flashes.
+- A line she asks to hear again is finished before the story goes on.
+- Small phone: four ideas fit in the idea book without scrolling.
+

@@ -46,8 +46,11 @@ export async function say(text: string, signal?: AbortSignal): Promise<void> {
     signal?.addEventListener('abort', stop); job = j; begin(j)
   })
 }
+let extra: Promise<void> | null = null
+/** Done when a line she asked to hear again has ended. The story waits for this before its next line. */
+export const settled = async () => { while (extra) await extra }
 /** Hear it again: the whole line from its start. The story waits for it and never skips ahead. */
 export function again(text: string, signal?: AbortSignal) {
-  if (job?.text !== text) return void say(text, signal)
+  if (job?.text !== text) { const p: Promise<void> = say(text, signal).then(() => { if (extra === p) extra = null }); extra = p; return }
   job.u = undefined; cancel(); begin(job)
 }

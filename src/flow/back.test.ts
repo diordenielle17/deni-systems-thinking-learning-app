@@ -5,7 +5,7 @@ import { ch3b } from '../levels/ch3b'
 import { wayOf } from '../levels/types'
 import { comeBack, finish, freshSeed, HOUR, learned, remind, WEEK } from './back'
 import { makePlan } from './plan'
-import { start, type Run } from './run'
+import { planOf, start, STEPS, type Run } from './run'
 
 const T = 1_800_000_000_000
 const player = (x: Partial<Player> = {}): Player => ({ ...newPlayer(T), costume: 'frog', ...x })
@@ -43,4 +43,10 @@ describe('fresh questions', () => {
     const p = finish(player({ run: run('home') }), { ...run('home'), misses: { happen: 1 } }, 'toys', T)
     expect(p.run).toBeUndefined(); expect(p.results[0]).toMatchObject({ grade: 'help', story: 'toys', first: { happen: false, change: true } }); expect(learned(p)).toBe(true); expect(p.done).toEqual(['3B'])
   })
+})
+it('the reminder never uses the place that an unfinished play will use, at any step', () => {
+  for (let i = 1; i <= 400; i++) for (const step of STEPS.slice(0, 13)) {
+    const used = ch3b.stories.slice(0, i % 5), p: Player = { ...newPlayer(0), stories: used, run: { ...start(ch3b, i, used), step } }
+    expect(remind(ch3b, p, i * 7).story, `${step} ${i}`).not.toBe(planOf(ch3b, p.run!).story)
+  }
 })

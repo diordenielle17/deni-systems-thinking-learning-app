@@ -1,4 +1,5 @@
 // PICTURE WORDS. One idea = one shape, always the same, readable without colour. Each lives in a 100 x 100 box.
+import type { Way } from '../levels/types'
 import { carabao, flower } from './friends'
 import { at, CARD as c, many, star } from './paint'
 const drop = (x: number, y: number, k: number) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -14C9 -2 12 4 12 9A12 12 0 1 1 -12 9C-12 4 -9 -2 0 -14Z" fill="${c.water}" stroke="${c.ink}" stroke-width="${3 / k}"/>`
@@ -25,6 +26,9 @@ export type Shape = keyof typeof shape
 export const svg = (inner: string, box = '0 0 100 100') => `<svg viewBox="${box}" aria-hidden="true">${inner}</svg>`
 export const pic = (s: Shape, n?: number) => svg(s === 'in' || s === 'out' ? shape[s](n) : shape[s]())
 const mid = `<path d="M8 50h20" stroke="${c.ink}" stroke-width="7" stroke-linecap="round"/><path d="M24 36l22 14l-22 14z" fill="${c.ink}"/>`
+
+/** "What makes it go this way?" */
+export const whyPic = (w: Way) => pic('guess') + svg(mid, '0 0 50 100') + pic(w)
 
 /** One of her ways, from its key "rain-left-right". It also shows who gets the water, so no two ways look alike. */
 export const wayPic = (key: string) => {

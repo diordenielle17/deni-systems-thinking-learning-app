@@ -42,7 +42,9 @@ export function remind(level: Level, p: Pick<Player, 'results' | 'stories' | 're
   const avoid = last?.seed === undefined ? null : wayOf(makePlan(level, last.seed, []).happen.flows)
   let q = storyQuestion(r)
   for (let i = 0; i < 50 && wayOf(q.flows) === avoid; i++) q = storyQuestion(r)
-  return { story: freshStory(level.stories, [...p.reminders.map((x) => x.story), ...seen(level, p)]), q: ask(q.flows, r) }
+  // A play she has not finished keeps its place for later, so the reminder must not use it up.
+  const kept = p.run ? [planOf(level, p.run).story] : []
+  return { story: freshStory(level.stories, [...p.reminders.map((x) => x.story), ...p.stories, ...kept]), q: ask(q.flows, r) }
 }
 
 /** Closes a finished play and keeps what a grown-up may want to know. */

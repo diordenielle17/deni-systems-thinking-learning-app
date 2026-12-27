@@ -16,6 +16,9 @@ export function whatMattered(way: Way, all: Frame[]): Frame[] {
   return all
 }
 
+/** How often she turned a faucet. Many turns are shown a little slower, so nothing flashes. */
+export const turnsIn = (f: Frame[]) => f.filter((x, i) => i > 0 && (x.l !== f[i - 1]!.l || x.r !== f[i - 1]!.r)).length
+
 /** What she did, from the saved game. Older saves know the water but not the faucets. */
 export function framesOf(run: Pick<Run, 'did' | 'trace' | 'open'>): Frame[] {
   const did = run.did ?? { in: 1, out: 1 }, l = did.out > 0 ? 1 : 0, r = did.out > 1 ? 1 : 0

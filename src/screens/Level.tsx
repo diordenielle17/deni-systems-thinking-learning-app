@@ -3,17 +3,17 @@ import { ALL, camera, PLAY } from '../art/camera'
 import { carabao, item, kislap } from '../art/friends'
 import { at, many } from '../art/paint'
 import { drumScene, HITS, STICKERS, storyScene } from '../art/scenes'
-import { goesIn, goesOut, pic, shape, svg, wayPic } from '../art/words'
+import { goesIn, goesOut, pic, shape, svg, wayPic, whyPic } from '../art/words'
 import { DrumWorld, StoryWorld } from '../app/worlds'
 import type { HitId } from '../app/hits'
 import type { Player, Sticker } from '../app/save'
 import { firefly, notYet, right as rightSound, press as pressSound, tune } from '../app/sound'
 import { Art, hearAgain, icon, Mark, pokeSound, room, Stage, Tap, useSize } from '../app/ui'
-import { hush, say, wait } from '../app/voice'
+import { hush, say, settled, wait } from '../app/voice'
 import { stories } from '../levels/stories'
 import { wayOf, type Flows, type Level, type Way } from '../levels/types'
 import { askWhy, WAYS } from '../flow/plan'
-import { framesOf, whatMattered, type Frame } from '../flow/replay'
+import { framesOf, turnsIn, whatMattered, type Frame } from '../flow/replay'
 import { answered, move, planOf, question, STEPS, type Move, type Run } from '../flow/run'
 import { en, happen, reason } from '../words/en'
 
@@ -27,7 +27,7 @@ const QUIET = new Set(['guess0', 'guess1', 'tell', 'reason', 'happen', 'change']
 const KNOW: Record<Way, string> = { up: pic('in', 2) + pic('out', 1) + pic('up'), same: pic('in', 1) + pic('out', 1) + pic('same'), down: pic('in', 1) + pic('out', 2) + pic('down') }
 /** Three things in, one out: shown as pictures on a card. */
 export const pairCard = (story: string, f: Flows) => {
-  const row = (n: number, word: string) => svg(word + many(n, (i) => at(144 + i * 68, 50, item[story]!(), 1.3)), '0 0 320 100')
+  const row = (n: number, word: string) => svg(word + many(n, (i) => at(144 + i * 72, 50, item[story]!(), 1.2)), '0 0 340 100')
   return row(f.in, goesIn()) + row(f.out, goesOut())
 }
 const inOut = (f: Flows) => pic('in', f.in) + pic('out', f.out)
@@ -57,7 +57,7 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
   const act = useCallback((m: Move) => { const n = move(level, now.current, m); if (n !== now.current) { now.current = n; onRun(n) } return n }, [level, onRun])
   /** Changes the screen only while this step is still open. */
   const shower = useCallback((sig: AbortSignal) => (p: Partial<Ui>) => { if (!sig.aborted) setUi((u) => ({ ...u, ...p })) }, [])
-  const speak = useCallback(async (line: string, sig: AbortSignal, pics = '') => { if (sig.aborted) return; shower(sig)({ line, pics }); await say(line, sig) }, [shower])
+  const speak = useCallback(async (line: string, sig: AbortSignal, pics = '') => { await settled(); if (sig.aborted) return; shower(sig)({ line, pics }); await say(line, sig) }, [shower])
   /** Small talk that anything newer may stop: hints, praise, and then the question or the goal again. */
   const chatter = useCallback((f: (sig: AbortSignal) => Promise<unknown>) => {
     const sig = stop.current?.signal; if (!sig || sig.aborted) return
@@ -69,12 +69,14 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
     switch (run.step) {
       case 'guess0': case 'guess1': return [en.guess, pic('guess')]
       case 'try': return plan.mission.way === 'same' ? [en.still, pic('same')] : [en.star, '']
-      case 'reason': return [en.why, '']
+      // "What makes this?" The result stands beside the question, so nothing hides the scene.
+      case 'tell': return [en.tell, whyPic(wayOf(run.did ?? { in: 1, out: 1 }))]
+      case 'reason': return [en.why, whyPic(wayOf(run.did ?? { in: 1, out: 1 }))]
       case 'happen': return [happen(stories[plan.story]!.things), pic('guess')]
       case 'change': return [en.goal[plan.change.goal], pic(plan.change.goal)]
       default: return [en.yours, pic('same')]
     }
-  }, [run.step, plan])
+  }, [run.step, run.did, plan])
 
   // Each step has a small script. Leaving the step stops it at once.
   useEffect(() => {
@@ -93,7 +95,7 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
         done()
       } else if (step === 'look' && d) {
         d.setup({ in: 1, out: 0 }, 0.2); d.running = true; d.on('paused', false)
-        await wait(500, sig); show({ shapes: [pic('in', 1)] }); await speak(level.look[0]!.line, sig); await wait(900, sig)
+        await wait(500, sig); show({ shapes: [pic('in', 1)] }); await speak(level.look[0]!.line, sig); await wait(900, sig); await settled()
         if (sig.aborted) return
         d.set({ left: 1 }); d.play('kid', 'hop'); show({ shapes: [pic('in', 1), pic('out', 1)] }); await speak(level.look[1]!.line, sig); await wait(1300, sig)
         d.running = false; d.on('paused', true); done()
@@ -112,7 +114,7 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
         const c = () => d.state.controls, frame = (v: number): Frame => ({ v, l: c().left!, r: c().right! })
         // Remember every moment, with the faucets as they were, so the replay can tell the truth.
         const trace = [{ v: m.start, l: m.open > 0 ? 1 : 0, r: m.open > 1 ? 1 : 0 }]
-        let steady = 0, quiet = 0, beat = 0, seen = touched.current, nudges = 0, finished = false, edge = false
+        let steady = 0, quiet = 0, beat = 0, seen = touched.current, nudges = 0, finished = false, edge = false, spilling = false
         await new Promise<void>((end) => {
           sig.addEventListener('abort', () => end())
           d.onTick = (v, dt) => {
@@ -123,7 +125,9 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
             d.hold(steady / 3.5)
             if (seen !== touched.current) { seen = touched.current; quiet = 0; d.point(null) } else quiet += dt
             const at = d.edge
-            if (at && !edge) { quiet = Math.min(quiet, 3); chatter(async (s) => { await speak(at === 'full' ? en.spills : en.empty, s, at === 'full' ? pic('spill') : pic('out', 0)); await speak(task, s, taskPics) }) }
+            if (at && !edge) { quiet = Math.min(quiet, 3); spilling = true; chatter(async (s) => { await speak(at === 'full' ? en.spills : en.empty, s, at === 'full' ? pic('spill') : pic('out', 0)); if (!s.aborted) spilling = false; await speak(task, s, taskPics) }) }
+            // As soon as it is no longer true, the goal comes back.
+            if (!at && spilling) { spilling = false; chatter((s) => speak(task, s, taskPics)) }
             edge = !!at
             if (quiet > (nudges ? 10 : 7) && wayOf(f) !== m.way) {
               // After a while: first a wiggle, then a clear sign.
@@ -146,11 +150,11 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
         // It shows what she did and where the water went. The reason is still hers to find.
         const a = frames[0]!
         d.set({ rain: did.in, left: a.l, right: a.r }, a.v); d.setLine([a.v])
-        await speak(en.look, sig); d.on('paused', false); await d.replay(frames, 2200, sig); await d.trail(sig)
+        await speak(en.look, sig); d.on('paused', false); await d.replay(frames, Math.min(4200, 2200 + 250 * Math.max(0, turnsIn(frames) - 4)), sig); await d.trail(sig)
         show({ pics: pic(wayOf(did)) }); done()
       } else if (step === 'tell' && d) {
         d.recall(did.in, frames); d.on('hush', true)
-        await speak(en.tell, sig); show({ phase: 'tell' })
+        await speak(task, sig, taskPics); show({ phase: 'tell' })
       } else if (step === 'reason' && d) {
         d.recall(did.in, frames); d.on('hush', !me.tried.length)
         if (over) { show({ line: level.phrase[wayOf(did)], pics: pic(wayOf(did)), mark: 'right' }); return done() }
@@ -229,7 +233,7 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
     if (d && free && ui.phase === 'play' && (id === 'left' || id === 'right' || (id === 'rain' && run.step === 'yours'))) {
       touched.current++; log(`touch ${id}`)
       if (lock.current?.id === id && performance.now() < lock.current.until) { d.play(id === 'rain' ? 'cloud-1' : `wheel-${id}`, 'wiggle'); return pokeSound('duck') }
-      const v = d.state.controls[id]!; pressSound(); d.set({ [id]: id === 'rain' ? (v + 1) % 3 : v ? 0 : 1 }); return d.play('kid', 'hop')
+      const v = d.state.controls[id]!; pressSound(); d.set({ [id]: id === 'rain' ? (v + 1) % 3 : v ? 0 : 1 }); setTelling(false); return d.play('kid', 'hop')
     }
     if (QUIET.has(run.step) && ui.phase === 'ask') return
     pokeSound(id); const part = { duck: 'duckIn', cara: 'cara', flor: 'flor', kid: 'kid', left: 'wheel-left', right: 'wheel-right', rain: 'cloud-1' }[id]
@@ -239,19 +243,27 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
 
   // FIND 3 WAYS: a way counts when the water has really stayed the same for a moment.
   const ways = run.ways, away = useRef(false)
-  useEffect(() => { away.current = what || tray || telling; touched.current++ }, [what, tray, telling])
+  const told = useRef(false)
+  useEffect(() => { away.current = what || tray; told.current = telling; touched.current++ }, [what, tray, telling])
   useEffect(() => {
     const d = drum.current; if (run.step !== 'yours' || !d) return
-    let quiet = 0, seen = touched.current, asked = 0, edge = false
+    let quiet = 0, seen = touched.current, asked = 0, edge = false, spilling = false
     const home = (s: AbortSignal) => (now.current.ways.length < level.waysToFind ? speak(task, s, taskPics) : speak(en.allWays, s))
     const lead = (line: string, pics: string) => chatter(async (s) => { await speak(line, s, pics); await home(s) })
     d.onTick = (_, dt) => {
       if (seen !== touched.current || away.current) { seen = touched.current; quiet = 0 } else quiet += dt
-      const at = d.edge
-      if (at && !edge && !away.current) { quiet = 0; lead(at === 'full' ? en.spills : en.empty, at === 'full' ? pic('spill') : pic('out', 0)) }
-      edge = !!at
+      // While she tells about her island, nobody talks. After a quiet while the goal comes back.
+      if (told.current) { if (quiet > 18) { told.current = false; quiet = 0; chatter(home) } }
+      else if (!away.current) {
+        const at = d.edge
+        if (at && !edge) { quiet = 0; spilling = true; chatter(async (s) => { await speak(at === 'full' ? en.spills : en.empty, s, at === 'full' ? pic('spill') : pic('out', 0)); if (!s.aborted) spilling = false; await home(s) }) }
+        if (!at && spilling) { spilling = false; chatter(home) }
+        edge = !!at
+      }
       // A quiet while: show her a part she can touch. The first times soon, then rarely.
-      if (quiet > [9, 11][asked]! || quiet > 20) {
+      if (!told.current && (quiet > [9, 11][asked]! || quiet > 20)) {
+        // After three ways she may stop: Kislap only waves, and the go button glows.
+        if (now.current.ways.length >= level.waysToFind) { quiet = 0; asked = 2; return d.call() }
         const cloudy = asked % 2 === 1; quiet = 0; asked++
         d.play(cloudy ? 'cloud-1' : d.flows.in > d.flows.out && !d.state.controls.right ? 'wheel-right' : 'wheel-left', 'wiggle'); d.call()
         lead(cloudy ? en.cloud : en.faucet, svg(cloudy ? shape.cloud() : shape.faucet()))
@@ -284,7 +296,6 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
     : run.step === 'change' ? plan.change.choices.map((f) => ({ html: pairCard(plan.story, f), kind: 'stack' as const, label: `${f.in} in, ${f.out} out` }))
       : (run.step === 'happen' ? plan.happen : plan.guesses[run.step === 'guess0' ? 0 : 1]!).choices.map((w: Way) => ({ html: pic(w), kind: 'one' as const, label: w }))
   const rightCard = question(level, run)?.right
-  const did = run.did && wayOf(run.did)
   const at0 = STEPS.indexOf(run.step)
   return <div ref={box} className={`app level ${r.tall ? 'tall' : ''} ${ui.phase === 'ask' ? 'asking' : ''} ${ui.phase === 'done' && run.step === 'see' ? 'with-acts2' : ['done', 'tell'].includes(ui.phase) || run.step === 'yours' ? 'with-acts' : ''}`} data-step={run.step} data-phase={ui.phase} style={{ '--side': `${r.side}px`, '--bottom': `${r.bottom}px` } as React.CSSProperties}>
     <Stage scene={scene} focus={asks ? PLAY : ALL} cards={asks} night={night} svgRef={art} calm={(QUIET.has(run.step) && ui.phase !== 'show') || run.step === 'see'}
@@ -294,7 +305,6 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
     {run.step !== 'yours' && <div className="dots" aria-hidden="true">{STEPS.slice(0, 13).map((s, i) => <i key={s} className={i <= at0 ? 'on' : ''} />)}</div>}
     <Tap id="hear" label="Hear it again" className="round hear" on={() => hearAgain(ui.line, stop.current?.signal)}><Art html={icon.ear} /></Tap>
     {ui.line && <div className="say" style={tray ? { visibility: 'hidden' } : undefined}><div>{ui.pics && <Art className="pics" html={ui.pics} />}<span>{ui.line}</span></div></div>}
-    {(run.step === 'tell' || (run.step === 'reason' && ui.phase !== 'done')) && did && <Art className="result" html={pic(did)} />}
     {ui.shapes.length > 0 && <div className={`words ${run.step}`}>{ui.shapes.map((s, i) => <Art key={i} className="word" html={s} />)}</div>}
     {asks && <div className="cards">{cards.map((c, i) => {
       // A card looks the same, right or not yet, until the scene has played.
@@ -336,15 +346,15 @@ function clear(root: Element, x: number, y: number): [number, number] {
 /** Where a new friend appears: in sight, never under a button or the words, near the water, and apart from the others. */
 function freeSpot(root: HTMLElement, list: Sticker[]) {
   const m = root.querySelector<SVGSVGElement>('svg.play')?.getScreenCTM()?.inverse(), W = root.clientWidth, H = root.clientHeight, view = seenBox(W, H)
-  const walls = wallsOf(root)
-  const others = list.map((s) => hold(s, view))
+  const walls = wallsOf(root), others = list.map((s) => hold(s, view))
   let best = { x: 800, y: 690 }, top = -Infinity
-  if (m) for (let y = 34; y < H - 30; y += 12) for (let x = 34; x < W - 30; x += 12) {
-    if (walls.some((b) => inside(x, y, b, 20))) continue
+  // First with room for its whole body, and only if there is none, for its middle.
+  if (m) for (const gap of [72 / m.a, 20]) { if (top > -Infinity) break; for (let y = 34; y < H - 30; y += 12) for (let x = 34; x < W - 30; x += 12) {
+    if (walls.some((b) => inside(x, y, b, gap))) continue
     const p = new DOMPoint(x, y).matrixTransform(m); if (KEEP.some((b) => inside(p.x, p.y, b, 20))) continue
     const room = Math.min(150, ...others.map((o) => Math.hypot(o.x - p.x, o.y - p.y))), score = room * 10 - Math.abs(p.x - 800) * 0.2 - Math.abs(p.y - 700)
     if (score > top) { top = score; best = { x: Math.round(p.x), y: Math.round(p.y) } }
-  }
+  } }
   return best
 }
 /** Friends she places on her lagoon. Drag one, or touch it and then touch where it should go. Each touch changes its colour. */
