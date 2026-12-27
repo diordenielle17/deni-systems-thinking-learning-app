@@ -1,0 +1,57 @@
+// A first, small grown-up area: a sum to open it, the last play, and care for the device. Step 4 builds the full one.
+import { useState } from 'react'
+import { PICS, type PicId, type Save, type Trouble } from '../app/save'
+import { Art } from '../app/ui'
+import { PIC_ART } from './Start'
+import { sentence, svg } from '../art/words'
+import { flowsOf } from './Island'
+import type { Level } from '../levels/types'
+import type { Grade, Step } from '../flow/run'
+
+const GRADE: Record<Grade, string> = { alone: 'She got it alone', help: 'She got it with help', notyet: 'Not yet' }
+const ASKED: [Step, string][] = [['guess0', 'Drum: first guess'], ['guess1', 'Drum: second guess'], ['reason', 'Drum: which picture shows why'], ['happen', 'New place: what will happen'], ['change', 'New place: what to change']]
+const SAVING: Record<Trouble, string> = { none: 'Her progress is saved on this device.', blocked: 'This browser does not let the app save. She can play, but progress is lost when the page closes. Private tabs do this.', full: 'The device is full, so the last steps are not saved. Free some space, then play one more step.', damaged: 'An old save could not be read. The app kept a copy of it and started a new one.' }
+const NAMES: Record<PicId, string> = { gumamela: 'Hibiscus', duck: 'Duck', carabao: 'Carabao', bangka: 'Boat' }
+
+const newSum = (): readonly [number, number] => [6 + Math.floor(Math.random() * 4), 6 + Math.floor(Math.random() * 4)]
+export function Grown({ save, trouble, voice, level, version, current, onSound, onErase, onEraseAll, onClose }: { save: Save; trouble: Trouble; voice: boolean | null; level: Level; version: string; current: PicId | null; onSound: (v: boolean) => void; onErase: (p: PicId) => void; onEraseAll: () => void; onClose: () => void }) {
+  const [sum, setSum] = useState(newSum), [open, setOpen] = useState(false), [wrong, setWrong] = useState(0)
+  const [typed, setTyped] = useState(''), [sure, setSure] = useState<PicId | 'all' | null>(null), [report, setReport] = useState<string | null>(null)
+  const played = PICS.filter((p) => save.players[p]), [who, setWho] = useState<PicId | null>(current ?? played[0] ?? null)
+  // Three wrong answers close the page, so a child pressing buttons does not get in by luck.
+  const digit = (d: string) => {
+    const t = typed + d
+    if (t.length < 2) return setTyped(t)
+    setTyped('')
+    if (t === String(sum[0] * sum[1])) return setOpen(true)
+    if (wrong > 1) return onClose()
+    setWrong(wrong + 1); setSum(newSum())
+  }
+  if (!open) return <div className="app"><div className="sheet paper"><h1>For grown-ups</h1><p data-id="sum">To open this page, answer: {sum[0]} times {sum[1]}.</p><p aria-live="polite">Your answer: <b>{typed || 'none yet'}</b>{!typed && wrong > 0 ? '. That was not it. Here is a new one.' : ''}</p>
+    <div className="pad">{[...'1234567890'].map((d) => <button key={d} type="button" data-id={`digit-${d}`} onClick={() => digit(d)}>{d}</button>)}</div><p style={{ marginTop: 14 }}><button type="button" data-id="close" onClick={onClose}>Back to the app</button></p></div></div>
+  const p = who ? save.players[who] : undefined, last = p?.results.at(-1), alone = p?.results.filter((r) => r.grade === 'alone').length ?? 0
+  const copy = async () => {
+    const text = JSON.stringify({ app: version, reports: save.reports }, null, 1)
+    try { await navigator.clipboard.writeText(text); setReport('Copied. Paste it to me in our chat.') } catch { setReport(text) }
+  }
+  return <div className="app"><div className="sheet paper">
+    <h1>For grown-ups</h1>
+    <p><button type="button" className="main" data-id="close" onClick={onClose}>Back to the app</button>{played.length > 1 && played.map((x) => <button key={x} type="button" aria-pressed={x === who} onClick={() => setWho(x)}>{NAMES[x]}</button>)}</p>
+    {who && p && <><p style={{ display: 'flex', alignItems: 'center', gap: 10 }}><Art html={svg(PIC_ART[who]()).replace('<svg', '<svg width="54" height="54"')} /> <b>{NAMES[who]}</b></p>
+      <h2>What she practised</h2><p>{last ? 'She practised seeing what goes in and what goes out, and what that does to the amount.' : 'She has not finished the water drum yet.'}</p>
+      <h2>One thing to ask her</h2><p>{level.dinner}</p>
+      {last && <><h2>Same place: the water drum, and a new place</h2><table><tbody>{ASKED.map(([k, n]) => <tr key={k}><td>{n}</td><td>{last.first[k] ? 'First try' : 'With help'}</td></tr>)}</tbody></table>
+        <p style={{ marginTop: 8 }}>New place result: <b>{GRADE[last.grade]}</b>. "Alone" means both new-place answers were right on the first try. Pure luck does that about 1 time in 9, so look for it on more than one day. So far: alone in {alone} of {p.results.length} plays.</p></>}
+      {p.reminders.length > 0 && <p>Remembered when she came back: {p.reminders.filter((r) => r.right).length} of {p.reminders.length}.</p>}
+      <h2>Real life: only this shows the big goal</h2><p>{level.home.listen}</p>
+      <h2>{level.home.title}: 5 minutes, together</h2><ol>{level.home.steps.map((s) => <li key={s}>{s}</li>)}</ol>
+      <h2>Ways she found</h2>{p.ideas.length ? <div className="ideas" style={{ padding: 0, justifyContent: 'flex-start' }}>{p.ideas.map((i) => <div key={i.level + i.key} className="idea"><Art html={sentence(flowsOf(i.key), 'same')} />{i.key === level.secret && <span>Secret way</span>}{!i.own && <span>From a "What if" card</span>}</div>)}</div> : <p>None yet.</p>}</>}
+    <h2>This device</h2><p>{SAVING[trouble]}</p><p>{voice === false ? 'There is no English voice on this device. Please read the words aloud for her.' : 'Kislap uses the English voice of this device.'}</p>
+    <p><button type="button" onClick={() => onSound(!save.sound)}>{save.sound ? 'Turn sound off' : 'Turn sound on'}</button><button type="button" onClick={() => void copy()}>Copy problem report ({save.reports.length})</button></p>{report && <p style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{report}</p>}
+    <h2>Erase</h2><p>Erasing a player also deletes their photo. This cannot be undone.</p>
+    <p>{played.map((x) => <button key={x} type="button" className="risk" data-id={`erase-${x}`} onClick={() => (sure === x ? (onErase(x), setSure(null), setWho(PICS.find((y) => y !== x && save.players[y]) ?? null)) : setSure(x))}>{sure === x ? `Yes, erase ${NAMES[x]}` : `Erase ${NAMES[x]}`}</button>)}
+      <button type="button" className="risk" data-id="erase-all" onClick={() => (sure === 'all' ? (onEraseAll(), setSure(null), setWho(null)) : setSure('all'))}>{sure === 'all' ? 'Yes, erase everything' : 'Erase everything'}</button></p>
+    <h2>What this app is based on</h2><p>System dynamics: amounts, what flows in and what flows out. The order of the ideas follows a model made with older students. Using it at age 6 is our adaptation, not a proven program.</p>
+    <p>Everything stays on this device: progress, photo and settings. Please do not share screenshots that show her face.</p><p>App version {version}</p>
+  </div></div>
+}

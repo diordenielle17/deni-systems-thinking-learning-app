@@ -38,3 +38,10 @@ Not tested: a real Samsung A54, the phone's own voice, a real child.
 
 ## Next
 Step 2: automatic checks, then chapter 3 level B at finished quality.
+
+## Step 2, in progress (27 Dec 2026)
+- The parent chose art direction B, Lantern lagoon. "Tabs" means tablets. English only for now.
+- Built: engine, chapter 3 level B with all steps, log-in, clothes, photo, map, reminder, Find 3 ways, What if cards, friends to place, idea book, end screen, a small grown-up page, offline copy, automatic checks, child-reviewer agent.
+- Decision: back within 30 minutes in the middle of a level goes straight to the same place, without a new selfie. After an hour or more she gets the reminder question.
+- Decision: the two what-goes-in-and-out sentences were shortened to fit 8 words: "More goes out than in. Down!" The brief's own phrase has 10.
+- Next: wild-child run at small and tablet size, reviewer, smoothness, time of one play, then show the parent. Not pushed: the repository is public.

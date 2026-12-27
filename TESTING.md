@@ -1,0 +1,16 @@
+# Ten minutes on her real phone and tablet
+Do this yourself, without her, before she plays. Write down what is not right.
+
+1. Open the app. Is there a note about a missing voice? If yes, read the words aloud for her.
+2. Hold the phone upright. Does a small picture show how to turn it? Turn it.
+3. Touch a picture, pick clothes, take a photo. Is your face inside the circle? Do plus and minus work? Is the camera light off afterwards?
+4. Touch the glowing drum. Does Kislap's voice sound clear and slow enough? Is the water sound soft?
+5. Make a wrong guess on purpose. Does the drum show what happens first, and the orange arrow after?
+6. In the faucet game, touch both faucets quickly with your thumb. Does the water move at once?
+7. Lock the phone in the middle of a question for one minute. Unlock it. Are you in the same place?
+8. Close the tab. Open it again and touch your picture. Are you in the same place?
+9. Find three ways to keep the water the same. Do three lanterns light up?
+10. At the end, open "For grown-ups". Does it show what you did?
+11. Installed app only: turn on flight mode, close the app, open it. Does it start?
+
+What only you can see when she plays: does she know what to do without you, do her eyes go to the drum, can she say why the water went down, does she ask to play again.

@@ -1,0 +1,65 @@
+import type { Flows, Level } from '../levels/types'
+import { askWhy, makePlan, type Plan } from './plan'
+
+export const STEPS = ['why', 'look', 'guess0', 'guess1', 'try', 'see', 'tell', 'reason', 'place', 'happen', 'change', 'know', 'yours', 'home'] as const
+export type Step = (typeof STEPS)[number]
+export const QUESTIONS: Step[] = ['guess0', 'guess1', 'reason', 'happen', 'change']
+
+export type Grade = 'alone' | 'help' | 'notyet'
+
+/** One play of a level. Plain data, so it can be saved after every step and opened again in the same place. */
+export interface Run {
+  level: string
+  seed: number
+  used: string[]
+  step: Step
+  /** Cards she has already tried on this question. */
+  tried: number[]
+  misses: Partial<Record<Step, number>>
+  did?: Flows
+  /** Drum level over time during TRY, for the replay. */
+  trace?: number[]
+  ways: string[]
+}
+
+export const start = (level: Level, seed: number, used: string[]): Run => ({ level: level.id, seed, used, step: 'why', tried: [], misses: {}, ways: [] })
+export const planOf = (level: Level, run: Run): Plan => makePlan(level, run.seed, run.used)
+
+export function question(level: Level, run: Run): { count: number; right: number } | null {
+  const p = planOf(level, run)
+  switch (run.step) {
+    case 'guess0': return { count: 3, right: p.guesses[0]!.right }
+    case 'guess1': return { count: 3, right: p.guesses[1]!.right }
+    case 'reason': return { count: 3, right: askWhy(run.did ?? { in: 1, out: 1 }, run.seed).right }
+    case 'happen': return { count: 3, right: p.happen.right }
+    case 'change': return { count: 3, right: p.change.right }
+    default: return null
+  }
+}
+
+export type Move = { do: 'next' } | { do: 'answer'; card: number } | { do: 'did'; flows: Flows; trace: number[] } | { do: 'way'; key: string }
+
+const forward = (run: Run): Run => ({ ...run, step: STEPS[Math.min(STEPS.length - 1, STEPS.indexOf(run.step) + 1)]!, tried: [] })
+
+/** The rules of the level. The screens only show what this says. */
+export function move(level: Level, run: Run, m: Move): Run {
+  const q = question(level, run)
+  switch (m.do) {
+    case 'answer': {
+      if (!q || m.card < 0 || m.card >= q.count || run.tried.includes(m.card) || run.tried.includes(q.right)) return run
+      const miss = m.card === q.right ? 0 : 1
+      return { ...run, tried: [...run.tried, m.card], misses: { ...run.misses, [run.step]: (run.misses[run.step] ?? 0) + miss } }
+    }
+    case 'next': return q && !run.tried.includes(q.right) ? run : run.step === 'try' ? run : forward(run)
+    case 'did': return run.step === 'try' ? forward({ ...run, did: m.flows, trace: m.trace }) : run
+    case 'way': return run.step === 'yours' && !run.ways.includes(m.key) ? { ...run, ways: [...run.ways, m.key] } : run
+  }
+}
+
+export const answered = (level: Level, run: Run) => { const q = question(level, run); return !!q && run.tried.includes(q.right) }
+
+/** The real test: both "new place" questions right on the first try. */
+export function grade(run: Run): Grade {
+  const a = run.misses.happen ?? 0, b = run.misses.change ?? 0
+  return a + b === 0 ? 'alone' : a >= 2 || b >= 2 ? 'notyet' : 'help'
+}

@@ -1,0 +1,12 @@
+import { defineConfig } from '@playwright/test'
+const size = (width: number, height: number) => ({ viewport: { width, height }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 })
+export default defineConfig({
+  testDir: 'tests', fullyParallel: true, workers: process.env.WORKERS ? Number(process.env.WORKERS) : 4, retries: 0, timeout: 90_000, reporter: [['list']],
+  use: { baseURL: 'http://127.0.0.1:4173/', trace: 'off', serviceWorkers: 'block', launchOptions: { args: ['--disable-gpu-vsync', '--disable-frame-rate-limit'] } },
+  webServer: { command: 'npm run preview', url: 'http://127.0.0.1:4173/', reuseExistingServer: true },
+  projects: [
+    { name: 'a54', use: size(780, 360) },
+    { name: 'small', use: size(640, 320), testMatch: /play|wild/ },
+    { name: 'tab', use: size(1280, 800), testMatch: /play|wild/ },
+  ],
+})

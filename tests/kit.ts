@@ -1,0 +1,107 @@
+// Helpers that play the built app with real touches. Time is simulated, so a ten-minute game takes seconds.
+import { expect, test as base, type Page } from '@playwright/test'
+import { ch3b } from '../src/levels/ch3b'
+import { move, planOf, question, start, type Run, type Step } from '../src/flow/run'
+import { wayOf } from '../src/levels/types'
+import type { Player, Save } from '../src/app/save'
+
+export const NOW = new Date('2027-01-10T09:00:00Z').getTime()
+export const player = (p: Partial<Player> = {}): Player => ({ costume: 'firefly', lastSeen: NOW - 60_000, plays: 0, done: [], ideas: [], results: [], reminders: [], stories: [], stickers: [], ...p })
+export const save = (players: Save['players'], more: Partial<Save> = {}): Save => ({ v: 2, sound: true, players, reports: [], ...more })
+/** A game that has reached this step, played through the real rules. */
+export function runAt(step: Step, seed = 77): Run {
+  let r = start(ch3b, seed, [])
+  for (let i = 0; i < 60 && r.step !== step; i++) {
+    const q = question(ch3b, r)
+    if (r.step === 'try') { const m = planOf(ch3b, r).mission; r = move(ch3b, r, { do: 'did', flows: m.way === 'up' ? { in: m.rain, out: 0 } : m.way === 'down' ? { in: m.rain, out: 2 } : { in: m.rain, out: m.rain }, trace: [m.start, (m.start + m.star) / 2, m.star] }) }
+    else { if (q) r = move(ch3b, r, { do: 'answer', card: q.right }); r = move(ch3b, r, { do: 'next' }) }
+  }
+  return r
+}
+
+export class Game {
+  errors: string[] = []
+  outside: string[] = []
+  constructor(readonly page: Page) {
+    page.on('pageerror', (e) => this.errors.push(e.message))
+    page.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !m.text().includes('Service Worker registration blocked')) this.errors.push(m.text()) })
+    page.on('request', (r) => { const u = new URL(r.url()); if (!['data:', 'blob:'].includes(u.protocol) && u.origin !== 'http://127.0.0.1:4173') this.outside.push(r.url()) })
+  }
+  async open(data?: Save | string, at = NOW) {
+    await this.page.clock.install({ time: at })
+    if (data) await this.page.addInitScript((d) => { try { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('kislap', d); sessionStorage.setItem('seeded', '1') } } catch { /* storage may be blocked in this test */ } }, typeof data === 'string' ? data : JSON.stringify(data))
+    await this.page.goto('/'); await this.page.clock.pauseAt(at + 1000); await this.go(2800)
+  }
+  go(ms: number) { return this.page.clock.runFor(ms) }
+  async saved(): Promise<Save> { return JSON.parse((await this.page.evaluate(() => localStorage.getItem('kislap'))) ?? '{}') as Save }
+  run = async (id = 'duck') => (await this.saved()).players[id as 'duck']?.run
+  has = (id: string) => this.page.locator(`[data-id="${id}"]`).count().then((n) => n > 0)
+  /** Touches the middle with a real finger. Fails if something else lies on top. */
+  async touch(id: string) {
+    const spot = await this.page.evaluate((x) => {
+      const e = document.querySelector(`[data-id="${x}"]`); if (!e) return null
+      const b = e.getBoundingClientRect(), cx = Math.min(innerWidth - 2, Math.max(2, b.x + b.width / 2)), cy = Math.min(innerHeight - 2, Math.max(2, b.y + b.height / 2))
+      const top = document.elementFromPoint(cx, cy)?.closest('[data-id]')?.getAttribute('data-id')
+      return { x: cx, y: cy, top }
+    }, id)
+    expect(spot, `"${id}" is on the screen`).not.toBeNull(); expect(spot!.top, `nothing lies on top of "${id}"`).toBe(id)
+    await this.page.touchscreen.tap(spot!.x, spot!.y); await this.go(450)
+  }
+  step = () => this.page.locator('[data-step]').first().getAttribute('data-step')
+  phase = () => this.page.locator('.level').getAttribute('data-phase', { timeout: 3000 }).catch(() => null)
+  async until(...want: string[]) {
+    for (let i = 0; i < 160; i++) { const p = await this.phase(); if (p && want.includes(p)) return p; await this.go(300) }
+    throw new Error(`still ${await this.phase()} in ${await this.step()}, wanted ${want.join(' or ')}`)
+  }
+  async login(id = 'duck') { await this.touch(`pic-${id}`) }
+  async begin(costume = 'raincoat') { await this.login(); await this.touch(`wear-${costume}`); await this.touch('no-photo'); await this.touch('place-2') }
+  /** Turns faucets like a child who has got the idea, until the drum does what the mission asks. */
+  async tryIt() {
+    await this.until('play')
+    const run = (await this.run())!, m = planOf(ch3b, run).mission
+    for (let i = 0; i < 60 && (await this.step()) === 'try'; i++) {
+      const c = (await this.page.locator('svg.play').getAttribute('class')) ?? '', o = (/oL/.test(c) ? 1 : 0) + (/oR/.test(c) ? 1 : 0)
+      const now = wayOf({ in: m.rain, out: o })
+      if (now !== m.way) { const more = m.way === 'down' || (m.way === 'same' && o < m.rain); await this.touch(more ? (/oL/.test(c) ? 'right' : 'left') : /oL/.test(c) ? 'left' : 'right') }
+      await this.go(900)
+    }
+    expect(await this.step()).not.toBe('try')
+  }
+  /** Plays one step. `misses` wrong cards come first. */
+  async playStep(misses = 0) {
+    const s = await this.step()
+    if (s === 'try') return this.tryIt()
+    if (s === 'tell') { await this.until('tell'); return this.touch('go') }
+    if (s === 'yours') { await this.until('play'); await this.go(2500); await this.touch('go'); await this.go(3000); return this.touch('go') }
+    const q = question(ch3b, (await this.run())!)
+    if (q) {
+      await this.until('ask', 'done')
+      if ((await this.phase()) === 'ask') { for (const w of [0, 1, 2].filter((i) => i !== q.right).slice(0, misses)) { await this.touch(`card-${w}`); await this.until('ask') } await this.touch(`card-${q.right}`) }
+    }
+    await this.until('done'); await this.touch('go')
+  }
+  clean() { expect(this.errors).toEqual([]); expect(this.outside).toEqual([]) }
+}
+export const test = base.extend<{ game: Game }>({ game: async ({ page }, use) => { const g = new Game(page); await use(g) } })
+export { expect }
+
+/** Looks at the screen as a careful art director: cut words, small or hidden buttons, buttons on top of each other. */
+export async function look(g: Game, where: string) {
+  const bad = await g.page.evaluate(() => {
+    const out: string[] = [], W = innerWidth, H = innerHeight, small = H < 330 ? 86 : 96
+    const all = [...document.querySelectorAll<HTMLElement>('.tap')].filter((e) => !e.closest('.sheet'))
+    const cover = document.querySelector('.what'), taps = cover ? all.filter((e) => cover.contains(e)) : all
+    const boxes = taps.map((e) => ({ id: e.dataset.id!, w: e.offsetWidth, h: e.offsetHeight, b: e.getBoundingClientRect(), card: e.classList.contains('card') }))
+    for (const { id, b, w, h, card } of boxes) {
+      const need = id === 'grown' ? 44 : id === 'leave' ? 72 : small
+      if (w < need || (h < need && !(card && h >= 84))) out.push(`${id} is small: ${w} x ${h}`)
+      if (b.left < -1 || b.top < -1 || b.right > W + 1 || b.bottom > H + 1) out.push(`${id} leaves the screen`)
+    }
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) { const a = boxes[i]!.b, b = boxes[j]!.b; if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3) out.push(`${boxes[i]!.id} covers ${boxes[j]!.id}`) }
+    for (const e of document.querySelectorAll<HTMLElement>('.say>div,.title,.note,.txt')) { const b = e.getBoundingClientRect(); if (b.left < 0 || b.right > W + 1 || b.bottom > H + 1 || b.top < 0) out.push(`words leave the screen: ${e.textContent}`); if (e.scrollWidth > e.clientWidth + 2) out.push(`words are cut: ${e.textContent}`); for (const { id, b: t } of boxes) if (!cover && !e.closest('.tap') && Math.min(b.right, t.right) - Math.max(b.left, t.left) > 3 && Math.min(b.bottom, t.bottom) - Math.max(b.top, t.top) > 3) out.push(`words under ${id}: ${e.textContent}`) }
+    for (const s of document.querySelectorAll('.tap svg')) { if (s.closest('.mark')) continue // it pops in from nothing
+      const b = s.getBoundingClientRect(); if (b.width < 14 || b.height < 14) out.push(`picture is too small in ${s.closest('.tap')!.getAttribute('data-id')}`) }
+    return out
+  })
+  expect(bad, where).toEqual([])
+}
