@@ -325,10 +325,18 @@ const KEEP: Box[] = [[500, 400, 220, 190], [880, 400, 220, 190], [540, 70, 340, 
 const inside = (x: number, y: number, [bx, by, w, h]: Box, m = 0) => x > bx - m && x < bx + w + m && y > by - m && y < by + h + m
 const seenBox = (W: number, H: number): Box => { const [x, y, w, h] = camera(ALL, W, H, 0, 0).box.split(' ').map(Number) as Box; return [x + 40, y + 40, w - 80, h - 80] }
 const hold = (p: { x: number; y: number }, [x, y, w, h]: Box) => ({ x: Math.min(x + w, Math.max(x, p.x)), y: Math.min(y + h, Math.max(y, p.y)) })
+/** Buttons, words and firefly slots: a friend must never hide under one of these. */
+const wallsOf = (root: Element) => [...root.querySelectorAll('.tap,.say,.slots')].filter((e) => !e.closest('.tray')).map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height] as Box })
+/** The nearest place to a finger that is not under a button. */
+function clear(root: Element, x: number, y: number): [number, number] {
+  const walls = wallsOf(root), W = root.clientWidth, H = root.clientHeight, free = (a: number, b: number) => a > 30 && b > 30 && a < W - 30 && b < H - 30 && !walls.some((w) => inside(a, b, w, 20))
+  for (let r = 0; r < Math.max(W, H); r += 8) for (let i = 0; i < (r ? 24 : 1); i++) { const a = x + r * Math.cos((i * Math.PI) / 12), b = y + r * Math.sin((i * Math.PI) / 12); if (free(a, b)) return [a, b] }
+  return [x, y]
+}
 /** Where a new friend appears: in sight, never under a button or the words, near the water, and apart from the others. */
 function freeSpot(root: HTMLElement, list: Sticker[]) {
   const m = root.querySelector<SVGSVGElement>('svg.play')?.getScreenCTM()?.inverse(), W = root.clientWidth, H = root.clientHeight, view = seenBox(W, H)
-  const walls = [...root.querySelectorAll('.tap,.say,.slots')].filter((e) => !e.closest('.tray')).map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height] as Box })
+  const walls = wallsOf(root)
   const others = list.map((s) => hold(s, view))
   let best = { x: 800, y: 690 }, top = -Infinity
   if (m) for (let y = 34; y < H - 30; y += 12) for (let x = 34; x < W - 30; x += 12) {
@@ -344,13 +352,13 @@ function Stickers({ view, list, change }: { view: { w: number; h: number }; list
   const ref = useRef<SVGSVGElement>(null), grab = useRef<{ i: number; id: number; moved: boolean; sx: number; sy: number } | null>(null)
   const [live, setLive] = useState<{ i: number; x: number; y: number } | null>(null), [sel, setSel] = useState<number | null>(null)
   const { box } = useMemo(() => camera(ALL, view.w, view.h, 0, 0), [view]), sight = useMemo(() => seenBox(view.w, view.h), [view])
-  const spot = (e: React.PointerEvent) => { const m = ref.current?.getScreenCTM(); if (!m) return { x: 800, y: 700 }; const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); return hold(q, sight) }
+  const spot = (e: React.PointerEvent, drop = false) => { const m = ref.current?.getScreenCTM(), root = ref.current?.closest('.level'); if (!m || !root) return { x: 800, y: 700 }; const [x, y] = drop ? clear(root, e.clientX, e.clientY) : [e.clientX, e.clientY], q = new DOMPoint(x, y).matrixTransform(m.inverse()); return hold(q, sight) }
   return <svg ref={ref} viewBox={box} className="hits stickers" style={{ pointerEvents: 'none' }}>
-    {sel !== null && <rect x="-500" y="560" width="2700" height="600" fill="#fff" fillOpacity="0" style={{ pointerEvents: 'all' }} onPointerUp={(e) => { const q = spot(e), i = sel; setSel(null); change(list.map((s, j) => (j === i ? { ...s, ...q } : s))) }} />}
+    {sel !== null && <rect x="-500" y="560" width="2700" height="600" fill="#fff" fillOpacity="0" style={{ pointerEvents: 'all' }} onPointerUp={(e) => { const q = spot(e, true), i = sel; setSel(null); change(list.map((s, j) => (j === i ? { ...s, ...q } : s))) }} />}
     {list.map((s, i) => { const p = live?.i === i ? live : hold(s, sight); return <g key={i} data-id={`sticker-${i}`} className="sticker" transform={`translate(${p.x} ${p.y})`} style={{ pointerEvents: 'all', filter: s.c ? `hue-rotate(${s.c * 60}deg)` : undefined }}
       onPointerDown={(e) => { if (grab.current) return; grab.current = { i, id: e.pointerId, moved: false, sx: e.clientX, sy: e.clientY }; e.currentTarget.setPointerCapture(e.pointerId) }}
       onPointerMove={(e) => { const g = grab.current; if (!g || g.id !== e.pointerId) return; if (g.moved || Math.hypot(e.clientX - g.sx, e.clientY - g.sy) > 14) { g.moved = true; setLive({ i, ...spot(e) }) } }}
-      onPointerUp={(e) => { const g = grab.current; if (!g || g.id !== e.pointerId) return; grab.current = null; if (g.moved) { const q = spot(e); setLive(null); change(list.map((x, j) => (j === i ? { ...x, ...q } : x))) } else { pressSound(); setSel(i); change(list.map((x, j) => (j === i ? { ...x, c: (x.c + 1) % 6 } : x))) } }}
+      onPointerUp={(e) => { const g = grab.current; if (!g || g.id !== e.pointerId) return; grab.current = null; if (g.moved) { const q = spot(e, true); setLive(null); change(list.map((x, j) => (j === i ? { ...x, ...q } : x))) } else { pressSound(); setSel(i); change(list.map((x, j) => (j === i ? { ...x, c: (x.c + 1) % 6 } : x))) } }}
       onPointerCancel={() => { grab.current = null; setLive(null) }}>
       {sel === i && <circle r="86" fill="none" stroke="#fff6c2" strokeWidth="8" strokeDasharray="16 12" />}<circle r="96" fill="#fff" fillOpacity="0" /><g className="always" dangerouslySetInnerHTML={{ __html: STICKERS[s.k]?.() ?? '' }} /></g> })}
   </svg>

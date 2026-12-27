@@ -24,3 +24,7 @@ test('she moves a friend by dragging, or by two touches', async ({ game }) => {
   const a = await pos(), [x, y] = await mid(game, 'sticker-0'); await f('touchStart', [x, y, 0]); await f('touchMove', [x + 60, y - 60, 0]); await f('touchMove', [x + 120, y - 100, 0]); await f('touchEnd'); const b = await pos(); expect(b.x).toBeGreaterThan(a.x + 50)
   await game.go(500); await game.touch('sticker-0'); expect((await pos()).c).toBe(1); await game.page.touchscreen.tap(420, 340); await game.go(300); expect((await pos()).y).toBeGreaterThan(b.y + 30); game.clean()
 })
+for (const under of ['friends', 'what', 'go', 'leave', 'hear']) test(`a friend dropped under a button comes out again: ${under}`, async ({ game }) => {
+  await open(game); await game.touch('friends'); await game.touch('add-frog'); const f = await fingers(game), [x, y] = await mid(game, 'sticker-0'), [bx, by] = await mid(game, under)
+  await f('touchStart', [x, y, 0]); await f('touchMove', [(x + bx) / 2, (y + by) / 2, 0]); await f('touchMove', [bx, by, 0]); await f('touchEnd'); await game.go(500); await game.touch('sticker-0'); game.clean()
+})

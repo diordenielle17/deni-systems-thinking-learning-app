@@ -20,5 +20,5 @@ export function whatMattered(way: Way, all: Frame[]): Frame[] {
 export function framesOf(run: Pick<Run, 'did' | 'trace' | 'open'>): Frame[] {
   const did = run.did ?? { in: 1, out: 1 }, l = did.out > 0 ? 1 : 0, r = did.out > 1 ? 1 : 0
   const trace = run.trace?.length ? run.trace : [0.5, 0.5]
-  return trace.map((v, i) => { const o = run.open?.length === trace.length ? run.open[i]! : [l, r]; return { v, l: o[0]!, r: o[1]! } })
+  return trace.map((v, i) => { const o = Array.isArray(run.open) && run.open.length === trace.length && Array.isArray(run.open[i]) ? run.open[i]! : [l, r]; return { v, l: o[0] ? 1 : 0, r: o[1] ? 1 : 0 } })
 }

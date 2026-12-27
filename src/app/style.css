@@ -102,5 +102,5 @@ html,body,#root{height:100%;margin:0;overflow:hidden;background:var(--deep);colo
 /* the phone stands up: it still works, and a picture shows how to turn it */
 @media (max-aspect-ratio:100/95){.turn{display:block}.title{font-size:clamp(26px,8.5vw,56px);top:88px}.note{left:12px;right:12px;translate:none;max-width:none;bottom:124px}
  .app:not(.level) .say{left:10px;right:10px;bottom:118px}.pick.wide{height:96px}.book .title{left:10px;right:10px}.book .ideas{padding-top:200px}}
-@media (max-height:330px){.row{top:46%}.note{font-size:13px;padding:5px 10px}.round{width:88px;height:88px}.tools .round{width:86px;height:86px}.say .pics svg{height:42px}}
+@media (max-height:330px){.with-acts:has(.cards) .say>div{flex-direction:column;align-items:flex-start;gap:0;padding:4px 12px}.row{top:46%}.note{font-size:13px;padding:5px 10px}.round{width:88px;height:88px}.tools .round{width:86px;height:86px}.say .pics svg{height:42px}}
 @media (prefers-reduced-motion:reduce){.bob,.wing,.go,.point.on,.turning{animation:none}.flow,.drop{animation-duration:2.4s}.turning{transform:rotate(-90deg)}}

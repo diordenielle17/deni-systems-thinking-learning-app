@@ -6,7 +6,7 @@ export default defineConfig({
   webServer: { command: 'npm run preview', url: 'http://127.0.0.1:4173/', reuseExistingServer: true },
   projects: [
     { name: 'a54', use: size(780, 360) },
-    { name: 'small', use: size(640, 320), testMatch: /play|wild/ },
-    { name: 'tab', use: size(1280, 800), testMatch: /play|wild/ },
+    { name: 'small', use: size(640, 320), testMatch: /play|wild|truth/ },
+    { name: 'tab', use: size(1280, 800), testMatch: /play|wild|truth/ },
   ],
 })

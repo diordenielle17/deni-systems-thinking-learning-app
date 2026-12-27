@@ -16,4 +16,5 @@ it('begins one turn earlier when the last part is too short to see', () => {
 it('opens games saved before faucets were kept', () => {
   expect(framesOf({ did: { in: 1, out: 2 }, trace: [0.8, 0.3] })).toEqual([f(0.8, 1, 1), f(0.3, 1, 1)])
   expect(framesOf({})).toHaveLength(2)
+  expect(framesOf({ did: { in: 1, out: 1 }, trace: [0.5, 0.5], open: ['x', null] as never })).toEqual([f(0.5, 1), f(0.5, 1)])
 })
