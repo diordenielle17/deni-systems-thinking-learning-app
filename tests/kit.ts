@@ -27,10 +27,12 @@ export class Game {
     page.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !m.text().includes('Service Worker registration blocked')) this.errors.push(m.text()) })
     page.on('request', (r) => { const u = new URL(r.url()); if (!['data:', 'blob:'].includes(u.protocol) && u.origin !== 'http://127.0.0.1:4173') this.outside.push(r.url()) })
   }
-  async open(data?: Save | string, at = NOW) {
+  async open(data?: Save | string, { at = NOW, voice = true } = {}) {
     await this.page.clock.install({ time: at })
     if (data) await this.page.addInitScript((d) => { try { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('kislap', d); sessionStorage.setItem('seeded', '1') } } catch { /* storage may be blocked in this test */ } }, typeof data === 'string' ? data : JSON.stringify(data))
-    await this.page.goto('/'); await this.page.clock.pauseAt(at + 1000); await this.go(2800)
+    // Time is simulated but loading is not, so wait here until the voice has really arrived.
+    const arrived = voice ? this.page.waitForEvent('requestfinished', { predicate: (r) => r.url().includes('_voice-'), timeout: 4000 }).catch(() => null) : null
+    await this.page.goto('/'); await this.page.clock.pauseAt(at + 1000); if (arrived) { await arrived; await this.page.waitForTimeout(40) } await this.go(2800)
   }
   go(ms: number) { return this.page.clock.runFor(ms) }
   async saved(): Promise<Save> { return JSON.parse((await this.page.evaluate(() => localStorage.getItem('kislap'))) ?? '{}') as Save }
@@ -114,3 +116,5 @@ export async function look(g: Game, where: string) {
   })
   expect(bad, where).toEqual([])
 }
+/** A phone on which the voice in the app did not load, so the phone's own voice (or none) must do. */
+export const noBuiltInVoice = (g: Game) => g.page.route('**/_voice-*.js', (r) => r.fulfill({ contentType: 'text/javascript', body: 'export default {}' }))

@@ -1,13 +1,17 @@
 // Reads every file that ships or is saved in git and looks for anything that could send her data away or give her away.
 import { execSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 const git = (c) => execSync(c, { encoding: 'utf8' }).split('\n').filter(Boolean)
 const files = [...new Set([...git('git ls-files'), ...git('git ls-files --others --exclude-standard')])].filter((f) => existsSync(f)), bad = []
+const made = existsSync('voice/en/lines.json') ? new Set(Object.values(JSON.parse(readFileSync('voice/en/lines.json', 'utf8'))).map((v) => `voice/en/${v.file} ${v.sha256}`)) : new Set()
+const computerMade = (f) => made.has(`${f} ${createHash('sha256').update(readFileSync(f)).digest('hex')}`)
 const text = (f) => /\.(ts|tsx|js|mjs|cjs|css|html|json|webmanifest|svg)$/.test(f) && f !== 'package-lock.json'
 const NET = [[/\bfetch\s*\(/, 'network call'], [/XMLHttpRequest|sendBeacon|WebSocket|EventSource|RTCPeerConnection/, 'network call'], [/https?:\/\/(?!www\.w3\.org|127\.0\.0\.1)/, 'outside address'], [/gtag|analytics|firebase|sentry|mixpanel/i, 'tracker'], [/MediaRecorder|SpeechRecognition|audio:\s*true/, 'recording'], [/geolocation/, 'location'], [/document\.cookie/, 'cookie']]
 for (const f of files) {
   // Pictures and recordings of a person never belong in the project. Only drawn icons and plan images are allowed.
-  if (/\.(jpe?g|heic|webp|mp3|m4a|wav|ogg|webm|mp4|mov)$/i.test(f)) bad.push(`${f}: photo or recording`)
+  // The one exception: Kislap's computer-made lines, each known by its exact fingerprint. A real person's recording can never pass as one.
+  if (/\.(jpe?g|heic|webp|mp3|m4a|wav|ogg|webm|mp4|mov)$/i.test(f) && !computerMade(f)) bad.push(`${f}: photo or recording`)
   if (/\.png$/i.test(f) && !/^public\/icon-/.test(f)) bad.push(`${f}: picture`)
   if (!text(f)) continue
   const s = readFileSync(f, 'utf8')

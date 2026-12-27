@@ -12,10 +12,13 @@ export interface Result { level: string; at: number; grade: Grade; first: Record
 export interface Reminder { at: number; level: string; right: boolean; story: string }
 /** Things she placed on her own lagoon. `c` is the colour step. */
 export interface Sticker { k: string; x: number; y: number; c: number }
+export interface Hello { audio: string; ms: number }
 export interface Player {
   costume?: Costume
   /** Small square photo, newest only. Never copied anywhere else. */
   face?: string
+  /** A short sound that says her name, chosen by a grown-up. Like the photo, it stays on this device and is never copied anywhere else. */
+  hello?: Hello
   lastSeen: number
   plays: number
   run?: Run
@@ -35,6 +38,8 @@ export const empty = (): Save => ({ v: VERSION, sound: true, players: {}, report
 const list = <T,>(x: unknown): T[] => (Array.isArray(x) ? (x as T[]) : [])
 export const isFace = (x: unknown): x is string => typeof x === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x) && x.length < 200_000
 
+export const isHello = (x: unknown): x is Hello => { const h = x as Hello | null; return !!h && typeof h === 'object' && typeof h.audio === 'string' && h.audio.length < 400_000 && /^[A-Za-z0-9+/=]+$/.test(h.audio) && typeof h.ms === 'number' && h.ms >= 200 && h.ms <= 4000 }
+
 /** Accepts older or damaged saves and fills in what is missing, so an update never loses her progress. */
 export function read(raw: string | null): { save: Save; trouble: boolean } {
   if (!raw) return { save: empty(), trouble: false }
@@ -48,6 +53,7 @@ export function read(raw: string | null): { save: Save; trouble: boolean } {
       const q = newPlayer(Number(p.lastSeen) || 0)
       if (p.costume && COSTUMES.includes(p.costume)) q.costume = p.costume
       if (isFace(p.face)) q.face = p.face
+      if (isHello(p.hello)) q.hello = { audio: p.hello.audio, ms: p.hello.ms }
       if (p.run && typeof p.run === 'object' && typeof p.run.seed === 'number' && STEPS.includes(p.run.step) && p.run.step !== 'home') q.run = { ...p.run, used: list(p.run.used), tried: list(p.run.tried), misses: p.run.misses ?? {}, ways: list(p.run.ways) }
       q.plays = Number(p.plays) || 0
       q.done = list(p.done); q.results = list(p.results); q.reminders = list(p.reminders); q.stories = list(p.stories); q.stickers = list<Sticker>(p.stickers).slice(0, 8)

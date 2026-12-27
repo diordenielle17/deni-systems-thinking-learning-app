@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { camera, type Focus } from '../art/camera'
 import { lagoon, leaves } from '../art/scenes'
-import { note } from './sound'
+import { note, wake } from './sound'
 import { again } from './voice'
 import type { HitId } from './hits'
 
@@ -9,6 +9,7 @@ export const Art = ({ html, className }: { html: string; className?: string }) =
 
 /** Hear it again. The words also jump a little, so she sees that it worked when there is no sound. */
 export function hearAgain(line: string, signal?: AbortSignal) {
+  wake()
   document.querySelector('.say>div, .title')?.animate([{ scale: 1 }, { scale: 1.07 }, { scale: 1 }], { duration: 700, easing: 'ease-in-out' })
   again(line, signal)
 }

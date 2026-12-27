@@ -25,10 +25,10 @@ export function useLine(line: string, speak = true) {
 export const Hear = ({ line }: { line: string }) => <Tap id="hear" label="Hear it again" className="round hear" on={() => hearAgain(line)}><Art html={icon.ear} /></Tap>
 const Back = ({ children, calm }: { children: React.ReactNode; calm?: boolean }) => { const r = useRef<SVGSVGElement>(null); return <div className="app"><Stage scene={nothing} focus={ALL} night={0} svgRef={r} raft={false} calm={!!calm} />{children}</div> }
 
-export function Login({ save, voice, onPick, onGrown }: { save: Save; voice: boolean | null; onPick: (p: PicId) => void; onGrown: () => void }) {
+export function Login({ save, voice, greeting, onPick, onGrown }: { save: Save; voice: boolean | null; greeting: PicId | null; onPick: (p: PicId) => void; onGrown: () => void }) {
   return <Back>
     <h1 className="title">Kislap Island</h1>
-    <div className="row">{PICS.map((id) => { const p = save.players[id]; return <Tap key={id} id={`pic-${id}`} label={id} className="pick" on={() => onPick(id)}>
+    <div className="row">{PICS.map((id) => { const p = save.players[id]; return <Tap key={id} id={`pic-${id}`} label={id} className={`pick ${greeting === id ? 'hint' : greeting ? 'dim' : ''}`} on={() => onPick(id)}>
       <Art html={svg(PIC_ART[id]())} />{p?.costume && <Art className="mini" html={p.face ? `<img alt="" src="${p.face}">` : svg(at(50, 146, kid(p.costume), 0.98))} />}</Tap> })}</div>
     {voice === false && <p className="note">For grown-ups: this device has no English voice, so Kislap is silent. Please read the words aloud.</p>}
     <Hear line={en.hello} />

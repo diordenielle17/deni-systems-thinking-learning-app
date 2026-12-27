@@ -15,7 +15,8 @@ Approved by the parent on 27 Dec 2026 (direction B). The island is made of glowi
 
 **Motion** Water moves the way the effect goes. The trail flies along each working link, one note per link. When she thinks, a veil dims the scene and decoration stops. Reduced motion is respected. Nothing flashes.
 
-**Sound** Made in the browser, soft triangle notes, no files. Water gets louder when more water moves.
+**Sound** Notes and water are made in the browser, soft triangle notes, no files. Water gets louder when more water moves.
+**Voice** Built into the app, one small file per line in `voice/en`, made by `npm run voice`: Kokoro (free, Apache 2.0), voice "Heart", a little slow. If the voice does not load, the device's own voice reads. Local words get their own stress in `scripts/voice.py` (ka-ra-BAO). No real person's recording is ever kept in the project.
 
 **Layout** Lying down: scene left, three cards in a column on the right. Upright: scene on top, cards in a row below. "Hear it again" is always bottom left, the way home top left, the go button bottom right.
 

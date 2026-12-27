@@ -1,0 +1,377 @@
+{
+ "Hello! Touch your picture.": {
+  "file": "hello-touch-your-picture.mp3",
+  "ms": 1591,
+  "sha256": "bc1624e8660f9ba989ef8b673c86727b68f6bae25091d722541b1661711b3f70"
+ },
+ "Hello again!": {
+  "file": "hello-again.mp3",
+  "ms": 976,
+  "sha256": "ec2ed02eee0f51efaf3f421ea02bf92c5fdc75924e84095dca802e76840e5a12"
+ },
+ "Pick your clothes.": {
+  "file": "pick-your-clothes.mp3",
+  "ms": 1098,
+  "sha256": "67db858a6182ad71531f856e480bce89b495f9ca9ee959f5c00d53a6b88258f1"
+ },
+ "Show me your face today!": {
+  "file": "show-me-your-face-today.mp3",
+  "ms": 1415,
+  "sha256": "594c20454f9b8f92872d99872ea7e604cf76812fcdc8cd0968c05fe65e2344ee"
+ },
+ "Move your face. Then touch the check.": {
+  "file": "move-your-face-then-touch-the-check.mp3",
+  "ms": 2187,
+  "sha256": "375684738b301717c76e4578cbe799757c76d73e6e8bb27c81d98609894e83ef"
+ },
+ "Touch the glowing drum!": {
+  "file": "touch-the-glowing-drum.mp3",
+  "ms": 1378,
+  "sha256": "63d69463d722d1483924bce77dfeb3dcdd2be0aff260258355ee96a7cd417132"
+ },
+ "This one is still sleeping.": {
+  "file": "this-one-is-still-sleeping.mp3",
+  "ms": 1604,
+  "sha256": "00819e38416243a8ee92aafa1b11fdcc79208d4e49410941518b38174098b5ee"
+ },
+ "The island is sleeping. Good night!": {
+  "file": "the-island-is-sleeping-good-night.mp3",
+  "ms": 2210,
+  "sha256": "b03e617009822348f3ffc08b37c5e5eb8afc971bd6753089255bb63269ae77ff"
+ },
+ "Play it again, or go on?": {
+  "file": "play-it-again-or-go-on.mp3",
+  "ms": 1661,
+  "sha256": "1e8af1ae66070067aa13dbcd490101d092e2fd317d97ffa056dc720c58a85ea8"
+ },
+ "What will the water do?": {
+  "file": "what-will-the-water-do.mp3",
+  "ms": 1308,
+  "sha256": "89408e2c768c69b2188986200788f7e57dc50640754cb4591acbeba552ba9950"
+ },
+ "How many in? How many out?": {
+  "file": "how-many-in-how-many-out.mp3",
+  "ms": 1719,
+  "sha256": "464720011e1a171d5f41e6232fc92f54e5b55330e3cff506e9d94dfa56463583"
+ },
+ "Not yet. Look!": {
+  "file": "not-yet-look.mp3",
+  "ms": 1178,
+  "sha256": "1c80ad7e33d97bc4ba4952f45a20fca72349c73298aedf2306f981c54118ee7e"
+ },
+ "Help the duck reach the star!": {
+  "file": "help-the-duck-reach-the-star.mp3",
+  "ms": 1647,
+  "sha256": "9292103a44b64cd6a61206437bda61d7186418e47914d5e10c3fda87ff0695ff"
+ },
+ "Make the duck stay still!": {
+  "file": "make-the-duck-stay-still.mp3",
+  "ms": 1444,
+  "sha256": "6c2ea1f40e9c0d6e9b6bc4921784b6892aca2ebdc8634c87c4e5e304bf6affd3"
+ },
+ "Touch a faucet.": {
+  "file": "touch-a-faucet.mp3",
+  "ms": 1120,
+  "sha256": "58d3e50cbdc7d52ee59b7095b60f8115569d7f72918d2877945a36ab2b010429"
+ },
+ "Touch the cloud too!": {
+  "file": "touch-the-cloud-too.mp3",
+  "ms": 1299,
+  "sha256": "e38c5bec8ce4799d148d760d57e1c45937bd6d4ec9e5cbade59dfc4810793e1e"
+ },
+ "Too much! It spills.": {
+  "file": "too-much-it-spills.mp3",
+  "ms": 1385,
+  "sha256": "e29ad2cf75dcde17527203f8d94bbb1e9ab9277994319ad8a96673425ecb4d88"
+ },
+ "Empty! No more water.": {
+  "file": "empty-no-more-water.mp3",
+  "ms": 1638,
+  "sha256": "1c469e323ed9d426c6a6ef0adc0a88114a476e3eeb199a953a7d331a88bd77ed"
+ },
+ "You did it!": {
+  "file": "you-did-it.mp3",
+  "ms": 867,
+  "sha256": "d2eb0c5fd976ccf14d4130acf0d81c6c36a5a53839a060f5bfa01ef9fc53f985"
+ },
+ "Look what you did!": {
+  "file": "look-what-you-did.mp3",
+  "ms": 1146,
+  "sha256": "764d0b22e33945526ef42f7b785b57419242e888cba92efe9607f939fec8e610"
+ },
+ "Why did that happen? Tell us!": {
+  "file": "why-did-that-happen-tell-us.mp3",
+  "ms": 1784,
+  "sha256": "90246ed9b44be647d5af758f3f0683e13a775b94e2c19c7153e09549ff0be720"
+ },
+ "Which picture shows why?": {
+  "file": "which-picture-shows-why.mp3",
+  "ms": 1449,
+  "sha256": "5727888386b7d102e52e3b3c259e9b3cd44fddcabafa14eb41099ce901544b85"
+ },
+ "Make it go up. Which one?": {
+  "file": "make-it-go-up-which-one.mp3",
+  "ms": 1700,
+  "sha256": "cbd13b054674f5a35f879a1774242f5379d2e4cfc9dabd1e7d375db9ce216254"
+ },
+ "Keep it the same. Which one?": {
+  "file": "keep-it-the-same-which-one.mp3",
+  "ms": 1850,
+  "sha256": "8d4d40725162d5061703c080b9289ed7eade98eca8300aa3d02d76fbb0a12fff"
+ },
+ "Make it go down. Which one?": {
+  "file": "make-it-go-down-which-one.mp3",
+  "ms": 1821,
+  "sha256": "f1d0207dc2201ed96a60f6660431c4e1669072e4f28383fff93be47b58a091ca"
+ },
+ "More in. Up! Stretch up tall!": {
+  "file": "more-in-up-stretch-up-tall.mp3",
+  "ms": 2003,
+  "sha256": "995928dae034bffeed05eb49b9524f8786658b8b3d4cf6c657033c88e2fc4de1"
+ },
+ "The same. Stand on one foot!": {
+  "file": "the-same-stand-on-one-foot.mp3",
+  "ms": 1913,
+  "sha256": "1d2ca56aaa28ac6e34267eb9abf5f19b54f0e6e2b44df85db210d4cf693987a8"
+ },
+ "More out. Down! Go down low!": {
+  "file": "more-out-down-go-down-low.mp3",
+  "ms": 1907,
+  "sha256": "6a44d1b4e251530cdb0ce2af46d577de2a8f80b8ed6a4a26ebbc1eeb9d1f9cb6"
+ },
+ "Find 3 ways to keep it the same.": {
+  "file": "find-3-ways-to-keep-it-the-same.mp3",
+  "ms": 2039,
+  "sha256": "c082e2a7e8c45f454e6f4f7fb54e7b561b1cd0c684c3cce6e501dca0e58b83dc"
+ },
+ "That is a new way!": {
+  "file": "that-is-a-new-way.mp3",
+  "ms": 1171,
+  "sha256": "15fa07496346eb2f7b1547e598938bb9f47ea88be792988007b86dbf3a917c54"
+ },
+ "You know this one. Try a new way!": {
+  "file": "you-know-this-one-try-a-new-way.mp3",
+  "ms": 2048,
+  "sha256": "77d521906dce3851da519197dd00e40e34febe53606abee38d83bc0bd5891cb5"
+ },
+ "A secret way! None in, none out.": {
+  "file": "a-secret-way-none-in-none-out.mp3",
+  "ms": 2346,
+  "sha256": "f1ec5a51e7b6d2f85a4c5328fe21ff94a910f3b91f690ab6bda745b9392ff1d0"
+ },
+ "You found three ways!": {
+  "file": "you-found-three-ways.mp3",
+  "ms": 1383,
+  "sha256": "92f139ad6224dfc023b89276cf70881a2d58c77355a1b3ec15024029b85aa1e3"
+ },
+ "Look what happened!": {
+  "file": "look-what-happened.mp3",
+  "ms": 1124,
+  "sha256": "4fefb45432425b6a358cc3133100e68810dabff5a7793ee98c84226b2e4941d7"
+ },
+ "Tell me about your island.": {
+  "file": "tell-me-about-your-island.mp3",
+  "ms": 1397,
+  "sha256": "e74ac584f2e48c2f3a65c4637d8737c550a019b2600448dd7a69d671a5fb4100"
+ },
+ "Now play with a real cup!": {
+  "file": "now-play-with-a-real-cup.mp3",
+  "ms": 1566,
+  "sha256": "c948c10ab911cc4fa8d8b5c6b4d85c255b1fb1334ddea8a991b553006d916984"
+ },
+ "These are your ideas.": {
+  "file": "these-are-your-ideas.mp3",
+  "ms": 1342,
+  "sha256": "7dc8d2827e4aaeac418c7dc386add11b8747ddf056ed62b210f2a626435c9a12"
+ },
+ "Your ideas will live here.": {
+  "file": "your-ideas-will-live-here.mp3",
+  "ms": 1602,
+  "sha256": "f5334636dbc789fab1959615a5db95f1a05e5a4177ca4b5e560ed60245687318"
+ },
+ "More goes in than out. Up!": {
+  "file": "more-goes-in-than-out-up.mp3",
+  "ms": 1888,
+  "sha256": "7d8603590b1d4499e5fb8d9caab2da121961d53f18bcc756e082c2c9b781c9bb"
+ },
+ "Same in, same out. It stays the same!": {
+  "file": "same-in-same-out-it-stays-the-same.mp3",
+  "ms": 2659,
+  "sha256": "a4ed91bcc817ef5a01ccd63d43f84b81e97178ec3c4015b84118fe0b3f2f5d3e"
+ },
+ "More goes out than in. Down!": {
+  "file": "more-goes-out-than-in-down.mp3",
+  "ms": 2094,
+  "sha256": "ac2f26dbe229fb993089193599f28bfaa44b6f8dc738078aa2998916807006a2"
+ },
+ "Carabao wants a bath.": {
+  "file": "carabao-wants-a-bath.mp3",
+  "ms": 1428,
+  "sha256": "b50e95736e5754a15d2221296e0ff6508d31e91c139a26afff48e9bf44441cc4"
+ },
+ "Flower wants water.": {
+  "file": "flower-wants-water.mp3",
+  "ms": 1300,
+  "sha256": "fe690a8810b438dbb4e827da20f99971c39927e20a0fe85768ce65b722944017"
+ },
+ "No water, no bath! Help me watch.": {
+  "file": "no-water-no-bath-help-me-watch.mp3",
+  "ms": 2264,
+  "sha256": "324160b7402d388d23b7ed27ea664deab4255e63d9c0f6a5a0defae8e7336275"
+ },
+ "Rain goes in.": {
+  "file": "rain-goes-in.mp3",
+  "ms": 1047,
+  "sha256": "e8888179c179937016bcac204562de7a11688cd06919bf2e1cb35172ddb49f5b"
+ },
+ "Water goes out.": {
+  "file": "water-goes-out.mp3",
+  "ms": 1164,
+  "sha256": "62aaba59da8f8e27268a04b6077f720d1891f97627168c684c128be91430c31f"
+ },
+ "What if it never rains?": {
+  "file": "what-if-it-never-rains.mp3",
+  "ms": 1433,
+  "sha256": "121ec98a56c926c340769f3c6667ce66eae3f404e4ed6d8878e116bcd3d664be"
+ },
+ "What if it rains a lot?": {
+  "file": "what-if-it-rains-a-lot.mp3",
+  "ms": 1478,
+  "sha256": "a5bae08b4a31f04502483511320b7cbea7cc5b8f7cfe66c9e915d91c750571df"
+ },
+ "What if the bath never stops?": {
+  "file": "what-if-the-bath-never-stops.mp3",
+  "ms": 1674,
+  "sha256": "1133e3bb7502b0d9237ffa16e2b89cf991f30ce5d9b564e151948b9f3e6caa9d"
+ },
+ "Now cookies! They go in and out too.": {
+  "file": "now-cookies-they-go-in-and-out-too.mp3",
+  "ms": 2294,
+  "sha256": "a0c4ae140580c8a13323eb02c928cab6a8a590f1fbf519e4ecfef5ee3bde6443"
+ },
+ "What will happen to the cookies?": {
+  "file": "what-will-happen-to-the-cookies.mp3",
+  "ms": 1608,
+  "sha256": "40079756eae1d732df552555b0098e64d0bd3b8cc260d5054c38b87ffe4d84ad"
+ },
+ "Now a jeepney! Ducks get on and off.": {
+  "file": "now-a-jeepney-ducks-get-on-and-off.mp3",
+  "ms": 2471,
+  "sha256": "374ade70a40a4e11656305126e974e6a5a8582516160ee6c520172b3d83cee62"
+ },
+ "What will happen to the ducks?": {
+  "file": "what-will-happen-to-the-ducks.mp3",
+  "ms": 1462,
+  "sha256": "19e1c5c61d07a94b14f3bd123bfba9340864979a5138d70044452c559d43f49c"
+ },
+ "Now shells! We find some and give some.": {
+  "file": "now-shells-we-find-some-and-give-some.mp3",
+  "ms": 2269,
+  "sha256": "455150f7e72d096857bce486744475840b55a985f0f1fd892b94785c06be0fd2"
+ },
+ "What will happen to the shells?": {
+  "file": "what-will-happen-to-the-shells.mp3",
+  "ms": 1481,
+  "sha256": "b28d8b92d467acfc4ce380a66f6f671fc13f0147f396c6b382862f1af0877e06"
+ },
+ "Now eggs! The hen lays, we take.": {
+  "file": "now-eggs-the-hen-lays-we-take.mp3",
+  "ms": 2166,
+  "sha256": "295b3f12c98ae2c5c892f3dabc08b8b17fcfd05fa288f0ffa62ea074e5e82ecb"
+ },
+ "What will happen to the eggs?": {
+  "file": "what-will-happen-to-the-eggs.mp3",
+  "ms": 1480,
+  "sha256": "95197e6c08da2b1fd8765ceca17919a3943fe3cd63fd84d5e6bedbb686e38081"
+ },
+ "Now toys! They go in and out too.": {
+  "file": "now-toys-they-go-in-and-out-too.mp3",
+  "ms": 2141,
+  "sha256": "1c3ba6ebcfa0ef01d565dbaa34cbdd14c40e29f15284f970ea82c6ed3f99d6ad"
+ },
+ "What will happen to the toys?": {
+  "file": "what-will-happen-to-the-toys.mp3",
+  "ms": 1500,
+  "sha256": "324cb28f5938ab1b3313faf484387ddcd337336b5d9346ca3c14e9fae397b17c"
+ },
+ "None in, none out. Same!": {
+  "file": "none-in-none-out-same.mp3",
+  "ms": 1713,
+  "sha256": "e688a841ad3d5225c940b60cdef1ea1da73d6271b3e3bf62ef719d2b6a7bc81b"
+ },
+ "None in, one out. Down!": {
+  "file": "none-in-one-out-down.mp3",
+  "ms": 1664,
+  "sha256": "4d1fac4a0aca542d7822dfad56809ea13477d02981f9a1cc29eb7e15bdd2653a"
+ },
+ "None in, two out. Down!": {
+  "file": "none-in-two-out-down.mp3",
+  "ms": 1719,
+  "sha256": "81068fb5ccf821b529a453875aff62869ecd30ddd1c9a20ae45b77b8fdaf5574"
+ },
+ "None in, three out. Down!": {
+  "file": "none-in-three-out-down.mp3",
+  "ms": 1749,
+  "sha256": "cf457de082ff312b48b78579cb4e1a7a0037e7ba461149163b06ae961a898a1d"
+ },
+ "One in, none out. Up!": {
+  "file": "one-in-none-out-up.mp3",
+  "ms": 1714,
+  "sha256": "04b92eda2e0fc3282b9bd5ed931c72acd8e1c6833122ba8533d5cbd4587817ab"
+ },
+ "One in, one out. Same!": {
+  "file": "one-in-one-out-same.mp3",
+  "ms": 1763,
+  "sha256": "fb8a9278bda3b271733f31115a2da0f5302121ba1d45b4adb50bb1ba9c139a46"
+ },
+ "One in, two out. Down!": {
+  "file": "one-in-two-out-down.mp3",
+  "ms": 1720,
+  "sha256": "2a7c0e703b467157f7845cc211872e75f0091be3ded4c9d1572d561bfc332bd9"
+ },
+ "One in, three out. Down!": {
+  "file": "one-in-three-out-down.mp3",
+  "ms": 1712,
+  "sha256": "552483d2fa5314b4174f5113aaa05b4c6990434e00ed7cd845839c5402c05aff"
+ },
+ "Two in, none out. Up!": {
+  "file": "two-in-none-out-up.mp3",
+  "ms": 1684,
+  "sha256": "59946fb72283b47d78a55a3db4b69794bed9caa3822f5b54ed28a533cc8f12bb"
+ },
+ "Two in, one out. Up!": {
+  "file": "two-in-one-out-up.mp3",
+  "ms": 1649,
+  "sha256": "8ed68d9d98d949098b8ee08175e6bbb5b06ded991731e08ad7870cd65e57b4ac"
+ },
+ "Two in, two out. Same!": {
+  "file": "two-in-two-out-same.mp3",
+  "ms": 1691,
+  "sha256": "531d0ba99623f6c1e941ef6a351786c1ed7bbf45f3608b65dfb09093d750ed66"
+ },
+ "Two in, three out. Down!": {
+  "file": "two-in-three-out-down.mp3",
+  "ms": 1664,
+  "sha256": "996824f5e1fc4028c01ef920fe229c65881d1958246877062d4f4b3ad96db66d"
+ },
+ "Three in, none out. Up!": {
+  "file": "three-in-none-out-up.mp3",
+  "ms": 1784,
+  "sha256": "637b22faba6a1d025966e5c933037bac6713c53f12b369effa3807abd1081876"
+ },
+ "Three in, one out. Up!": {
+  "file": "three-in-one-out-up.mp3",
+  "ms": 1799,
+  "sha256": "966cfa9758fd2138d411f353cc5892be0085474e6d85b3db06198ad0d4f2e90d"
+ },
+ "Three in, two out. Up!": {
+  "file": "three-in-two-out-up.mp3",
+  "ms": 1698,
+  "sha256": "5274caa3021089b7acc21fc0c29358240a2589dc84dde6865081fceffb202bb6"
+ },
+ "Three in, three out. Same!": {
+  "file": "three-in-three-out-same.mp3",
+  "ms": 1892,
+  "sha256": "82421f516bfa0efb77ba2a98af6557c44727923e04de51c18b99ded75935e35e"
+ }
+}

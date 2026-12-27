@@ -1,7 +1,10 @@
 // A first, small grown-up area: a sum to open it, the last play, and care for the device. Step 4 builds the full one.
-import { useState } from 'react'
-import { PICS, type PicId, type Save, type Trouble } from '../app/save'
+import { useRef, useState } from 'react'
+import { PICS, type Hello, type PicId, type Save, type Trouble } from '../app/save'
+import { openHello } from '../app/hello'
+import { wake } from '../app/sound'
 import { Art } from '../app/ui'
+import { greet } from '../app/voice'
 import { PIC_ART } from './Start'
 import { svg, wayPic } from '../art/words'
 import type { Level } from '../levels/types'
@@ -13,9 +16,10 @@ const SAVING: Record<Trouble, string> = { none: 'Her progress is saved on this d
 const NAMES: Record<PicId, string> = { gumamela: 'Hibiscus', duck: 'Duck', carabao: 'Carabao', bangka: 'Boat' }
 
 const newSum = (): readonly [number, number] => [6 + Math.floor(Math.random() * 4), 6 + Math.floor(Math.random() * 4)]
-export function Grown({ save, trouble, voice, level, version, current, onSound, onErase, onEraseAll, onClose }: { save: Save; trouble: Trouble; voice: boolean | null; level: Level; version: string; current: PicId | null; onSound: (v: boolean) => void; onErase: (p: PicId) => void; onEraseAll: () => void; onClose: () => void }) {
+export function Grown({ save, trouble, voice, level, version, current, onSound, onHello, onErase, onEraseAll, onClose }: { save: Save; trouble: Trouble; voice: boolean | null; level: Level; version: string; current: PicId | null; onSound: (v: boolean) => void; onHello: (p: PicId, h: Hello | null) => void; onErase: (p: PicId) => void; onEraseAll: () => void; onClose: () => void }) {
   const [sum, setSum] = useState(newSum), [open, setOpen] = useState(false), [wrong, setWrong] = useState(0)
   const [typed, setTyped] = useState(''), [sure, setSure] = useState<PicId | 'all' | null>(null), [report, setReport] = useState<string | null>(null)
+  const file = useRef<HTMLInputElement>(null), [said, setSaid] = useState('')
   const played = PICS.filter((p) => save.players[p]), [who, setWho] = useState<PicId | null>(current ?? played[0] ?? null)
   // Three wrong answers close the page, so a child pressing buttons does not get in by luck.
   const digit = (d: string) => {
@@ -29,6 +33,13 @@ export function Grown({ save, trouble, voice, level, version, current, onSound, 
   if (!open) return <div className="app"><div className="sheet paper"><h1>For grown-ups</h1><p data-id="sum">To open this page, answer: {sum[0]} times {sum[1]}.</p><p aria-live="polite">Your answer: <b>{typed || 'none yet'}</b>{!typed && wrong > 0 ? '. That was not it. Here is a new one.' : ''}</p>
     <div className="pad">{[...'1234567890'].map((d) => <button key={d} type="button" data-id={`digit-${d}`} onClick={() => digit(d)}>{d}</button>)}</div><p style={{ marginTop: 14 }}><button type="button" data-id="close" onClick={onClose}>Back to the app</button></p></div></div>
   const p = who ? save.players[who] : undefined, last = p?.results.at(-1), alone = p?.results.filter((r) => r.grade === 'alone').length ?? 0
+  const choose = async (f: File | undefined) => {
+    if (!f || !who) return
+    const h = await openHello(f)
+    if (h === 'long') return setSaid('That sound is too long. Please choose one of 4 seconds or less.')
+    if (h === 'bad') return setSaid('This file could not be played. Please choose another sound file.')
+    onHello(who, h); setSaid('Saved on this device. Touch "Play it" to hear it.')
+  }
   const copy = async () => {
     const text = JSON.stringify({ app: version, reports: save.reports }, null, 1)
     try { await navigator.clipboard.writeText(text); setReport('Copied. Paste it to me in our chat.') } catch { setReport(text) }
@@ -37,6 +48,9 @@ export function Grown({ save, trouble, voice, level, version, current, onSound, 
     <h1>For grown-ups</h1>
     <p><button type="button" className="main" data-id="close" onClick={onClose}>Back to the app</button>{played.length > 1 && played.map((x) => <button key={x} type="button" aria-pressed={x === who} onClick={() => setWho(x)}>{NAMES[x]}</button>)}</p>
     {who && p && <><p style={{ display: 'flex', alignItems: 'center', gap: 10 }}><Art html={svg(PIC_ART[who]()).replace('<svg', '<svg width="54" height="54"')} /> <b>{NAMES[who]}</b></p>
+      <h2>Say her name</h2><p>Kislap can say her name when she touches her picture. Choose a short sound file: one that was made for you, or one that you recorded yourself. It stays on this device.</p>
+      <p><button type="button" data-id="hello-choose" onClick={() => file.current?.click()}>{p.hello ? 'Choose another sound' : 'Choose a sound'}</button>{p.hello && <><button type="button" data-id="hello-play" onClick={() => { wake(); void greet(p.hello!) }}>Play it</button><button type="button" data-id="hello-remove" onClick={() => { onHello(who, null); setSaid('Removed.') }}>Remove it</button></>}
+        <input ref={file} type="file" accept="audio/*" hidden data-id="hello-file" onChange={(e) => { void choose(e.target.files?.[0]); e.target.value = '' }} /></p><p aria-live="polite" data-id="hello-said">{said}</p>
       <h2>What she practised</h2><p>{last ? 'She practised seeing what goes in and what goes out, and what that does to the amount.' : 'She has not finished the water drum yet.'}</p>
       <h2>One thing to ask her</h2><p>{level.dinner}</p>
       {last && <><h2>Same place: the water drum, and a new place</h2><table><tbody>{ASKED.map(([k, n]) => <tr key={k}><td>{n}</td><td>{last.first[k] ? 'First try' : 'With help'}</td></tr>)}</tbody></table>
@@ -45,12 +59,12 @@ export function Grown({ save, trouble, voice, level, version, current, onSound, 
       <h2>Real life: only this shows the big goal</h2><p>{level.home.listen}</p>
       <h2>{level.home.title}: 5 minutes, together</h2><ol>{level.home.steps.map((s) => <li key={s}>{s}</li>)}</ol>
       <h2>Ways she found</h2>{p.ideas.length ? <div className="ideas" style={{ padding: 0, justifyContent: 'flex-start' }}>{p.ideas.map((i) => <div key={i.level + i.key} className="idea"><Art html={wayPic(i.key)} />{i.key === level.secret && <span>Secret way</span>}{!i.own && <span>From a "What if" card</span>}</div>)}</div> : <p>None yet.</p>}</>}
-    <h2>This device</h2><p>{SAVING[trouble]}</p><p>{voice === false ? 'There is no English voice on this device. Please read the words aloud for her.' : 'Kislap uses the English voice of this device.'}</p>
+    <h2>This device</h2><p>{SAVING[trouble]}</p><p>{voice === false ? 'There is no English voice on this device. Please read the words aloud for her.' : 'Kislap can speak on this device.'}</p>
     <p><button type="button" onClick={() => onSound(!save.sound)}>{save.sound ? 'Turn sound off' : 'Turn sound on'}</button><button type="button" onClick={() => void copy()}>Copy problem report ({save.reports.length})</button></p>{report && <p style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{report}</p>}
-    <h2>Erase</h2><p>Erasing a player also deletes their photo. This cannot be undone.</p>
+    <h2>Erase</h2><p>Erasing a player also deletes their photo and the sound of their name. This cannot be undone.</p>
     <p>{played.map((x) => <button key={x} type="button" className="risk" data-id={`erase-${x}`} onClick={() => (sure === x ? (onErase(x), setSure(null), setWho(PICS.find((y) => y !== x && save.players[y]) ?? null)) : setSure(x))}>{sure === x ? `Yes, erase ${NAMES[x]}` : `Erase ${NAMES[x]}`}</button>)}
       <button type="button" className="risk" data-id="erase-all" onClick={() => (sure === 'all' ? (onEraseAll(), setSure(null), setWho(null)) : setSure('all'))}>{sure === 'all' ? 'Yes, erase everything' : 'Erase everything'}</button></p>
     <h2>What this app is based on</h2><p>System dynamics: amounts, what flows in and what flows out. The order of the ideas follows a model made with older students. Using it at age 6 is our adaptation, not a proven program.</p>
-    <p>Everything stays on this device: progress, photo and settings. Please do not share screenshots that show her face.</p><p>App version {version}</p>
+    <p>Everything stays on this device: progress, photo, the sound of her name and settings. Please do not share screenshots that show her face.</p><p>App version {version}</p>
   </div></div>
 }

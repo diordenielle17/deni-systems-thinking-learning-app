@@ -1,4 +1,4 @@
-// All sounds are made here, in the browser. No sound files, so nothing can fail to load.
+// Notes and water are made here, in the browser. Only Kislap's spoken lines are sound files, and they are built into the app.
 let ctx: AudioContext | null = null
 let water: GainNode | null = null
 let on = true
@@ -19,6 +19,18 @@ export function wake() {
 export const setSound = (v: boolean) => { on = v; if (!v) flowing(0) }
 export const soundOn = () => on
 export const sleep = () => { try { void ctx?.suspend() } catch { /* fine */ } }
+let talking: AudioBufferSourceNode | null = null, turn = 0
+export function stopClip() { turn++; const t = talking; talking = null; try { t?.stop() } catch { /* it had ended */ } }
+/** Plays one spoken line. False means it cannot, so another voice may try. */
+export function playClip(base64: string): boolean {
+  stopClip(); if (!ctx || !on) return false
+  const mine = turn, c = ctx
+  try {
+    const raw = atob(base64), b = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) b[i] = raw.charCodeAt(i)
+    void c.decodeAudioData(b.buffer).then((a) => { if (mine !== turn || !on) return; const s = c.createBufferSource(); s.buffer = a; s.connect(c.destination); s.start(); talking = s }).catch(() => { /* the words and pictures are still there */ })
+    return true
+  } catch { return false }
+}
 export function note(freq: number, at = 0, long = 0.45, loud = 0.13, type: OscillatorType = 'triangle') {
   if (!ctx || !on) return
   try {

@@ -1,7 +1,7 @@
 # Ten minutes on her real phone and tablet
 Do this yourself, without her, before she plays. Write down what is not right.
 
-1. Open the app. Is there a note about a missing voice? If yes, read the words aloud for her.
+1. Open the app and touch the ear. Does Kislap speak? Is there a note about a missing voice? If yes, read the words aloud for her.
 2. Hold the phone upright. Does a small picture show how to turn it? Turn it.
 3. Touch a picture, pick clothes, take a photo. Is your face inside the circle? Do plus and minus work? Is the camera light off afterwards?
 4. Touch the glowing drum. Does Kislap's voice sound clear and slow enough? Is the water sound soft?

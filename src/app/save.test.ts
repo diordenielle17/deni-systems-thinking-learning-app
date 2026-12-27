@@ -26,6 +26,11 @@ describe('saving', () => {
     const d = empty(); d.players.duck = { ...newPlayer(1), face: '"><script>' }
     expect(read(JSON.stringify(d)).save.players.duck?.face).toBeUndefined()
   })
+  it('keeps the sound of her name, and refuses anything that is not a short sound', () => {
+    const get = (hello: unknown) => read(JSON.stringify({ ...empty(), players: { duck: { ...newPlayer(1), hello } } })).save.players.duck!.hello
+    expect(get({ audio: 'QUJD', ms: 900 })).toEqual({ audio: 'QUJD', ms: 900 })
+    for (const bad of [null, 'x', { audio: 'QUJD' }, { audio: '<b>', ms: 900 }, { audio: 'QUJD', ms: 60_000 }, { audio: 'A'.repeat(500_000), ms: 900 }]) expect(get(bad)).toBeUndefined()
+  })
   it('drops a half-finished game it does not understand, and keeps the rest', () => {
     const p = { ...newPlayer(1), done: ['3B'], run: { level: '3B', seed: 1, step: 'dance' } }
     const q = read(JSON.stringify({ ...empty(), players: { duck: p } })).save.players.duck!; expect(q.run).toBeUndefined(); expect(q.done).toEqual(['3B'])

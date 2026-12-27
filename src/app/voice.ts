@@ -1,5 +1,7 @@
-// The device's own voice. Never an English voice for another language: no voice means silence plus pictures.
-import { soundOn } from './sound'
+// Kislap's voice is built into the app (made by "npm run voice"). If a line has none, the device's own voice reads it.
+// Never an English voice for another language: no voice means silence plus pictures.
+import index from '../../voice/en/lines.json'
+import { playClip, soundOn, stopClip } from './sound'
 export const wait = (ms: number, signal?: AbortSignal) => new Promise<void>((done) => {
   if (signal?.aborted) return done()
   const t = setTimeout(end, ms)
@@ -13,18 +15,33 @@ export function findVoice(lang = 'en'): SpeechSynthesisVoice | null {
     return all.find((v) => v.localService && /PH/i.test(v.lang)) ?? all.find((v) => v.localService && v.default) ?? all.find((v) => v.localService) ?? null
   } catch { return null }
 }
+const lines = index as Record<string, { file: string; ms: number } | undefined>
+let clips: Record<string, string> | null = null
+/** The voice comes after the first picture, so it never slows the start. */
+async function load(): Promise<boolean> { try { clips ??= (await import('virtual:voice')).default; return Object.keys(clips).length > 0 } catch { return false } }
 /** Voices can arrive late, so wait a moment before saying there is none. */
 export async function voiceReady(): Promise<boolean> {
+  if (await load()) return true
   for (let i = 0; i < 12; i++) { if (findVoice()) return true; await wait(200) }
   return false
 }
 export const readTime = (text: string) => 700 + text.split(/\s+/).length * 330
 /** The line that is being said now. Only one at a time. */
-interface Job { text: string; done: () => void; timer: ReturnType<typeof setTimeout> | undefined; u?: SpeechSynthesisUtterance | undefined }
+interface Job { text: string; done: () => void; timer: ReturnType<typeof setTimeout> | undefined; u?: SpeechSynthesisUtterance | undefined; token?: object | undefined }
 let job: Job | null = null
-const cancel = () => { try { synth()?.cancel() } catch { /* fine */ } }
+const cancel = () => { stopClip(); try { synth()?.cancel() } catch { /* fine */ } }
+/** On a slow connection the first line waits for the voice, at most 4 seconds and only once. */
+let patient = true
 function begin(j: Job) {
   clearTimeout(j.timer)
+  if (!clips && patient && lines[j.text] && soundOn()) {
+    const mine = {}, go = () => { if (job === j && j.token === mine) { j.token = undefined; begin(j) } }
+    j.token = mine; j.timer = setTimeout(() => { patient = false; go() }, 4000)
+    return void load().then((ok) => { if (!ok) patient = false; go() })
+  }
+  const line = lines[j.text], clip = line && clips?.[line.file]
+  // The clock ends the line, not the sound: a phone call or a lost sound never stops the story.
+  if (line && clip && soundOn() && playClip(clip)) { j.timer = setTimeout(j.done, line.ms + 300); return }
   const voice = soundOn() ? findVoice() : null
   // Without a voice, or if the device never reports the end, the line still ends by itself.
   j.timer = setTimeout(j.done, readTime(j.text) * (voice ? 2 : 1) + (voice ? 1500 : 0))
@@ -46,11 +63,13 @@ export async function say(text: string, signal?: AbortSignal): Promise<void> {
     signal?.addEventListener('abort', stop); job = j; begin(j)
   })
 }
+/** Says her name with the sound a grown-up chose. The clock ends it, so log-in never gets stuck. */
+export async function greet(h: { audio: string; ms: number }) { hush(); if (soundOn() && playClip(h.audio)) await wait(h.ms + 250) }
 let extra: Promise<void> | null = null
 /** Done when a line she asked to hear again has ended. The story waits for this before its next line. */
 export const settled = async () => { while (extra) await extra }
 /** Hear it again: the whole line from its start. The story waits for it and never skips ahead. */
 export function again(text: string, signal?: AbortSignal) {
   if (job?.text !== text) { const p: Promise<void> = say(text, signal).then(() => { if (extra === p) extra = null }); extra = p; return }
-  job.u = undefined; cancel(); begin(job)
+  job.u = undefined; job.token = undefined; cancel(); begin(job)
 }

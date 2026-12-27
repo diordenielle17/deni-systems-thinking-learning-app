@@ -87,3 +87,10 @@ Nothing stopped play. 1 confusing and 6 small problems were left. No reviewer ha
 - Never tried: a real voice, a real A54 or tablet, a real camera photo, a real child.
 - Next: Story A on paper first, then step 3 (she plays, the grown-up stays quiet).
 
+### Voice and name (28 Dec 2026)
+- The grown-up asked for a voice, so she can also play when nobody can read aloud. All 75 lines are now spoken by a computer voice inside the app, also offline. Which voice (1, 2 or 3) is still open. Changing it means one run of `npm run voice -- --all`.
+- The privacy scan still refuses every recording in the project. It now knows the computer-made lines by their exact fingerprint.
+- A computer listened to all lines and understood 74 of 75. "Carabao" is the one it does not know. A person must listen.
+- Kislap can say her name at log-in. A grown-up adds the sound once in "For grown-ups". It is kept like the photo: on the device only, never in the project, erased with the player.
+- Her name is not said during questions, because calling her would break her thinking.
+- On a slow connection the first line waits for the voice, at most 4 seconds.

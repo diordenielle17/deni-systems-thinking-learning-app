@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { STEPS } from '../src/flow/run'
-import { expect, look, NOW, player, runAt, save, test } from './kit'
+import { expect, look, NOW, player, runAt, save, test, noBuiltInVoice } from './kit'
 
 for (const s of STEPS.slice(0, -1)) test(`closed and opened again in ${s}: same place, same question`, async ({ game }) => {
   const run = { ...runAt(s), ...(s === 'change' ? { tried: [], misses: { change: 1 } } : {}) }
@@ -53,10 +53,11 @@ test('sound cannot start: she plays on', async ({ game }) => {
   await game.open(); await game.begin(); await game.until('done'); game.clean()
 })
 test('the voice never answers: every line still ends', async ({ game }) => {
+  await noBuiltInVoice(game)
   await game.page.addInitScript(() => { const s = window.speechSynthesis; Object.defineProperty(s, 'getVoices', { value: () => [{ lang: 'en-PH', localService: true, default: true, name: 'x', voiceURI: 'x' }] }); s.speak = () => undefined; Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: class { voice = null } }) })
   await game.open(save({ duck: player({ run: runAt('why') }) })); expect(await game.page.locator('.note').count(), 'no warning when there is a voice').toBe(0); await game.login(); await game.until('done'); await game.touch('go'); game.clean()
 })
-test('no voice: the grown-up is told on the first screen', async ({ game }) => { await game.open(); await expect(game.page.locator('.note')).toContainText('Please read the words aloud'); game.clean() })
+test('no voice: the grown-up is told on the first screen', async ({ game }) => { await noBuiltInVoice(game); await game.open(); await expect(game.page.locator('.note')).toContainText('Please read the words aloud'); game.clean() })
 
 test('the camera is refused, then no photo', async ({ game }) => {
   await game.page.addInitScript(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError')) })

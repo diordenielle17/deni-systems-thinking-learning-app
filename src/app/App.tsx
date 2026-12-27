@@ -11,7 +11,7 @@ import { Clothes, Face, Login } from '../screens/Start'
 import { empty, newPlayer, openStore, type PicId, type Player } from './save'
 import { setSound, sleep, wake } from './sound'
 import { offerUpdate } from './update'
-import { hush, voiceReady } from './voice'
+import { greet, hush, voiceReady } from './voice'
 
 export const VERSION_NAME = '0.2.0'
 const level = ch3b
@@ -67,8 +67,13 @@ export function App() {
     addEventListener('error', f); addEventListener('unhandledrejection', g); return () => { removeEventListener('error', f); removeEventListener('unhandledrejection', g) }
   }, [broke])
 
-  const pick = (id: PicId) => {
-    wake(); log(`login ${id}`); began.current = Date.now(); setLate(false); setWho(id)
+  // Her own picture glows while Kislap says her name. Then the next screen comes by itself.
+  const [greeting, setGreeting] = useState<PicId | null>(null)
+  const pick = async (id: PicId) => {
+    if (greeting) return
+    wake(); const hello = store.data.players[id]?.hello
+    if (hello) { setGreeting(id); await greet(hello); setGreeting(null) }
+    log(`login ${id}`); began.current = Date.now(); setLate(false); setWho(id)
     const p = store.data.players[id] ?? newPlayer(Date.now()), b = comeBack(p, Date.now())
     setAsk(b.kind === 'ask' ? { seed: Math.floor(seedNow() * 2 ** 31), long: b.long } : null)
     change(id, (x) => { const rest = { ...x }; if (b.kind === 'restart') delete rest.run; return rest })
@@ -91,9 +96,9 @@ export function App() {
   const night = player?.run ? Math.min(0.42, (STEPS.indexOf(player.run.step) / 13) * 0.42) : 0
   const view = () => {
     if (screen === 'grown') return <Grown save={store.data} trouble={store.trouble} voice={voice} level={level} version={VERSION_NAME} current={who} onClose={() => setScreen(player || from.current === 'login' ? from.current : 'login')}
-      onSound={(v) => { setSound(v); store.write((d) => { d.sound = v }); redraw((n) => n + 1) }} onErase={(id) => { store.write((d) => { delete d.players[id] }); if (id === who) { setWho(null); from.current = 'login' } redraw((n) => n + 1) }}
+      onSound={(v) => { setSound(v); store.write((d) => { d.sound = v }); redraw((n) => n + 1) }} onHello={(id, hello) => change(id, (p) => { const rest = { ...p }; delete rest.hello; return hello ? { ...rest, hello } : rest })} onErase={(id) => { store.write((d) => { delete d.players[id] }); if (id === who) { setWho(null); from.current = 'login' } redraw((n) => n + 1) }}
       onEraseAll={() => { store.erase(); setSound(empty().sound); setWho(null); from.current = 'login'; redraw((n) => n + 1) }} />
-    if (!player || screen === 'login') return <Login save={store.data} voice={voice} onPick={pick} onGrown={grown} />
+    if (!player || screen === 'login') return <Login save={store.data} voice={voice} greeting={greeting} onPick={(id) => void pick(id)} onGrown={grown} />
     if (screen === 'clothes') return <Clothes player={player} onPick={(costume) => { const first = !player.costume; edit((p) => ({ ...p, costume })); setScreen(first ? 'face' : 'map') }} />
     if (screen === 'face') return <Face player={player} onDone={afterFace} />
     if (screen === 'remind' && question) return <ReminderScreen player={player} q={question.q} story={question.story} long={!!ask?.long} onAnswer={(right) => edit((p) => ({ ...p, reminders: [...p.reminders, { at: Date.now(), level: level.id, right, story: question.story }].slice(-50), stories: [...p.stories, question.story].slice(-20) }))} onGo={() => setScreen(player.run ? 'level' : 'map')} onReplay={() => play(true)} />

@@ -4,7 +4,7 @@ import { ch3b } from '../src/levels/ch3b'
 import { planOf, STEPS, type Run, type Step } from '../src/flow/run'
 import { wayOf } from '../src/levels/types'
 import { goesIn, goesOut, svg } from '../src/art/words'
-import { expect, look, NOW, player, runAt, save, test, type Game } from './kit'
+import { expect, look, NOW, player, runAt, save, test, type Game, noBuiltInVoice } from './kit'
 
 const line = (g: Game) => g.page.locator('.say span').last().innerText()
 const enter = async (g: Game, step: Step, seed = 77, more: Partial<Run> = {}) => { await g.open(save({ duck: player({ run: { ...runAt(step, seed), ...more } }) })); await g.login() }
@@ -66,6 +66,7 @@ test('what she knows: each picture says more in, same, more out', async ({ game 
 test('old signs are gone before the next question', async ({ game }) => { await enter(game, 'happen'); await game.playStep(); await game.until('ask'); expect(await game.step()).toBe('change'); expect(await game.page.locator('[data-p=cue-in]').innerHTML()).toBe('') })
 
 test('hear it again repeats the whole line and never skips ahead', async ({ game }) => {
+  await noBuiltInVoice(game)
   // A pretend voice: a line takes 1.6 seconds, and stopping it ends it at once, as phones do.
   await game.page.addInitScript(() => { const w = window as unknown as { said: string[] }; w.said = []; let end: (() => void) | null = null, t = 0; const s = window.speechSynthesis; Object.defineProperty(s, 'getVoices', { value: () => [{ lang: 'en-PH', localService: true, default: true, name: 'x', voiceURI: 'x' }] }); s.cancel = () => { clearTimeout(t); const e = end; end = null; if (e) setTimeout(e, 0) }; s.speak = (u) => { w.said.push(u.text); end = () => (u.onend as (() => void) | null)?.(); t = window.setTimeout(() => { const e = end; end = null; e?.() }, 1600) }; Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: class { voice = null; constructor(public text: string) {} } }) })
   await enter(game, 'why'); const said = () => game.page.evaluate(() => (window as unknown as { said: string[] }).said); const first = (await said()).at(-1)!
