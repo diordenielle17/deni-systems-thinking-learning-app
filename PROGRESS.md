@@ -79,3 +79,11 @@ Nothing stopped play. 1 confusing and 6 small problems were left. No reviewer ha
 - New friends stay away from the running water. The mark no longer covers the third thing on a card. The reminder shows the answer beside its reason. On the smallest phone the lamps are smaller, so both clouds can be seen.
 - Left: with 8 friends on a very small phone (640 x 320), one can land on another. She can move it.
 
+### Step 2 is built (27 Dec 2026). Waiting for a yes
+- Final version: 49 engine and level tests, 265 browser tests and 60 random-touch screens (1,000 touches each) pass. 60 frames per second with the processor slowed 4 times, slowest frame 33 ms.
+- One whole play in real time, with misses, worked inside a strict frame like the one the private test page uses.
+- `play`, `truth` and `wild` run at three sizes. `hands`, `trouble` and `offline` run at phone size only.
+- The private test page is made from this build. Its link is not written here, because this repository is public.
+- Never tried: a real voice, a real A54 or tablet, a real camera photo, a real child.
+- Next: Story A on paper first, then step 3 (she plays, the grown-up stays quiet).
+
