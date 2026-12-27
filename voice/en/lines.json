@@ -6,8 +6,9 @@
  },
  "Hello again!": {
   "file": "hello-again.mp3",
-  "ms": 976,
-  "sha256": "ec2ed02eee0f51efaf3f421ea02bf92c5fdc75924e84095dca802e76840e5a12"
+  "ms": 890,
+  "voice": "dea76126",
+  "sha256": "6181d40b570eb4aad2a217d02c71f75c8d3aed22164348fbec9e1d5686b46008"
  },
  "Pick your clothes.": {
   "file": "pick-your-clothes.mp3",
@@ -56,8 +57,9 @@
  },
  "Not yet. Look!": {
   "file": "not-yet-look.mp3",
-  "ms": 1178,
-  "sha256": "1c80ad7e33d97bc4ba4952f45a20fca72349c73298aedf2306f981c54118ee7e"
+  "ms": 1514,
+  "voice": "dea76126",
+  "sha256": "2569faa4a81511c91fc0b3663c4230cbc050eda29ab0a39f83c0018d24fb8571"
  },
  "Help the duck reach the star!": {
   "file": "help-the-duck-reach-the-star.mp3",
@@ -71,8 +73,9 @@
  },
  "Touch a faucet.": {
   "file": "touch-a-faucet.mp3",
-  "ms": 1120,
-  "sha256": "58d3e50cbdc7d52ee59b7095b60f8115569d7f72918d2877945a36ab2b010429"
+  "ms": 927,
+  "voice": "dea76126",
+  "sha256": "5d02faf11848a263718167b6af11bf1e412174c1fdf8f50156ee58e8021546a9"
  },
  "Touch the cloud too!": {
   "file": "touch-the-cloud-too.mp3",
@@ -91,8 +94,9 @@
  },
  "You did it!": {
   "file": "you-did-it.mp3",
-  "ms": 867,
-  "sha256": "d2eb0c5fd976ccf14d4130acf0d81c6c36a5a53839a060f5bfa01ef9fc53f985"
+  "ms": 718,
+  "voice": "dea76126",
+  "sha256": "709bfa3ce8baf726cdb3c1c059b2e3dff5659aa52e88b7ede36604c34b1d50b3"
  },
  "Look what you did!": {
   "file": "look-what-you-did.mp3",
@@ -226,13 +230,15 @@
  },
  "Rain goes in.": {
   "file": "rain-goes-in.mp3",
-  "ms": 1047,
-  "sha256": "e8888179c179937016bcac204562de7a11688cd06919bf2e1cb35172ddb49f5b"
+  "ms": 1020,
+  "voice": "dea76126",
+  "sha256": "1646d4922ae1b9580007ff41c68ef96c4d049e831784a3fee29e5f13a4634711"
  },
  "Water goes out.": {
   "file": "water-goes-out.mp3",
-  "ms": 1164,
-  "sha256": "62aaba59da8f8e27268a04b6077f720d1891f97627168c684c128be91430c31f"
+  "ms": 1165,
+  "voice": "dea76126",
+  "sha256": "49771ea025980617f7edecc8aa2a0e50e0492007c8e50d4aff19dd5eaa59d2ae"
  },
  "What if it never rains?": {
   "file": "what-if-it-never-rains.mp3",
