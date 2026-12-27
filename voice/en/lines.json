@@ -12,8 +12,9 @@
  },
  "Pick your clothes.": {
   "file": "pick-your-clothes.mp3",
-  "ms": 1098,
-  "sha256": "67db858a6182ad71531f856e480bce89b495f9ca9ee959f5c00d53a6b88258f1"
+  "ms": 949,
+  "voice": "dea76126",
+  "sha256": "5540f32f19ec72ab31aa6091892fe60080b1e1a254b24d999a9372df7254d1fe"
  },
  "Show me your face today!": {
   "file": "show-me-your-face-today.mp3",
@@ -79,18 +80,21 @@
  },
  "Touch the cloud too!": {
   "file": "touch-the-cloud-too.mp3",
-  "ms": 1299,
-  "sha256": "e38c5bec8ce4799d148d760d57e1c45937bd6d4ec9e5cbade59dfc4810793e1e"
+  "ms": 1324,
+  "voice": "dea76126",
+  "sha256": "3deb3d0ac9f748cdf577a9b1c99af5c05e220003280e3cf99930416fc7d7357b"
  },
  "Too much! It spills.": {
   "file": "too-much-it-spills.mp3",
-  "ms": 1385,
-  "sha256": "e29ad2cf75dcde17527203f8d94bbb1e9ab9277994319ad8a96673425ecb4d88"
+  "ms": 2057,
+  "voice": "dea76126",
+  "sha256": "4adb2f66ab4d23f63754864ae8cba50a9798522ad4b641b2a9fbd9c2feea9b6e"
  },
  "Empty! No more water.": {
   "file": "empty-no-more-water.mp3",
-  "ms": 1638,
-  "sha256": "1c469e323ed9d426c6a6ef0adc0a88114a476e3eeb199a953a7d331a88bd77ed"
+  "ms": 2109,
+  "voice": "dea76126",
+  "sha256": "7e20fd00243fe8475f0b5d9c872dad449691e2e2e5955b4a975d65ecc2164a57"
  },
  "You did it!": {
   "file": "you-did-it.mp3",
@@ -100,8 +104,9 @@
  },
  "Look what you did!": {
   "file": "look-what-you-did.mp3",
-  "ms": 1146,
-  "sha256": "764d0b22e33945526ef42f7b785b57419242e888cba92efe9607f939fec8e610"
+  "ms": 1014,
+  "voice": "dea76126",
+  "sha256": "0b6e92de736e97b6cbc4433a4ad4192ee09a4c467d90f7642a0ad7f8b681fe35"
  },
  "Why did that happen? Tell us!": {
   "file": "why-did-that-happen-tell-us.mp3",
@@ -155,8 +160,9 @@
  },
  "That is a new way!": {
   "file": "that-is-a-new-way.mp3",
-  "ms": 1171,
-  "sha256": "15fa07496346eb2f7b1547e598938bb9f47ea88be792988007b86dbf3a917c54"
+  "ms": 1060,
+  "voice": "dea76126",
+  "sha256": "55a7839ef3106bc77ccc98d8f3156ba88fb1fad94b305a77f4fde2a728a889b2"
  },
  "You know this one. Try a new way!": {
   "file": "you-know-this-one-try-a-new-way.mp3",
@@ -170,13 +176,15 @@
  },
  "You found three ways!": {
   "file": "you-found-three-ways.mp3",
-  "ms": 1383,
-  "sha256": "92f139ad6224dfc023b89276cf70881a2d58c77355a1b3ec15024029b85aa1e3"
+  "ms": 1260,
+  "voice": "dea76126",
+  "sha256": "1b2dc2c6e03e01bc5c595b637bafe6504a065027f75b53209f79bc4c3278d624"
  },
  "Look what happened!": {
   "file": "look-what-happened.mp3",
-  "ms": 1124,
-  "sha256": "4fefb45432425b6a358cc3133100e68810dabff5a7793ee98c84226b2e4941d7"
+  "ms": 910,
+  "voice": "dea76126",
+  "sha256": "4ab95dbf1f0cbad05ad32f44227d4c600af297ccfbd5209a000d3b43ca995617"
  },
  "Tell me about your island.": {
   "file": "tell-me-about-your-island.mp3",
@@ -190,8 +198,9 @@
  },
  "These are your ideas.": {
   "file": "these-are-your-ideas.mp3",
-  "ms": 1342,
-  "sha256": "7dc8d2827e4aaeac418c7dc386add11b8747ddf056ed62b210f2a626435c9a12"
+  "ms": 1363,
+  "voice": "dea76126",
+  "sha256": "e0b56904baa8ddfa185890c7fe78571c620d4a27465e35ac7ca5fac32afacfd2"
  },
  "Your ideas will live here.": {
   "file": "your-ideas-will-live-here.mp3",
@@ -215,13 +224,15 @@
  },
  "Carabao wants a bath.": {
   "file": "carabao-wants-a-bath.mp3",
-  "ms": 1428,
-  "sha256": "b50e95736e5754a15d2221296e0ff6508d31e91c139a26afff48e9bf44441cc4"
+  "ms": 1373,
+  "voice": "dea76126",
+  "sha256": "a379d963209585a01c4535f1728afc7574d1c219ac3ccb11ee26ffa4f46674fd"
  },
  "Flower wants water.": {
   "file": "flower-wants-water.mp3",
-  "ms": 1300,
-  "sha256": "fe690a8810b438dbb4e827da20f99971c39927e20a0fe85768ce65b722944017"
+  "ms": 1396,
+  "voice": "dea76126",
+  "sha256": "7f55a2fe75baef36f9d04485dc6167f153c235e7b9847e7075798266f38948eb"
  },
  "No water, no bath! Help me watch.": {
   "file": "no-water-no-bath-help-me-watch.mp3",
@@ -352,8 +363,9 @@
  },
  "Two in, one out. Up!": {
   "file": "two-in-one-out-up.mp3",
-  "ms": 1649,
-  "sha256": "8ed68d9d98d949098b8ee08175e6bbb5b06ded991731e08ad7870cd65e57b4ac"
+  "ms": 2385,
+  "voice": "dea76126",
+  "sha256": "c39653ed250e5551d9cfc8426bb0add4458ab2e851e68f682390dde2faaa3906"
  },
  "Two in, two out. Same!": {
   "file": "two-in-two-out-same.mp3",

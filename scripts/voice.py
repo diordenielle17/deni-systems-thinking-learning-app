@@ -51,10 +51,11 @@ for go in range(5):
         for t, a in zip(some, sounds):
             f = out / f'{name(t)}.mp3'; ms = keep(a, rate, f); said = heard(f); done[t] = {'file': f.name, 'ms': ms, 'voice': VOICE, 'sha256': sha(f)}
             if words(said) == words(t): odd.pop(t, None)
-            else: odd[t] = said; left.append(t)
+            else: odd[t] = said; left.append(t); done[t]['voice'] = 'not clear yet'
         write(); print(f'round {go + 1}: {min(i + MANY, len(todo))} of {len(todo)}, {round(time.time() - start)} s', flush=True)
     todo = left
     if not todo: break
+for t in odd: done[t]['voice'] = VOICE
 write(); files = {v['file'] for v in done.values()}
 for f in out.glob('*.mp3'):
     if f.name not in files: f.unlink()
