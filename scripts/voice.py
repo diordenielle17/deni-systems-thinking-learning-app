@@ -25,8 +25,18 @@ def heard(f):
     with tempfile.NamedTemporaryFile(suffix='.wav') as w:
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(f), '-ar', '16000', w.name], check=True); a, rate = sf.read(w.name, dtype='float32')
     s = ear.create_stream(); s.accept_waveform(rate, np.concatenate([np.zeros(rate // 3, 'float32'), a, np.zeros(rate // 2, 'float32')])); ear.decode_stream(s); return s.result.text.strip()
+def calm(a, rate, longest=0.35):
+    """No gap inside a line is longer than a natural pause, so she never waits for the next word."""
+    step = rate // 100; quiet = [np.sqrt(np.mean(a[i:i + step] ** 2)) < 0.012 for i in range(0, len(a), step)]; out, i = [], 0
+    while i < len(quiet):
+        j = i
+        while j < len(quiet) and quiet[j] == quiet[i]: j += 1
+        part = a[i * step:j * step]; most = int(longest * rate)
+        if quiet[i] and len(part) > most: part = np.concatenate([part[:most // 2], part[-(most - most // 2):]])
+        out.append(part); i = j
+    return np.concatenate(out)
 def keep(a, rate, f):
-    loud = np.where(np.abs(a) > 0.01)[0]; a = a[max(0, loud[0] - rate // 50):loud[-1] + rate // 8]
+    loud = np.where(np.abs(a) > 0.01)[0]; a = calm(a[max(0, loud[0] - rate // 50):loud[-1] + rate // 8], rate)
     # The same loudness for every line: average level first, and never so high that it cracks.
     a = a * min(0.12 / np.sqrt(np.mean(a[np.abs(a) > 0.02] ** 2)), 0.95 / np.abs(a).max())
     a[-rate // 20:] *= np.linspace(1, 0, len(a[-rate // 20:]))
