@@ -138,8 +138,8 @@ export const handsPic = (costume: Costume = 'raincoat', photo?: string, held = t
 export interface CrewPlace { name: 'wide' | 'tall'; view: Focus; at: readonly [Pt, Pt, Pt, Pt, Pt]; kid: readonly [number, number, number]; know: readonly [number, number, number]; gap: Pt; sign: number }
 /** The three that carry each other hang beside each other, or below each other. `gap`: between the first and the second, where a sign of this size fits. */
 export const CREW_PLACES: readonly CrewPlace[] = [
-  { name: 'wide', view: { x: 146, y: 172, w: 1308, h: 546 }, at: [[306, 292], [800, 292], [1294, 292], [306, 598], [1294, 598]], kid: [800, 646, 1], know: [1290, 600, 1.4], gap: [553, 292], sign: 1.05 },
-  { name: 'tall', view: { x: 446, y: 34, w: 708, h: 924 }, at: [[606, 154], [606, 496], [606, 838], [994, 154], [994, 496]], kid: [994, 882, 1.08], know: [1008, 760, 1.15], gap: [606, 325], sign: 0.65 },
+  { name: 'wide', view: { x: 146, y: 172, w: 1308, h: 546 }, at: [[306, 292], [800, 292], [1294, 292], [306, 598], [1294, 598]], kid: [800, 646, 1], know: [1290, 600, 1.4], gap: [553, 292], sign: 0.94 },
+  { name: 'tall', view: { x: 446, y: 34, w: 708, h: 924 }, at: [[606, 154], [606, 496], [606, 838], [994, 154], [994, 496]], kid: [994, 882, 1.08], know: [1008, 760, 1.15], gap: [606, 325], sign: 0.58 },
 ]
 export const CREW_SIZE = 0.8
 export function crewLine(p: CrewPlace, i: number): Line {

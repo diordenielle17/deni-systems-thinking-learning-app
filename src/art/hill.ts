@@ -45,7 +45,7 @@ export interface HillPlace {
 export const HILL_PLACES: readonly HillPlace[] = [
   { name: 'mid', view: { x: 150, y: 96, w: 1150, h: 654 }, kid: [276, 652, 1.05], grass: [588, 716], here: [948, 718, 1], away: [1176, 394, 0.52], gate: [1172, 600], sun: [1006, 188], cloud: [588, 186] },
   { name: 'wide', view: { x: 80, y: 168, w: 1430, h: 580 }, kid: [204, 652, 1.05], grass: [524, 716], here: [920, 718, 1], away: [1392, 444, 0.6], gate: [1186, 600], sun: [1136, 262], cloud: [524, 252] },
-  { name: 'tall', view: { x: 146, y: 40, w: 936, h: 850 }, kid: [276, 794, 1.05], grass: [588, 858], here: [944, 860, 1], away: [904, 376, 0.62], gate: [904, 594], sun: [936, 128], cloud: [560, 262] },
+  { name: 'tall', view: { x: 146, y: 40, w: 936, h: 850 }, kid: [276, 794, 1.05], grass: [588, 858], here: [944, 860, 1], away: [904, 388, 0.62], gate: [904, 594], sun: [936, 128], cloud: [560, 262] },
 ]
 export type HillWho = 'sun' | 'gate' | 'cloud' | 'goat' | 'grass' | 'kid'
 /** Touch areas for small hands. On a small screen they grow to a finger's size, and what she plays with lies on top. `far`: the goat stands on the far hill. */

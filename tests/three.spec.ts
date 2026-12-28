@@ -5,7 +5,7 @@ import { ch4 } from '../src/levels/ch4'
 import type { AnyLevel } from '../src/levels/types'
 import { besideHer, en } from '../src/words/en'
 import { heard, listen } from './hill-kit'
-import { expect, look, player, runAt, save, test, type Game } from './kit'
+import { covered, expect, look, player, runAt, save, test, tight, type Game } from './kit'
 
 const GAMES = [['the water drum', ch3b, en.yours], ['Goat hill', ch4, en.loop.yours], ['the bakery', ch1, en.team.yours]] as const
 const enter = async (g: Game, level: AnyLevel, ways: string[] = []) => { await g.open(save({ duck: player({ run: { ...runAt('yours', 77, level), ways } }) })); await g.login() }
@@ -95,4 +95,11 @@ for (const [id, maker] of [['cookies', 'oven'], ['dough', 'baker'], ['eggs', 'he
 })
 for (const [name, level] of GAMES) test(`${name}: the ways look different from each other, and each picture is whole`, async ({ game }) => {
   await enter(game, level, [...level.help]); await game.until('play'); await game.go(1500); await look(game, name); expect(new Set(await game.page.locator('.slot>svg').evaluateAll((l) => l.map((e) => e.outerHTML))).size).toBe(level.help.length); game.clean()
+})
+// Found on a wide tablet: the note for the grown-up hid the goat on its hill, and at another size the gate.
+for (const [width, height] of [[1180, 820], [1200, 620], [1366, 768], [1366, 1024], [1920, 1080]] as const) for (const [name, level] of GAMES) test(`${name}: on a tablet of ${width} x ${height} the note hides nobody`, async ({ game }) => {
+  await game.page.setViewportSize({ width, height }); await enter(game, level); await game.until('play'); await game.go(1500)
+  const check = async (when: string) => { expect(await covered(game), when).toEqual([]); expect(await tight(game, Math.min(width, height) / 100), when).toEqual([]); await look(game, when) }
+  await check('the start'); if (level.kind === 'loop') { await game.day(); await game.day(); await check('the goat is on the hill') }
+  await game.findWay(); await game.go(900); await check('one way'); await game.findWay(); await game.go(900); await check('two ways'); expect((await game.saved()).reports, 'it fits without a repair').toEqual([]); game.clean()
 })
