@@ -9,6 +9,7 @@ Do this yourself, without her, before she plays. Write down what is not right.
 6. In the faucet game, touch both faucets quickly with your thumb. Does the water move at once?
 7. Lock the phone in the middle of a question for one minute. Unlock it. Are you in the same place?
 8. Close the tab. Open it again and touch your picture. Are you in the same place?
+   Then touch the level bar, pick level 1 and say No. Is everything as it was? Now say Yes. Do the green checks stay?
 9. Find three ways to keep the water the same. Do three fireflies light up?
 10. At the end, open "For grown-ups". Does it show what you did?
 11. Installed app only: turn on flight mode, close the app, open it. Does it start?

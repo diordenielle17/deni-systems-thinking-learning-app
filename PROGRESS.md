@@ -134,3 +134,17 @@ The grown-up played it on a phone and said: the turn-the-phone picture is a nuis
 - The random touches and the whole play now also run upright (project `up`, 390 x 700).
 - Final check of this version (81a0ee2): 57 engine and save tests, 583 browser tests and 84 random-touch screens (1,000 touches each, four screen shapes) pass. 60 frames per second upright and lying down with the processor slowed 4 times. One whole play in real time, upright, inside a page like the private test page.
 - Never tried: a real A54 or tablet, a real camera photo, a real child.
+
+### Level bar, going back, and "Are you sure?" (28 Dec 2026)
+The grown-up asked for markers that show which level this is, an option to go back when it was not understood, a bar of the available levels with a green check for finished ones, and "Are you sure?" with yes and no before going back or going.
+- The five parts of a play are now called levels: 1 Look, 2 Guess, 3 Try it, 4 New place, 5 3 ways. The places on the map stay places. When more chapters come, each place has its own bar.
+- The bar is one button (`src/screens/LevelBar.tsx`). A child's finger needs 96 px, and five such buttons would cover the picture, so the small signs only show the way, and the big cards open on touch.
+- On a screen lower than 300 px the bar takes the place of home, and home moves into the level list.
+- A level opens once she has reached it (`stops` in `src/flow/run.ts`). After a finished play all five are open, also from the map.
+- Picking a level starts it with new questions and a new place (`goTo` in `src/flow/back.ts`), so she thinks and does not only remember. The checks stay, and she can go forward again.
+- Honest results: what she missed before going back still counts, so going back never makes "alone". Questions she went past are shown as "Not this time". Without both new-place questions, no result is saved.
+- "Are you sure?" comes before every level she picks and before every way out (to the island, to the player pictures). Not on the go arrow: it would ask about 14 times in one play. A second quick touch can never say yes.
+- While the list or the question is open, the game stands still (`src/app/pause.ts`): water, rain, animations, waiting times and the guards. "No" goes on from the same moment, and the sentence that was cut off is said again.
+- After a break of more than an hour without having learned the idea, the lesson starts at level 1 again as before, but now the checks stay.
+- Her three ways moved from the left column to a place beside the words.
+- Voice: 8 new lines, all understood by the computer that listens.
