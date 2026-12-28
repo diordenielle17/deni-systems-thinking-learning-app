@@ -149,3 +149,7 @@ The grown-up asked for markers that show which level this is, an option to go ba
 - Her three ways moved from the left column to a place beside the words.
 - Voice: 8 new lines, all understood by the computer that listens.
 - Found by the full run and fixed: (1) the guard against "nothing moves" kept counting although a sentence had started again after the level list closed, so playing with the list restarted the step for no reason; now every pause starts the count again. (2) "A secret way! None in, none out." had no room beside the three fireflies on a phone lying down, and the whole screen shrank; its picture is shorter now. (3) Her wing touched the edge on a nearly square screen.
+- Final check of this version (b236e85): 67 engine and save tests, 639 browser tests and 84 random-touch screens (1,000 touches each, four screen shapes) pass. 60 frames per second upright and lying down with the processor slowed 4 times. One whole play in real time, lying down, and the level list, No, Yes and leaving, upright, inside a page like the private one: no problems.
+- Never tried: a real A54 or tablet, a real camera photo, a real child.
+- The grown-up said the five level names are clear.
+- Next: the grown-up plays one round and goes back a level, then step 3 (she plays, the grown-up watches).
