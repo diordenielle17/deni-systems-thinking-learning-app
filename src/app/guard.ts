@@ -1,7 +1,7 @@
 // The guards. They look for trouble while she plays and repair it, before she notices.
 // They only measure boxes on the screen: never her photo, her name or what she answers.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
-import { held } from './pause'
+import { held, pauses } from './pause'
 import { room, type Room, type Want } from './room'
 
 /** Where a repair is written down for the grown-up. The app fills this in. */
@@ -81,7 +81,7 @@ export function useStuck(busy: boolean, key: string, act: () => void, seconds = 
   const go = useRef(act); useLayoutEffect(() => { go.current = act }, [act])
   useEffect(() => {
     if (!busy) return
-    let n = 0; const t = setInterval(() => { if (document.hidden || held()) return; if (++n >= seconds) { clearInterval(t); go.current() } }, 1000)
+    let n = 0, p = pauses(); const t = setInterval(() => { if (p !== pauses()) { p = pauses(); n = 0 } if (document.hidden || held()) return; if (++n >= seconds) { clearInterval(t); go.current() } }, 1000)
     return () => clearInterval(t)
   }, [busy, key, seconds])
 }

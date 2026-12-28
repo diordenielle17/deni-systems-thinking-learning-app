@@ -41,6 +41,10 @@ test('the water waits too', async ({ game }) => {
   await enter(game, 'yours'); await game.until('play'); await game.go(1500); await game.touch('levels'); const a = await water(game); await game.go(20_000); expect(await water(game)).toBe(a)
   await game.touch('stay'); await game.go(2500); expect(await water(game), 'and then it goes on').not.toBe(a); game.clean()
 })
+for (const s of ['why', 'look', 'guess0'] as const) test(`opening and closing the list again and again is no fault of the game: ${s}`, async ({ game }) => {
+  await enter(game, s); for (let i = 0; i < 24; i++) { await game.touch('levels'); await game.go(300); await game.touch('stay'); await game.go(1200) }
+  expect(await game.step()).toBe(s); expect((await game.saved()).reports, 'the guard had no reason to step in').toEqual([]); await game.playStep(); expect(await game.step()).not.toBe(s); game.clean()
+})
 test('the sentence that was cut off is said again, and only one voice speaks', async ({ game }) => {
   await game.page.addInitScript(() => { const w = window as unknown as { said: string[] }; w.said = []; const s = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...a: []) { if (!this.loop) w.said.push(this.buffer!.duration.toFixed(2)); return s.apply(this, a) } })
   await enter(game, 'why'); await game.go(700); const first = (await said(game)).at(-1)!, n = (await said(game)).length
@@ -89,5 +93,10 @@ for (const [width, height] of sizes) test.describe(`${width} x ${height}`, () =>
     await game.touch('levels'); await look(game, 'list'); await game.touch('level-5'); await look(game, 'still sleeping'); await game.touch('level-2'); await look(game, 'question'); await game.touch('no')
     await game.leave(); expect(await game.step()).toBe('map'); await look(game, 'map'); await game.touch('levels'); await look(game, 'list on the map'); if (!(await game.page.locator('.picks [data-id=leave]').count())) await game.touch('stay'); await game.touch('leave'); await look(game, 'change player'); await game.touch('yes'); expect(await game.has('pic-duck')).toBe(true)
     expect((await game.saved()).reports, 'it fits without a repair').toEqual([]); game.clean()
+  })
+  test(`every way she finds has room for its words: ${width} x ${height}`, async ({ game }) => {
+    await enter(game, 'yours'); await game.until('play'); await look(game, 'the start')
+    for (const [name, ids] of [['one in, one out', ['left']], ['two in, two out', ['rain', 'right']], ['the secret way', ['rain', 'left', 'right']]] as const) { for (const id of ids) await game.touch(id); await game.until('play'); for (let i = 0; i < 9; i++) { await game.go(700); await look(game, `${name}, ${i}`) } }
+    expect(await game.page.locator('.slot.lit').count()).toBe(3); expect((await game.saved()).reports, 'it fits without a repair').toEqual([]); game.clean()
   })
 })

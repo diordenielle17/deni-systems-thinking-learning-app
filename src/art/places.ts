@@ -16,7 +16,7 @@ export interface DrumPlace {
 }
 export const DRUM_PLACES: readonly DrumPlace[] = [
   { name: 'mid', view: { x: 130, y: 74, w: 1254, h: 736 }, rafts: [[118, 1396, 702]], cara: [-94, 0], flor: [78, 0], board: [34, 0], kid: [934, 258, 0.9], clouds: [[599, 168], [780, 140]], spout: 146 },
-  { name: 'wide', view: { x: 100, y: 128, w: 1536, h: 644 }, rafts: [[82, 1654, 702]], cara: [-124, -36], flor: [118, -36], board: [84, 44], kid: [1538, 708, 1.12], clouds: [[677, 206], [880, 178]], spout: 170 },
+  { name: 'wide', view: { x: 100, y: 128, w: 1556, h: 644 }, rafts: [[82, 1654, 702]], cara: [-124, -36], flor: [118, -36], board: [84, 44], kid: [1538, 708, 1.12], clouds: [[677, 206], [880, 178]], spout: 170 },
   { name: 'tall', view: { x: 214, y: 34, w: 1136, h: 1016 }, rafts: [[540, 1060, 702], [196, 1368, 950]], cara: [-22, 236], flor: [34, 236], board: [0, -20], kid: [934, 258, 0.9], clouds: [[595, 130], [782, 98]], spout: 74 },
 ]
 const shift = ([x, y, w, h]: Box, [dx, dy]: readonly [number, number]): Box => [x + dx, y + dy, w, h]

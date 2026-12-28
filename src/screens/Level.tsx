@@ -328,7 +328,7 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
       if (now.current.ways.includes(key)) { notYet(); return lead(en.oldWay, amount('same')) }
       const own = !(lock.current && performance.now() < lock.current.until)
       const n = act({ do: 'way', key }); onIdea(key, own); firefly(); d.play('duckIn', 'hop'); d.play('kid', 'hop')
-      chatter(async (s) => { await (n.ways.length === level.waysToFind ? cheer : speak)(key === level.secret ? en.secret : en.newWay, s, wayPic(key)); if (n.ways.length === level.waysToFind && !s.aborted) tune(); await home(s) })
+      chatter(async (s) => { await (n.ways.length === level.waysToFind ? cheer : speak)(key === level.secret ? en.secret : en.newWay, s, key === level.secret ? flows(0, 0, 0) : wayPic(key)); if (n.ways.length === level.waysToFind && !s.aborted) tune(); await home(s) })
     }
     return () => { d.onTick = null }
   }, [run.step, scene, act, onIdea, speak, cheer, chatter, home, level, task, taskPics])

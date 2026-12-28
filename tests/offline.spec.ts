@@ -26,5 +26,5 @@ test('an update waits while she plays, then keeps her progress', async ({ page }
   writeFileSync(join(s.dir, 'index.html'), readFileSync(join(s.dir, 'index.html'), 'utf8').replace('<title>', '<title>New ')); writeFileSync(join(s.dir, 'sw.js'), readFileSync(join(s.dir, 'sw.js'), 'utf8').replace(/kislap-\w+/, 'kislap-newer'))
   await page.evaluate(async () => { const r = (await navigator.serviceWorker.getRegistration())!; await r.update(); for (let i = 0; i < 50 && !r.waiting; i++) await new Promise((d) => setTimeout(d, 100)) })
   await page.waitForTimeout(3500); expect(await page.title(), 'no change while she is on the island').toBe('Kislap Island')
-  await page.locator('[data-id=leave]').tap(); await expect(page).toHaveTitle('New Kislap Island', { timeout: 10_000 }); expect(await page.evaluate(() => (JSON.parse(localStorage.getItem('kislap')!) as { players: { duck: { costume: string } } }).players.duck.costume)).toBe('frog'); s.close()
+  await page.locator('[data-id=leave]').tap(); await page.waitForTimeout(700); await page.locator('[data-id=yes]').tap(); await expect(page).toHaveTitle('New Kislap Island', { timeout: 10_000 }); expect(await page.evaluate(() => (JSON.parse(localStorage.getItem('kislap')!) as { players: { duck: { costume: string } } }).players.duck.costume)).toBe('frog'); s.close()
 })
