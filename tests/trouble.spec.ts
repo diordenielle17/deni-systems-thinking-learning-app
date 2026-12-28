@@ -34,7 +34,7 @@ test('two players take turns and never mix', async ({ game }) => {
   await game.login('gumamela'); expect(await game.step()).toBe('guess1'); const d = await game.saved(); expect(d.players.duck!.run!.step).toBe('change'); expect(d.players.gumamela!.run!.seed).toBe(9); game.clean()
 })
 test('a save from an older version keeps everything', async ({ game }) => {
-  await game.open(JSON.stringify({ v: 1, players: { duck: { costume: 'frog', lastSeen: NOW - 1000, plays: 2, done: ['3B'], ways: ['1-1-0', '0-0-0'], results: [] } } })); await game.login(); await game.touch('no-photo'); await game.touch('book')
+  await game.open(JSON.stringify({ v: 1, players: { duck: { costume: 'frog', lastSeen: NOW - 1000, plays: 2, done: ['3B'], ways: ['1-1-0', '0-0-0'], results: [] } } })); await game.login(); await game.touch('name-ok'); await game.touch('no-photo'); await game.touch('book')
   expect(await game.page.locator('.idea:not(.none)').count()).toBe(2); game.clean()
 })
 test('a damaged save starts fresh and keeps a copy', async ({ game }) => {

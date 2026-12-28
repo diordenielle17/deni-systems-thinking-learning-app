@@ -28,7 +28,11 @@ Approved by the parent on 27 Dec 2026 (direction B). The island is made of glowi
 
 **Level bar** Jade with a white check: finished. Mango with an orange ring: here. Grey: later. Never by colour alone: a check, a ring or a number says the same. No red ring, because red looks like a mistake. Only the check she has just earned pops up. The level cards carry the same three signs, and a legend names them. "No" is an open hand on white, "Yes" a check on jade. No is on the left. For the first moment Yes does not react, so a second quick touch never says yes.
 
-**Back and Menu** (28 Dec 2026, the grown-up could not find them) Both are always there, a picture with its word, on every screen where there is something to go back to. They are never hidden in another list, also not on the lowest screen. Back goes one step back; in a game it asks "Are you sure?" first. Menu holds: island, levels, ideas, clothes, photo, name, players, sound. The game waits while it is open, and the big arrow goes on where she was.
+**Back and Menu** (28 Dec 2026, the grown-up could not find them) A picture with its word. Back is on every screen where there is something to go back to; Menu is on the island and in the games. They are never hidden in another list, also not on the lowest screen. Back goes one step back; in a game it asks "Are you sure?" first. Menu holds: island, levels, ideas, clothes, photo, name, players, sound. The game waits while it is open, and the big arrow goes on where she was.
+
+**What spills** Water that is too much jumps over the edge as drops, never as a stream: a stream always means one in or one out. An empty drum shows the empty drum, never a closed faucet.
+
+**Two touches** After a sheet closes, nothing answers for 0.4 seconds, and the spot she touched stays asleep for 1.2 seconds. A second touch never answers a question for her.
 
 **Typing** One box, for a name, asked once and never needed. While somebody types, nothing changes size because of the keyboard.
 

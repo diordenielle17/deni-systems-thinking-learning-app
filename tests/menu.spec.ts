@@ -84,8 +84,8 @@ test.describe('Her name', () => {
     await game.page.locator('[data-id=erase-duck]').click(); await game.page.locator('[data-id=erase-duck]').click(); expect(await game.page.evaluate(() => Object.values(localStorage).join() + Object.values(sessionStorage).join())).not.toContain('Ana Maria'); game.clean()
   })
   test('the keyboard of the phone takes half of the screen: nothing shrinks, and the box stays in sight', async ({ game }) => {
-    for (const [width, height, keys] of [[390, 700, 300], [780, 360, 190]] as const) {
-      await game.page.setViewportSize({ width, height }); await game.open(); await game.login(); const field = game.page.locator('[data-id=name-input]'), at = async () => (await field.boundingBox())!, was = await at()
+    for (const [who, width, height, keys] of [['duck', 390, 700, 300], ['carabao', 780, 360, 190]] as const) {
+      await game.page.setViewportSize({ width, height }); await game.open(); await game.login(who); const field = game.page.locator('[data-id=name-input]'), at = async () => (await field.boundingBox())!, was = await at()
       await field.tap(); await game.go(200); await game.page.setViewportSize({ width, height: height - keys }); await game.go(2500); const now = await at(); expect(Math.abs(now.width - was.width), 'the same size').toBeLessThan(2); expect(now.y, 'in sight').toBeGreaterThanOrEqual(0); expect(now.y + now.height, 'above the keyboard').toBeLessThanOrEqual(height - keys)
       await field.fill('Lila'); await field.press('Enter'); await game.page.setViewportSize({ width, height }); await game.go(3500); expect(await screen(game)).toBe('clothes'); await look(game, 'after the keyboard'); expect((await game.saved()).reports, 'no repair was needed').toEqual([])
     }

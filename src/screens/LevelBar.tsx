@@ -24,6 +24,7 @@ const PICTURES: Record<AnyLevel['kind'], string[]> = { drum: [waterPic(0.45), pi
 const CALM = 400
 /** Yes may lie where a level card was. A finger that goes on touching the same spot (px) in this time (ms) does not say yes. */
 const SPOT = 60, SAME = 1200
+type Shut = { all: boolean; at: Point | null }
 type Point = [x: number, y: number]
 interface Out { art: string; line: string; on: () => void }
 type Open = { list: true } | { menu: true } | { to: number } | { out: Out } | null
@@ -41,13 +42,13 @@ const Sign = ({ s, n, fresh = false }: { s: Stop; n: number; fresh?: boolean }) 
 /** `island` is the way home from a level. On the island itself there is none, and Back goes to the players. */
 export function LevelBar({ level, stops, player, island, onJump }: { level: AnyLevel; stops: Stop[]; player: Player; island?: () => void; onJump: (to: number) => void }) {
   const ways = useContext(Go), players: Out = { art: icon.people, line: en.toPlayers, on: ways.players }, home: Out | null = island ? { art: icon.home, line: en.toIsland, on: island } : null, out = home ?? players
-  const [open, setOpen] = useState<Open>(null), [closing, setClosing] = useState(false), since = useRef(0), touch = useRef<Point | null>(null), from = useRef<Point | null>(null), [asleep, setAsleep] = useState({ i: -1, n: 0 })
+  const [open, setOpen] = useState<Open>(null), [shut, setShut] = useState<Shut | null>(null), since = useRef(0), touch = useRef<Point | null>(null), from = useRef<Point | null>(null), [asleep, setAsleep] = useState({ i: -1, n: 0 })
   const pictures = PICTURES[level.kind]
   const calm = () => performance.now() - since.current > CALM
   const show = (o: Open) => { since.current = performance.now(); from.current = touch.current; setAsleep({ i: -1, n: 0 }); setOpen(o) }
-  const close = () => { if (!calm()) return; press(); show(null); touch.current = null; setClosing(true) }
-  // The second of two quick touches must not reach the game below the sheet.
-  useEffect(() => { if (!closing) return; const t = setTimeout(() => setClosing(false), CALM); return () => clearTimeout(t) }, [closing])
+  const close = () => { if (!calm()) return; press(); const at = touch.current; show(null); touch.current = null; setShut({ all: true, at }) }
+  // The second of two touches must not reach the game below the sheet, or it answers a question for her: a quick one nowhere, a slow one not on the same spot.
+  useEffect(() => { if (!shut) return; const t = setTimeout(() => setShut(shut.all && shut.at ? { ...shut, all: false } : null), shut.all ? CALM : SAME - CALM); return () => clearTimeout(t) }, [shut])
   const here = stops.findIndex((s) => s.here), label = here < 0 ? sign.all : `${sign.level} ${here + 1}`
   const ask = open && 'to' in open ? { line: en.toLevel[open.to]!, art: pictures[open.to]!, n: open.to + 1, yes: () => onJump(open.to) } : open && 'out' in open ? { line: open.out.line, art: open.out.art, n: 0, yes: open.out.on } : null
   const [where, sure] = ask ? ask.line.split(/(?<=\?) /) : []
@@ -93,6 +94,6 @@ export function LevelBar({ level, stops, player, island, onJump }: { level: AnyL
             <div className="back"><Tap id="stay" label="Go on playing" className="round go" on={close}><Art html={icon.go} /></Tap></div></div>
           <p className="legend"><span><Sign s={{ done: true, here: false, open: true }} n={1} />{sign.done}</span><span><Sign s={{ done: false, here: true, open: true }} n={2} />{sign.here}</span><span><Sign s={{ done: false, here: false, open: false }} n={3} />{sign.later}</span></p></>}
     </Cover>}
-    {closing && !open && <div className="shield" />}
+    {shut && !open && <div className="shield" style={shut.all || !shut.at ? undefined : { position: 'fixed', inset: 'auto', left: shut.at[0] - SPOT, top: shut.at[1] - SPOT, width: 2 * SPOT, height: 2 * SPOT }} />}
   </>
 }

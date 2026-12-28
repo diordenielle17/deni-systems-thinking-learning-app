@@ -4,12 +4,12 @@ export const SIZE = 192
 export async function openCamera(): Promise<MediaStream | null> {
   try { return await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 960 } }, audio: false }) } catch { return null }
 }
-// When the grown-up allows the camera, the page may start again. This remembers for a few minutes who was about to take a photo.
+// When the grown-up allows the camera, the page may start again. This remembers for a few minutes who was about to take a photo, and from where.
 const ASKED = 'kislap.photo', SOON = 5 * 60_000
 export const asking = {
-  start(who: string) { try { sessionStorage.setItem(ASKED, `${who} ${Date.now()}`) } catch { /* then she starts at her picture */ } },
+  start(who: string, from: string) { try { sessionStorage.setItem(ASKED, `${who} ${Date.now()} ${from}`) } catch { /* then she starts at her picture */ } },
   end() { try { sessionStorage.removeItem(ASKED) } catch { /* nothing was kept */ } },
-  who(): string | null { try { const [who, at] = (sessionStorage.getItem(ASKED) ?? '').split(' '); this.end(); return who && Math.abs(Date.now() - Number(at)) < SOON ? who : null } catch { return null } },
+  last(): { who: string; from: string } | null { try { const [who, at, from = ''] = (sessionStorage.getItem(ASKED) ?? '').split(' '); this.end(); return who && Math.abs(Date.now() - Number(at)) < SOON ? { who, from } : null } catch { return null } },
 }
 export interface Placed { x: number; y: number; zoom: number }
 /** Draws the picture into a square. x and y move it by a part of the square, zoom 1 just covers it. */

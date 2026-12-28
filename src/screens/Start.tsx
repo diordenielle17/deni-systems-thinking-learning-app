@@ -59,8 +59,8 @@ export function Clothes({ player, onBack, onPick }: { player: Player; onBack: ()
 
 type Shot = { pic: CanvasImageSource; w: number; h: number; flip: boolean }
 /** Undefined keeps the drawn face. The camera can be refused, missing or broken: she can always go on. */
-export function Face({ player, who, onBack, onDone }: { player: Player; who: PicId; onBack: () => void; onDone: (face: string | undefined) => void }) {
-  const [mode, setMode] = useState<'choose' | 'live' | 'place'>('choose'), [blocked, setBlocked] = useState(false)
+export function Face({ player, onAsk, onBack, onDone }: { player: Player; onAsk: () => void; onBack: () => void; onDone: (face: string | undefined) => void }) {
+  const [mode, setMode] = useState<'choose' | 'live' | 'place'>('choose'), [blocked, setBlocked] = useState(false), [odd, setOdd] = useState(0)
   const [shot, setShot] = useState<Shot | null>(null), [p, setP] = useState<Placed>({ x: 0, y: 0, zoom: 1.2 })
   const video = useRef<HTMLVideoElement>(null), stream = useRef<MediaStream | null>(null), file = useRef<HTMLInputElement>(null), canvas = useRef<HTMLCanvasElement>(null)
   const drag = useRef<{ id: number; x: number; y: number; from: Placed } | null>(null), alive = useRef(true), busy = useRef(false)
@@ -90,7 +90,7 @@ export function Face({ player, who, onBack, onDone }: { player: Player; who: Pic
     press()
     // A second touch while the phone still asks would open a second camera, and that one would stay on.
     if (busy.current) return
-    busy.current = true; asking.start(who)
+    busy.current = true; setOdd(0); onAsk()
     const s = await openCamera(); busy.current = false
     if (!alive.current || document.hidden) return s?.getTracks().forEach((t) => t.stop())
     if (s) { stream.current = s; setBlocked(false); setMode('live') } else setBlocked(true)
@@ -103,7 +103,9 @@ export function Face({ player, who, onBack, onDone }: { player: Player; who: Pic
   }
   const chosen = async (f: File | undefined) => {
     if (!f) return
-    const b = await openPicture(f); if (!alive.current || !b) return
+    const b = await openPicture(f); if (!alive.current) return
+    if (!b) return setOdd((n) => n + 1)
+    setOdd(0)
     setShot({ pic: b, w: b.width, h: b.height, flip: false }); setP({ x: 0, y: 0, zoom: 1.2 }); setMode('place')
   }
   const lim = (v: number, z: number) => Math.max(-z / 2, Math.min(z / 2, v))
@@ -115,11 +117,11 @@ export function Face({ player, who, onBack, onDone }: { player: Player; who: Pic
     <h1 className={`title ${line.length > 30 ? 'long' : ''}`}>{line}</h1><Back on={back} />
     <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { void chosen(e.target.files?.[0]); e.target.value = '' }} />
     {mode === 'choose' && <div className="row">
-      <Tap id="camera" label="Take a photo" className={`pick said ${blocked ? '' : 'go'}`} on={() => void open()}><Art html={icon.selfie} /><span className="txt">{sign.selfie}</span></Tap>
-      <Tap id="gallery" label="Pick a picture from the gallery" className="pick said" on={() => { press(); file.current?.click() }}><Art html={icon.gallery} /><span className="txt">{sign.gallery}</span></Tap>
+      <Tap id="camera" label="Take a photo" className={`pick said ${blocked ? 'asleep' : 'go'}`} on={() => void open()}><Art html={blocked ? icon.asleep : icon.selfie} /><span className="txt">{sign.selfie}</span></Tap>
+      <Tap key={`g${odd}`} id="gallery" label="Pick a picture from the gallery" className={`pick said ${blocked ? 'go' : ''} ${odd ? 'wiggle' : ''}`} on={() => { press(); file.current?.click() }}><Art html={icon.gallery} /><span className="txt">{sign.gallery}</span></Tap>
       {player.face && <Tap id="last-face" label="Use my last face" className="pick said" on={() => { press(); onDone(player.face) }}><Art html={avatar(costume, player.face)} /><span className="txt">{sign.last}</span></Tap>}
       <Tap id="no-photo" label="No photo" className="pick said" on={() => { press(); onDone(undefined) }}><Art html={avatar(costume)} /><span className="txt">{sign.drawn}</span></Tap></div>}
-    {mode === 'choose' && blocked && <p className="note">{forGrown.camera}</p>}
+    {mode === 'choose' && (odd > 0 || blocked) && <p className="note">{odd ? forGrown.file : forGrown.camera}</p>}
     {mode === 'live' && <div className="row photo"><div className="face"><video ref={video} muted playsInline /></div><div className="col">
       <Tap id="snap" label="Take the photo" className="round go" on={snap}><Art html={icon.camera} /></Tap><Tap id="cancel" label="No photo" className="round quiet" on={() => { off(); setMode('choose') }}><Art html={icon.again} /></Tap></div></div>}
     {mode === 'place' && <div className="row photo"><div className="col first"><Tap id="plus" label="Bigger" className="round quiet" on={() => zoom(0.25)}><Art html={icon.plus} /></Tap><Tap id="minus" label="Smaller" className="round quiet" on={() => zoom(-0.25)}><Art html={icon.minus} /></Tap></div>

@@ -23,18 +23,20 @@ const shift = ([x, y, w, h]: Box, [dx, dy]: readonly [number, number]): Box => [
 /** The middle of the left and the right spout. */
 export const spouts = (p: DrumPlace) => [640 - p.spout, 960 + p.spout] as const
 export type Who = 'duck' | 'cara' | 'flor' | 'kid' | 'left' | 'right' | 'rain'
+/** Where the stars of the faucets begin. The cloud's touch area grows on a small screen, but never down over them. */
+const STAR_TOP = 426
 /** What she plays with in the drum scene: both faucets and the cloud. */
 export const drumPlay = (p: DrumPlace): Box[] => drumKeep(p).slice(0, 3)
 /** Touch areas for small hands, in world units. Later ones lie on top. On a small screen they grow to a finger's size. */
 export function drumHits(p: DrumPlace, scale: number): [Who, string, ...Box][] {
   const [l, r] = spouts(p), [kx, ky, ks] = p.kid, [c1, c2] = p.clouds, need = 100 / scale
   const grow = ([x, y, w, h]: Box): Box => { const W = Math.max(w, need), H = Math.max(h, need); return [x - (W - w) / 2, y - (H - h) / 2, W, H] }
-  const low = Math.min(l - 34, 500), high = Math.max(r + 34, 1100)
+  const low = Math.min(l - 34, 500), high = Math.max(r + 34, 1100), sky = Math.min(c1[1], c2[1]) - 70
   return [
     ['duck', 'Duck', 742, 340, 128, 240], ['cara', 'Carabao', ...shift([240, 430, 370, 340], p.cara)], ['flor', 'Flower', ...shift([1024, 372, 250, 410], p.flor)],
     ['kid', 'You', ...grow([kx - 66 * ks, ky - 178 * ks, 132 * ks, 190 * ks])],
     ['left', 'Left faucet', ...grow([low, 400, 690 - low, 220])], ['right', 'Right faucet', ...grow([910, 400, high - 910, 220])],
-    ['rain', 'Rain cloud', c1[0] - 96, Math.min(c1[1], c2[1]) - 70, c2[0] - c1[0] + 190, Math.max(170, need)],
+    ['rain', 'Rain cloud', c1[0] - 96, sky, c2[0] - c1[0] + 190, Math.min(Math.max(170, need), STAR_TOP - 10 - sky)],
   ]
 }
 /** Places a new friend must never hide: the faucets and their water, the clouds, the drum, her, and the two faces. */

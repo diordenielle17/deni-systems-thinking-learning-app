@@ -36,11 +36,11 @@ export function App() {
   const [store] = useState(openStore)
   const [, redraw] = useState(0)
   // The grown-up allowed the camera and the page started again: she is back at her photo.
-  const [photo] = useState(() => { const id = asking.who() as PicId | null; return id && store.data.players[id]?.costume ? id : null })
+  const [back] = useState(() => { const q = asking.last(), id = q?.who as PicId, p = store.data.players[id]; return q && p?.costume ? { id, trip: q.from === 'map' || (q.from === 'level' && p.run) ? (q.from as Screen) : null } : null }), photo = back?.id ?? null
   const [screen, setScreen] = useState<Screen>(photo ? 'face' : 'login'), [who, setWho] = useState<PicId | null>(photo), [voice, setVoice] = useState<boolean | null>(null)
-  const [breaks, setBreaks] = useState(0), [ask, setAsk] = useState(() => (photo ? questionFor(store.data.players[photo]!) : null)), [late, setLate] = useState(false)
+  const [breaks, setBreaks] = useState(0), [ask, setAsk] = useState(() => (back && !back.trip ? questionFor(store.data.players[back.id]!) : null)), [late, setLate] = useState(false)
   /** `trip`: the menu opened this screen, and Back brings her to where she was. `fresh`: she is new here, and picks her clothes first. */
-  const [trip, setTrip] = useState<Screen | null>(null), [fresh, setFresh] = useState(false), next = useRef<Screen>('face'), answered = useRef(false)
+  const [trip, setTrip] = useState<Screen | null>(back?.trip ?? null), [fresh, setFresh] = useState(false), next = useRef<Screen>('face'), answered = useRef(false)
   const from = useRef<Screen>('login'), began = useRef(0), actions = useRef<string[]>([])
   const player = who ? store.data.players[who] : undefined, level = whereIs(player)
 
@@ -109,11 +109,13 @@ export function App() {
     addEventListener('error', f); addEventListener('unhandledrejection', g); return () => { removeEventListener('error', f); removeEventListener('unhandledrejection', g) }
   }, [broke])
 
+  /** Counts who was picked. The grown-up's page, opened during the greeting, stops what would come after it. */
+  const picks = useRef(0)
   // Her own picture glows while Kislap says her name. Then the next screen comes by itself.
   const pick = async (id: PicId) => {
     if (greeting) return
-    wake(); const old = store.data.players[id]
-    if (old?.hello || old?.name) { setGreeting(id); await Promise.all([call(old), wait(old.name ? 1400 : 0)]); setGreeting(null) }
+    wake(); const old = store.data.players[id], me = ++picks.current
+    if (old?.hello || old?.name) { setGreeting(id); await Promise.all([call(old), wait(old.name ? 1400 : 0)]); if (picks.current !== me) return; setGreeting(null) }
     log(`login ${id}`); stops.current = 0; began.current = Date.now(); setLate(false); setWho(id)
     const p = store.data.players[id] ?? newPlayer(Date.now()), b = comeBack(p, Date.now())
     setAsk(b.kind === 'ask' ? questionFor(p) : null); setTrip(null); setFresh(b.kind === 'new'); answered.current = false
@@ -136,7 +138,7 @@ export function App() {
   }, [edit])
   const onIdea = useCallback((key: string, own: boolean) => edit((p) => { const { id } = whereIs(p); return p.ideas.some((i) => i.level === id && i.key === key) ? p : { ...p, ideas: [...p.ideas, { level: id, key, own }] } }), [edit])
   const onStickers = useCallback((stickers: Player['stickers']) => edit((p) => ({ ...p, stickers })), [edit])
-  const grown = () => { hush(); from.current = screen; setScreen('grown') }
+  const grown = () => { hush(); picks.current++; setGreeting(null); from.current = screen; setScreen('grown') }
   const question = useMemo(() => { const to = ask && player && toAsk(player, ask.seed); return !to ? null : to.kind === 'loop' ? { level: to, kind: to.kind, ...remindLoop(to, player, ask.seed) } : { level: to, kind: to.kind, ...remind(to, player, ask.seed) } }, [ask, who]) // eslint-disable-line react-hooks/exhaustive-deps -- the question must not change while she answers it
 
   const night = player?.run ? Math.min(0.42, (STEPS.indexOf(player.run.step) / 13) * 0.42) : 0
@@ -147,7 +149,7 @@ export function App() {
     if (!player || screen === 'login') return <Login save={store.data} voice={voice} greeting={greeting} onPick={(id) => void pick(id)} onGrown={grown} />
     if (screen === 'name') return <AskName player={player} onBack={() => (trip ? setScreen(trip) : toLogin())} onDone={onName} />
     if (screen === 'clothes') return <Clothes player={player} onBack={() => setScreen(trip ?? 'name')} onPick={(costume) => { edit((p) => ({ ...p, costume })); setScreen(trip ?? 'face') }} />
-    if (screen === 'face' && who) return <Face player={player} who={who} onBack={() => (trip ? setScreen(trip) : fresh ? setScreen('clothes') : toLogin())} onDone={afterFace} />
+    if (screen === 'face' && who) return <Face player={player} onAsk={() => asking.start(who, trip ?? '')} onBack={() => (trip ? setScreen(trip) : fresh ? setScreen('clothes') : toLogin())} onDone={afterFace} />
     if (screen === 'remind' && question) return <ReminderScreen player={player} asks={question} long={!!ask?.long} onBack={() => setScreen('face')} onAnswer={(right) => { answered.current = true; edit((p) => ({ ...p, reminders: [...p.reminders, { at: Date.now(), level: question.level.id, right, story: question.story }].slice(-50), stories: [...p.stories, question.story].slice(-20) })) }} onGo={() => setScreen(player.run ? 'level' : 'map')} onReplay={() => play(question.level, true)} />
     if (screen === 'level' && player.run) {
       const all = { player, run: player.run, night, onJump: jump, onRun, onIdea, onStickers, onLeave: () => setScreen('map'), log }

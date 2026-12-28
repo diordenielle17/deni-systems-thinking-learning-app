@@ -101,6 +101,7 @@ export const sign = { level: 'Level', all: 'Levels', names: ['Look', 'Guess', 'T
 /** Small print for the grown-up on the first screens. She never hears it. */
 export const forGrown = {
   name: 'For grown-ups: type her name here, or go on without it. It stays on this device.',
+  file: 'For grown-ups: this picture could not be opened. Please pick another one.',
   camera: 'For grown-ups: open this link in Chrome and allow the camera, or pick a picture.',
 }
 /** Small print beside the question, for the grown-up who listens. She never hears it, and it never gives the answer. */

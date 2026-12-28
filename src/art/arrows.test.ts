@@ -58,6 +58,15 @@ describe('one cloud is one in, as one faucet is one out', () => {
     const half = 12, [l, r] = STREAMS; expect(l - half).toBeGreaterThanOrEqual(696); expect(r + half).toBeLessThanOrEqual(905)
     expect(DRUM.duckX - 70 - (l + half), 'its tail').toBeGreaterThan(4); expect(r - half - (DRUM.duckX + 70), 'its beak').toBeGreaterThan(4)
   })
+  it('what spills is drops over the edge, never another stream: that would look like more water going out', () => {
+    const i = scene.indexOf('class="spill"'), spill = scene.slice(i, scene.indexOf('data-g="kid"', i)); expect(i).toBeGreaterThan(0); expect(spill).toContain('class="splash"'); expect(spill).not.toContain('class="flow"')
+    expect(pic('spill')).toContain('data-splash')
+  })
+  it.each(DRUM_PLACES.map((p) => [p.name, p] as const))('%s: the second stream leaves air beside her wings', (_, p) => {
+    const [kx, ky, k] = p.kid, [a, b] = lines(p)['rain-2'].split('L').map((x) => x.match(/-?[\d.]+/g)!.map(Number)) as [number[], number[]], y = Math.min(ky, b[1]!), x = a[0]! + ((b[0]! - a[0]!) * (y - a[2]!)) / (b[1]! - a[2]!)
+    if (kx > 1000) return // she stands on the raft, far away
+    expect(kx - 78 * k - (x + 12)).toBeGreaterThan(18)
+  })
   it('the picture words count the same way', () => {
     const count = (html: string, w: string) => html.split(w).length - 1
     for (const n of [1, 2]) expect(count(pic('in', n), 'data-in'), `${n} in`).toBe(n)

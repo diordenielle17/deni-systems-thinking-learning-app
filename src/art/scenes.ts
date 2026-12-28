@@ -67,7 +67,7 @@ export function lines(p: DrumPlace) {
   const fall = (x: number, y: number, side: number) => `M${x} 592Q${x + side * 3} ${(592 + y) / 2} ${x + side * 12} ${y}`
   return {
     streamL: fall(l, tub, -1), streamR: fall(r, pot, 1), pipe: pipe(p.spout), mouth: mouth(p.spout),
-    'rain-1': pour(go['t-rain1'], STREAMS[0]), 'rain-2': pour(go['t-rain2'], STREAMS[1]),
+    'rain-1': pour(go['t-rain1'], STREAMS[0]), 'rain-2': pour(go['t-rain2'], STREAMS[1], 14),
     't-rain1': way(go['t-rain1']), 't-rain2': way(go['t-rain2']), 't-left': way(go['t-left']), 't-right': way(go['t-right']),
   } satisfies Record<string, string | number | Way>
 }
@@ -78,8 +78,10 @@ export const link = (id: string, { d, tip: [x, y, deg] }: Way, col: string) => {
 /** Where the streams fall inside the drum: on both sides of the duck, clear of it and of the window's edge. */
 export const STREAMS = [715, 893] as const
 /** One cloud gives one stream, as thick as the stream of one faucet, so she can count what goes in as she counts what goes out.
- *  It takes the same way as its arrow, and then falls straight down to the water. */
-export const pour = ([[u, v], [, y]]: Line, x: number) => { const q = 1 - 52 / (y - v); return `M${u.toFixed(1)} ${(v - 16).toFixed(1)}V${v.toFixed(1)}L${(u + (x - u) * q).toFixed(1)} ${(v + (y - v) * q).toFixed(1)}Q${x} ${y} ${x} ${y + 52}V578` }
+ *  It takes the same way as its arrow, and then falls straight down to the water. `aside`: a little to the left, for air beside her wings. */
+export const pour = ([[a, v], [b, y]]: Line, x: number, aside = 0) => { const u = a - aside, z = b - aside, q = 1 - 52 / (y - v); return `M${u.toFixed(1)} ${(v - 16).toFixed(1)}V${v.toFixed(1)}L${(u + (z - u) * q).toFixed(1)} ${(v + (y - v) * q).toFixed(1)}Q${x} ${y} ${x} ${y + 52}V578` }
+/** Too much water jumps over the edge as drops. A stream would look like one more way out. */
+const splash = (s: 1 | -1) => many(5, (i) => `<g class="splash" style="--s:${s};--far:${(1 + (i % 3) * 0.32).toFixed(2)};animation-delay:-${(i * 0.26).toFixed(2)}s"><path d="M${800 + s * (112 + (i % 2) * 12)} 262c9 13 12 18 12 24a12 12 0 1 1 -24 0c0 -6 3 -11 12 -24Z" fill="#eaffff" stroke="#35b8c4" stroke-width="4"/></g>`)
 const stream = (d: string) => `<path d="${d}" fill="none" stroke="#35b8c4" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path class="flow" d="${d}" fill="none" stroke="#eaffff" stroke-width="10"/>`
 export const cloud = (n: number, [x, y]: readonly [number, number]) => `<g data-g="cloud-${n}" transform="translate(${x} ${y})">${at(0, 0, `<g class="cloud" data-p="cloud-${n}"><g class="${n === 1 ? 'bob' : 'bob b'}">${halo(0, -10, 210, 'aqua', 1, 'lamp')}${P('M-128 40 C-176 38 -176 -22 -128 -26 C-126 -70 -66 -82 -42 -52 C-20 -96 54 -92 62 -44 C104 -62 144 -30 130 0 C162 14 150 42 118 40Z', 'cloud')}<g class="sad"><path d="M-128 40 C-176 38 -176 -22 -128 -26 C-126 -70 -66 -82 -42 -52 C-20 -96 54 -92 62 -44 C104 -62 144 -30 130 0 C162 14 150 42 118 40Z" fill="rgba(16,30,48,.6)"/></g>${face()}</g></g>`, 0.52)}</g>`
 export const WAVE = 'M660 6q17.500 -14 35 0t35 0t35 0t35 0t35 0t35 0t35 0t35 0'
@@ -97,7 +99,7 @@ export const drumScene = (costume: Costume, photo?: string) => `<defs><clipPath 
  <g class="goal" data-p="star"><path d="M744 0H902" stroke="#fff6c2" stroke-width="6" stroke-dasharray="4 14" stroke-linecap="round"/><g transform="translate(722 0)">${halo(0, 0, 60, 'mango', 0.9)}${P(star(0, 0, 32, 14), 'mango', 4)}</g></g>
  ${link('t-rain1', L['t-rain1'], CARD.in)}${link('t-rain2', L['t-rain2'], CARD.in)}
  <g data-p="duck"><circle class="hold" data-p="hold" cy="-22" r="62" fill="none" stroke="#fff6c2" stroke-width="12" stroke-linecap="round" transform="rotate(-90 0 -22)"/><g data-p="duckIn">${duck()}</g></g>
- <g class="spill" fill="none" stroke-linecap="round"><path d="M664 282Q606 300 610 400T604 612M936 282Q994 300 990 400T996 612" stroke="#35b8c4" stroke-width="26"/><path class="flow" d="M664 282Q606 300 610 400T604 612M936 282Q994 300 990 400T996 612" stroke="#eaffff" stroke-width="9"/></g>
+ <g class="spill"><path d="M672 286Q800 262 928 286" fill="none" stroke="#35b8c4" stroke-width="18" stroke-linecap="round"/><path d="M680 283Q800 261 920 283" fill="none" stroke="#eaffff" stroke-width="7" stroke-linecap="round"/>${splash(-1)}${splash(1)}</g>
  <g data-g="kid" transform="${G.kid}">${halo(0, -60, 130, 'mango', 0.5)}<g class="kid" data-p="kid">${kid(costume, photo)}</g></g>
  <g data-g="cara" transform="${G.cara}"><g class="cara" data-p="cara">${halo(414, 590, 300, 'ube', 1, 'lamp')}${at(412, 548, carabao())}<ellipse cx="430" cy="688" rx="176" ry="26" fill="${k}"/><ellipse class="tubwater" cx="430" cy="690" rx="160" ry="18" fill="#5fe6ee"/>
   <g class="bubbles">${[[312, 676, 17], [340, 662, 12], [520, 668, 15], [546, 682, 10], [366, 684, 10], [492, 682, 12]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#35b8c4" stroke-width="3"/>`).join('')}</g>

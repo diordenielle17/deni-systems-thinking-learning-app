@@ -67,7 +67,7 @@ for (const id of ['left', 'right', 'rain'] as const) test(`a friend never blocks
   await game.go(500); await game.touch(id); game.clean()
 })
 for (const place of ['wide', 'mid', 'tall'] as const) test(`a friend saved on a faucet steps aside: ${place}`, async ({ game }) => {
-  const [w, h] = place === 'wide' ? [820, 330] : place === 'mid' ? [1024, 700] : [390, 700]; await game.page.setViewportSize({ width: w!, height: h! })
+  const [w, h] = place === 'wide' ? [900, 360] : place === 'mid' ? [1024, 700] : [390, 700]; await game.page.setViewportSize({ width: w!, height: h! })
   await game.open(save({ duck: player({ run: runAt('yours'), stickers: [{ k: 'frog', x: 590, y: 505, c: 0, place }] }) })); await game.login(); await game.until('play'); await game.go(1500)
   expect(await game.page.locator('.level').getAttribute('data-place')).toBe(place); await game.touch('left'); game.clean()
 })

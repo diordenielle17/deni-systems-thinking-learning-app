@@ -12,6 +12,7 @@ import type { Room } from '../app/room'
 import type { Player, Sticker } from '../app/save'
 import { press as pressSound } from '../app/sound'
 import { Art, hearAgain, icon, Kislap, Mark, shape as frame, Stage, Tap, Turn, useReady, wave, type HitId, type Hits } from '../app/ui'
+import { useBack } from '../app/phoneBack'
 import { call, hush, say, settled } from '../app/voice'
 import type { AnyLevel } from '../levels/types'
 import { move, stops, type Move, type Run } from '../flow/run'
@@ -118,5 +119,5 @@ export function Playground({ level, talk, ways, telling, hidden = false, picture
 
 /** The what-if cards. A touch beside them closes them, but not the second touch of the one that opened them. */
 function Sheet({ onClose, children }: { onClose: () => void; children: ReactNode }) {
-  const ready = useReady(); return <div className="what" onPointerUp={(e) => { if (e.target === e.currentTarget && ready()) onClose() }}>{children}</div>
+  const ready = useReady(); useBack(onClose); return <div className="what" onPointerUp={(e) => { if (e.target === e.currentTarget && ready()) onClose() }}>{children}</div>
 }

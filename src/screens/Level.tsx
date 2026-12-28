@@ -1,5 +1,5 @@
 // The water drum: how much there is depends on what goes in and what goes out.
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { best, camera } from '../art/camera'
 import { DRUM_PLACES, drumHits, drumKeep, drumPlay, TALE_PLACES, type DrumPlace, type Who } from '../art/places'
 import { at } from '../art/paint'
@@ -11,6 +11,7 @@ import type { Room } from '../app/room'
 import type { Sticker } from '../app/save'
 import { firefly, notYet, right as rightSound, press as pressSound, tune } from '../app/sound'
 import { Art, pokeSound, Tap, wave, type HitId, type Hits } from '../app/ui'
+import { useBack } from '../app/phoneBack'
 import { hush, wait } from '../app/voice'
 import { stories } from '../levels/stories'
 import { wayOf, type Flows, type Level, type Way } from '../levels/types'
@@ -130,7 +131,7 @@ export function LevelScreen(props: LevelProps<Level>) {
             d.hold(steady / 3.5)
             if (seen !== touched.current) { seen = touched.current; idle = 0; d.point(null) } else idle += dt
             const at = d.edge
-            if (at && !edge) { idle = Math.min(idle, 3); spilling = true; chatter(async (s) => { await speak(at === 'full' ? en.spills : en.empty, s, at === 'full' ? pic('spill') : pic('out', 0)); if (!s.aborted) spilling = false; await speak(task, s, taskPics) }) }
+            if (at && !edge) { idle = Math.min(idle, 3); spilling = true; chatter(async (s) => { await speak(at === 'full' ? en.spills : en.empty, s, at === 'full' ? pic('spill') : pic('empty')); if (!s.aborted) spilling = false; await speak(task, s, taskPics) }) }
             // As soon as it is no longer true, the goal comes back.
             if (!at && spilling) { spilling = false; chatter((s) => speak(task, s, taskPics)) }
             edge = !!at
@@ -275,7 +276,7 @@ export function LevelScreen(props: LevelProps<Level>) {
       if (told.current) { if (idle > 18) { idle = 0; chatter(home) } }
       else if (!away.current) {
         const at = d.edge
-        if (at && !edge) { idle = 0; spilling = true; chatter(async (s) => { await speak(at === 'full' ? en.spills : en.empty, s, at === 'full' ? pic('spill') : pic('out', 0)); if (!s.aborted) spilling = false; await home(s) }) }
+        if (at && !edge) { idle = 0; spilling = true; chatter(async (s) => { await speak(at === 'full' ? en.spills : en.empty, s, at === 'full' ? pic('spill') : pic('empty')); if (!s.aborted) spilling = false; await home(s) }) }
         if (!at && spilling) { spilling = false; chatter(home) }
         edge = !!at
       }
@@ -318,7 +319,7 @@ export function LevelScreen(props: LevelProps<Level>) {
   return <PlayScreen {...{ box, art, room: r, here, scene, hits, night, talk, level, player, run, beside, cards, onHit, onJump, onLeave, log }} calm={(QUIET.has(run.step) && ui.phase !== 'show') || run.step === 'see'} right={rightCard} onAnswer={(i) => void answer(i)} onThank={thank} hidden={tray} replay={run.step === 'see'}
     over={run.step === 'yours' && <Stickers room={r} place={spot} list={player.stickers} change={onStickers} />}>
     {run.step === 'yours' && <Playground {...{ level, talk, ways, telling, whatIf }} hidden={tray} open={what} setOpen={setWhat} friends={() => setTray(!tray)} onGo={() => setTray(false)} picture={(id) => (id === 'dry' ? pic('in', 0) : id === 'wet' ? pic('in', 2) : bathPic())}>
-      {tray && <div className="tray">{Object.entries(STICKERS).map(([k, f]) => <Tap key={k} id={`add-${k}`} label={`Add ${k}`} on={() => { const old = player.stickers.slice(-7); pressSound(); onStickers([...old, { k, ...freeSpot(box.current!, old, r, spot), c: 0 }]); setTray(false) }}><Art html={svg(at(50, 54, f(), 0.52))} /></Tap>)}</div>}
+      {tray && <Tray onClose={() => setTray(false)}>{Object.entries(STICKERS).map(([k, f]) => <Tap key={k} id={`add-${k}`} label={`Add ${k}`} on={() => { const old = player.stickers.slice(-7); pressSound(); onStickers([...old, { k, ...freeSpot(box.current!, old, r, spot), c: 0 }]); setTray(false) }}><Art html={svg(at(50, 54, f(), 0.52))} /></Tap>)}</Tray>}
     </Playground>}
   </PlayScreen>
 }
@@ -373,3 +374,5 @@ function Stickers({ room: r, place, list, change }: { room: Room; place: DrumPla
       {sel === i && <circle r="86" fill="none" stroke="#fff6c2" strokeWidth="8" strokeDasharray="16 12" />}<circle r="96" fill="#fff" fillOpacity="0" /><g className="always" dangerouslySetInnerHTML={{ __html: STICKERS[s.k]?.() ?? '' }} /></g> })}
   </svg>
 }
+/** The friends she can put in the picture. The phone's own Back closes them first. */
+function Tray({ onClose, children }: { onClose: () => void; children: ReactNode }) { useBack(onClose); return <div className="tray">{children}</div> }
