@@ -30,6 +30,9 @@ test('a double touch on her picture, lying down and upright, never throws her ph
   }
   game.clean()
 })
+test('a button that appears by itself works at once', async ({ game }) => {
+  await game.open(save({ duck: player({ run: runAt('why') }) })); await game.login(); await game.until('done'); await game.touch('go'); expect(await game.step()).toBe('look'); game.clean()
+})
 test('a double touch opens a list or a question, and it stays open', async ({ game }) => {
   await game.open(save({ duck: player({ run: runAt('yours') }) })); await game.login(); await game.until('play'); await game.go(1500)
   await twice(game, 'what'); expect(await game.has('if-dry'), 'the what-if cards wait for her').toBe(true); await game.touch('if-dry')

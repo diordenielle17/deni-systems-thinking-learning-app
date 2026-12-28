@@ -17,14 +17,19 @@ export function hearAgain(line: string, signal?: AbortSignal) {
   document.querySelector('.say>div, .title')?.animate([{ scale: 1 }, { scale: 1.07 }, { scale: 1 }], { duration: 700, easing: 'ease-in-out' })
   again(line, signal)
 }
-/** Something that has just appeared under her finger is not ready yet: the second touch of a quick double touch must do nothing there. */
+/** When she last touched something that worked. */
+let touchedAt = -1e4
 const CALM = 400
-export function useReady(what = ''): () => boolean { const born = useRef(Infinity); useLayoutEffect(() => { born.current = performance.now() }, [what]); return useCallback(() => performance.now() - born.current > CALM, []) }
+/** The second touch of a quick double touch must do nothing on what the first one has just opened. What appears by itself is ready at once. */
+export function useReady(what = ''): () => boolean {
+  const born = useRef(0); useLayoutEffect(() => { born.current = performance.now() }, [what])
+  return useCallback(() => born.current < touchedAt || performance.now() - touchedAt > CALM, [])
+}
 const lastPress = new Map<string, number>()
 /** Small hands: a finger may slide, press long, touch twice, or rest elsewhere. Each of these counts as one touch. */
 export function usePress(id: string, act: () => void) {
   const down = useRef(new Map<number, [number, number]>()), ready = useReady()
-  const go = () => { const n = performance.now(); if (n - (lastPress.get(id) ?? -1e4) < 380) return; lastPress.set(id, n); act() }
+  const go = () => { const n = performance.now(); if (n - (lastPress.get(id) ?? -1e4) < 380) return; lastPress.set(id, n); touchedAt = n; act() }
   return {
     onPointerDown: (e: React.PointerEvent) => { if (!ready()) return; down.current.set(e.pointerId, [e.clientX, e.clientY]); try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* already gone */ } },
     onPointerUp: (e: React.PointerEvent) => { const d = down.current.get(e.pointerId); down.current.delete(e.pointerId); if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) < 90) go() },
