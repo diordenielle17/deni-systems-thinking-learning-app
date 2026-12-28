@@ -60,3 +60,7 @@ describe('saving', () => {
     const b = box({ [KEY]: JSON.stringify({ ...empty(), v: 99 }) }); new Store(b); expect(b.m.has(`${KEY}.newer`)).toBe(true)
   })
 })
+it('remembers the furthest level, and repairs a number that makes no sense', () => {
+  const at = (far: unknown) => read(JSON.stringify({ v: 2, players: { duck: { ...newPlayer(1), run: { level: '3B', seed: 3, step: 'guess0', used: [], tried: [], misses: {}, ways: [], far } } } })).save.players.duck!.run!.far
+  expect(at(3)).toBe(3); expect(at(99)).toBe(4); for (const x of ['3', null, -2, NaN, undefined]) expect(at(x)).toBeUndefined()
+})

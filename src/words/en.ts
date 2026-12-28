@@ -47,6 +47,11 @@ export const en = {
   happened: 'Look what happened!',
   story: 'Tell me about your island.',
   home: 'Now play with a real cup!',
+  /** The level list, and the question before she leaves the place where she is. */
+  levels: 'Pick a level.',
+  toLevel: ['Go to level 1? Are you sure?', 'Go to level 2? Are you sure?', 'Go to level 3? Are you sure?', 'Go to level 4? Are you sure?', 'Go to level 5? Are you sure?'],
+  toIsland: 'Go to the island? Are you sure?',
+  toPlayers: 'Change the player? Are you sure?',
   book: 'These are your ideas.',
   noBook: 'Your ideas will live here.',
 }
@@ -54,6 +59,8 @@ export const happen = (things: string) => `What will happen to the ${things}?`
 export const want = (things: string, w: Way) => (w === 'up' ? `We need more ${things}! Which one helps?` : w === 'down' ? `Too many ${things}! Which one helps?` : `Keep the ${things} the same. Which one?`)
 const END: Record<Way, string> = { up: 'It goes up!', same: 'It stays the same!', down: 'It goes down!' }
 export const reason = (f: Flows, w: Way) => `${N[f.in]} in, ${N[f.out]!.toLowerCase()} out. ${END[w]}`
+/** Short words on the level list. The pictures say the same, so these are never spoken. */
+export const sign = { level: 'Level', all: 'Levels', names: ['Look', 'Guess', 'Try it', 'New place', '3 ways'], done: 'Done', here: 'You are here', later: 'Later', yes: 'Yes', no: 'No' }
 /** Small print beside the question, for the grown-up who listens. She never hears it, and it never gives the answer. */
 export const besideHer = {
   title: 'For the grown-up',

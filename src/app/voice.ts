@@ -1,11 +1,12 @@
 // Kislap's voice is built into the app (made by "npm run voice"). If a line has none, the device's own voice reads it.
 // Never an English voice for another language: no voice means silence plus pictures.
 import index from '../../voice/en/lines.json'
+import { forget, held, hold, whenFree } from './pause'
 import { playClip, soundOn, stopClip } from './sound'
 export const wait = (ms: number, signal?: AbortSignal) => new Promise<void>((done) => {
   if (signal?.aborted) return done()
-  const t = setTimeout(end, ms)
-  function end() { clearTimeout(t); signal?.removeEventListener('abort', end); done() }
+  const t = setTimeout(() => whenFree(end), ms)
+  function end() { clearTimeout(t); forget(end); signal?.removeEventListener('abort', end); done() }
   signal?.addEventListener('abort', end)
 })
 const synth = (): SpeechSynthesis | null => (typeof speechSynthesis === 'undefined' ? null : speechSynthesis)
@@ -29,6 +30,8 @@ export const readTime = (text: string) => 700 + text.split(/\s+/).length * 330
 /** The line that is being said now. Only one at a time. */
 interface Job { text: string; done: () => void; timer: ReturnType<typeof setTimeout> | undefined; u?: SpeechSynthesisUtterance | undefined; token?: object | undefined }
 let job: Job | null = null
+/** The line that waits while the game stands still. It is said again from its start. */
+let parked: Job | null = null
 const cancel = () => { stopClip(); try { synth()?.cancel() } catch { /* fine */ } }
 /** On a slow connection the first line waits for the voice, at most 4 seconds and only once. */
 let patient = true
@@ -53,18 +56,28 @@ function begin(j: Job) {
   } catch { j.done() }
 }
 export function hush() { const j = job; job = null; if (j) j.u = undefined; cancel(); j?.done() }
-/** Says one line. Always ends. */
-export async function say(text: string, signal?: AbortSignal): Promise<void> {
-  hush()
+/** Stops the game and its words. What it gives back lets both go on. */
+export function stand(): () => void {
+  const go = hold(), j = job
+  if (j) { clearTimeout(j.timer); j.u = undefined; j.token = undefined; job = null; parked = j; cancel() }
+  return () => { hush(); const p = parked; if (j && p === j) { parked = null; job = p; begin(p) } go() }
+}
+/** Waits while the game stands still. */
+const free = (signal?: AbortSignal) => new Promise<void>((go) => { const f = () => { signal?.removeEventListener('abort', f); forget(f); go() }; if (!held()) return go(); signal?.addEventListener('abort', f); whenFree(f) })
+/** Says one line. Always ends. While the game stands still, only the question above it (`over`) may speak. */
+export async function say(text: string, signal?: AbortSignal, over = false): Promise<void> {
+  if (!over && held()) await free(signal)
   if (signal?.aborted) return
+  hush()
   await new Promise<void>((res) => {
-    const stop = () => { if (job === j) hush() }
+    const stop = () => { if (job === j) hush(); else if (parked === j) { parked = null; j.done() } }
     const j: Job = { text, timer: undefined, done: () => { clearTimeout(j.timer); if (job === j) job = null; signal?.removeEventListener('abort', stop); res() } }
     signal?.addEventListener('abort', stop); job = j; begin(j)
   })
 }
 /** Says her name with the sound a grown-up chose. The clock ends it, so the story never gets stuck. */
 export async function greet(h: { audio: string; ms: number }, signal?: AbortSignal) {
+  if (held()) await free(signal)
   hush(); if (signal?.aborted || !soundOn() || !playClip(h.audio)) return
   signal?.addEventListener('abort', stopClip, { once: true }); await wait(h.ms + 150, signal); signal?.removeEventListener('abort', stopClip)
 }

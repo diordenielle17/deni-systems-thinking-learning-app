@@ -7,6 +7,7 @@ import { TALE_PLACES, type DrumPlace, type TalePlace } from '../art/places'
 import { item } from '../art/friends'
 import { cueSign } from '../art/words'
 import { at, many } from '../art/paint'
+import { held } from './pause'
 import { flowing, LINK, note, press } from './sound'
 
 export const calmMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches } catch { return false } }
@@ -15,6 +16,7 @@ export const tween = (ms: number, f: (q: number) => void, signal?: AbortSignal) 
   let past = 0, last: number | null = null
   const go = (t: number) => {
     if (signal?.aborted) return done()
+    if (held()) { last = null; return void requestAnimationFrame(go) }
     if (last !== null) past += Math.min(60, t - last)
     last = t
     const q = Math.min(1, past / ms); f(q)
@@ -93,6 +95,7 @@ export class DrumWorld extends World {
   }
   private frame(t: number) {
     const dt = Math.min(0.05, (t - this.last) / 1000 || 0); this.last = t
+    if (held()) return flowing(0)
     if (this.running) {
       const was = this.water
       this.state = step(this.level.system, this.state, dt)

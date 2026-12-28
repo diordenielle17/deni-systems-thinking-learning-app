@@ -6,6 +6,7 @@ import { kid, kislap } from '../art/friends'
 import { at } from '../art/paint'
 import { mapScene, storyScene } from '../art/scenes'
 import { amount, goesIn, goesOut, pic, shape, svg, wayPic } from '../art/words'
+import { held } from '../app/pause'
 import type { Player } from '../app/save'
 import { notYet, press, right as rightSound, tune } from '../app/sound'
 import { repairs, useRoom, useStuck } from '../app/guard'
@@ -13,14 +14,16 @@ import { Art, hearAgain, icon, Kislap, Mark, pokeSound, shape as frame, Stage, T
 import { hush, say, wait } from '../app/voice'
 import { StoryWorld } from '../app/worlds'
 import type { Question } from '../flow/plan'
+import { stops } from '../flow/run'
 import { stories } from '../levels/stories'
 import { wayOf, type Level } from '../levels/types'
 import { en, happen, reason } from '../words/en'
 import { ALL, avatar, Hear, useLine } from './Start'
+import { LevelBar } from './LevelBar'
 
 const bug = (lit: boolean) => svg(`<g transform="translate(50 46) scale(.62)">${lit ? kislap() : ''}</g>`)
 
-export function IslandMap({ player, done, late, night, onPlay, onBook, onClothes, onLeave, onGrown }: { player: Player; done: boolean; late: boolean; night: number; onPlay: () => void; onBook: () => void; onClothes: () => void; onLeave: () => void; onGrown: () => void }) {
+export function IslandMap({ player, done, late, night, onPlay, onBook, onClothes, onLeave, onGrown, onJump }: { onJump: (to: number) => void; player: Player; done: boolean; late: boolean; night: number; onPlay: () => void; onBook: () => void; onClothes: () => void; onLeave: () => void; onGrown: () => void }) {
   const box = useRef<HTMLDivElement>(null), r = useRoom(box), place = best(MAP_PLACES, r.w, r.h, r.edge)
   const art = useRef<SVGSVGElement>(null), [line, setLine] = useState(late ? en.night : en.map)
   const costume = player.costume ?? 'raincoat'
@@ -33,10 +36,10 @@ export function IslandMap({ player, done, late, night, onPlay, onBook, onClothes
     const e = art.current?.querySelector(`[data-p="${id}"]`); e?.classList.remove('wiggle'); void e?.getBoundingClientRect(); e?.classList.add('wiggle')
     pokeSound('duck'); if (line === en.sleeping) void say(en.sleeping); else setLine(en.sleeping)
   }
-  useEffect(() => { if (late) return; const t = setInterval(() => { if (document.hidden) return; const e = art.current?.querySelector('[data-p="place-2"]'); e?.classList.remove('hop'); void e?.getBoundingClientRect(); e?.classList.add('hop') }, 8000); return () => clearInterval(t) }, [late])
+  useEffect(() => { if (late) return; const t = setInterval(() => { if (document.hidden || held()) return; const e = art.current?.querySelector('[data-p="place-2"]'); e?.classList.remove('hop'); void e?.getBoundingClientRect(); e?.classList.add('hop') }, 8000); return () => clearInterval(t) }, [late])
   return <div ref={box} {...frame(r, 'map')} data-step="map" data-place={place.name}>
     <Stage scene={scene} view={place.view} room={r} night={night} svgRef={art} hits={hits} onHit={hit as never} />
-    <Tap id="leave" label="Change player" className="round quiet leave" on={() => { hush(); onLeave() }}><Art html={icon.people} /></Tap>
+    <LevelBar stops={stops(done, player.run)} room={r} onJump={(to) => { hush(); onJump(to) }} out={{ label: 'Change player', art: icon.people, line: en.toPlayers, on: () => { hush(); onLeave() } }} />
     <Hear line={line} /><div className="say"><div>{line}</div></div>
     <div className="corner low"><Tap id="book" label="My ideas" className="round quiet" on={() => { press(); onBook() }}><Art html={icon.book} /></Tap></div>
     <div className="corner grown"><Tap id="grown" label="For grown-ups" className="gup" on={onGrown}>For <span className="txt">grown-ups</span></Tap></div>

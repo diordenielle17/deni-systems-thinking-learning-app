@@ -23,8 +23,8 @@ async function wild(g: Game, seed: number) {
 /** After the storm she can still get home and play. */
 async function calm(g: Game) {
   await g.go(1000)
-  for (let i = 0; i < 8 && !(await g.has('pic-duck')); i++) {
-    const out = (await g.has('close')) ? 'close' : (await g.page.locator('.what .tap').count()) ? 'if-dry' : (await g.has('leave')) ? 'leave' : (await g.has('no-photo')) ? 'no-photo' : (await g.has('wear-frog')) ? 'wear-frog' : 'go'
+  for (let i = 0; i < 14 && !(await g.has('pic-duck')); i++) {
+    const out = (await g.has('yes')) ? 'yes' : (await g.has('stay')) ? 'stay' : (await g.has('close')) ? 'close' : (await g.page.locator('.what .tap').count()) ? 'if-dry' : (await g.has('leave')) ? 'leave' : (await g.has('no-photo')) ? 'no-photo' : (await g.has('wear-frog')) ? 'wear-frog' : 'go'
     if (out === 'go' && !(await g.has('go'))) { await g.go(3000); continue }
     if (out === 'close') await g.page.locator('[data-id=close]').click(); else await g.touch(out)
     await g.go(600)

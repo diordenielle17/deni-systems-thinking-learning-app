@@ -359,6 +359,54 @@
   "voice": "dea76126",
   "sha256": "f29409c4fe40d502dac0053cafe5258ab9cd601de9217712ebb77f81f03a5faa"
  },
+ "Pick a level.": {
+  "file": "pick-a-level.mp3",
+  "ms": 820,
+  "voice": "dea76126",
+  "sha256": "1a58cb989581f19b23f2aa8ef6a47532a7bda3867ebf38131a3f35a96046a249"
+ },
+ "Go to level 1? Are you sure?": {
+  "file": "go-to-level-1-are-you-sure.mp3",
+  "ms": 2014,
+  "voice": "dea76126",
+  "sha256": "92df6185610f28c734cddc171ad3dc6dbf8f293483c45d513454450209b0f214"
+ },
+ "Go to level 2? Are you sure?": {
+  "file": "go-to-level-2-are-you-sure.mp3",
+  "ms": 2032,
+  "voice": "dea76126",
+  "sha256": "c4a0959184f561491f6d59b564177144d36585dee945dbd84b757bda7027003a"
+ },
+ "Go to level 3? Are you sure?": {
+  "file": "go-to-level-3-are-you-sure.mp3",
+  "ms": 2204,
+  "voice": "dea76126",
+  "sha256": "15782e36e389042189cca797a08424b031d6d481e353e1222622dfe70e7872c7"
+ },
+ "Go to level 4? Are you sure?": {
+  "file": "go-to-level-4-are-you-sure.mp3",
+  "ms": 2084,
+  "voice": "dea76126",
+  "sha256": "49e0b588853493113d63450496c0e391064b4bc71e048a9a8aedbf6f239b6e25"
+ },
+ "Go to level 5? Are you sure?": {
+  "file": "go-to-level-5-are-you-sure.mp3",
+  "ms": 2013,
+  "voice": "dea76126",
+  "sha256": "34f885d876c3b59b1952e2ff1232db6de7af6b4006366aa248f071627cdce1f4"
+ },
+ "Go to the island? Are you sure?": {
+  "file": "go-to-the-island-are-you-sure.mp3",
+  "ms": 2060,
+  "voice": "dea76126",
+  "sha256": "9eef2e6c19ad2f188ce7b30cf4e51985745a17d7aa9887b37b2d1c6f5221dadc"
+ },
+ "Change the player? Are you sure?": {
+  "file": "change-the-player-are-you-sure.mp3",
+  "ms": 1957,
+  "voice": "dea76126",
+  "sha256": "c5d9bff0e09881088c438b4db158c5bed49f78144770385a36f83d8909dbeafc"
+ },
  "These are your ideas.": {
   "file": "these-are-your-ideas.mp3",
   "ms": 1363,

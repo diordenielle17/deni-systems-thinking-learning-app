@@ -2,13 +2,13 @@ import type { Player } from '../app/save'
 import { random } from '../engine/sim'
 import { wayOf, type Level } from '../levels/types'
 import { ask, freshStory, makePlan, storyQuestion, type Question } from './plan'
-import { grade, planOf, QUESTIONS, start, STEPS, type Run } from './run'
+import { answeredEver, grade, PARTS, partOf, planOf, QUESTIONS, reached, start, STEPS, stops, type Run } from './run'
 
 const MIN = 60_000
 export const HOUR = 60 * MIN, WEEK = 7 * 24 * HOUR
 const past = (run: Run | undefined, step: Run['step']) => !!run && STEPS.indexOf(run.step) > STEPS.indexOf(step)
 /** She has learned something once she has found the reason in the drum level. */
-export const learned = (p: Player) => p.results.length > 0 || past(p.run, 'reason')
+export const learned = (p: Player) => p.results.length > 0 || past(p.run, 'reason') || (!!p.run && reached(p.run) > partOf('reason'))
 
 export type Back = 'new' | 'resume' | 'ask' | 'restart' | 'go'
 /** What happens when she logs in, from how long she was away and what she had done. */
@@ -19,8 +19,8 @@ export function comeBack(p: Player, now: number): { kind: Back; long: boolean } 
 }
 
 /** A new play never opens with the same answers as the last one. */
-export function freshSeed(level: Level, p: Pick<Player, 'results' | 'stories'>, roll: () => number): number {
-  const last = p.results.filter((r) => r.level === level.id).at(-1)
+export function freshSeed(level: Level, p: Pick<Player, 'results' | 'stories' | 'run'>, roll: () => number): number {
+  const last = p.run ?? p.results.filter((r) => r.level === level.id).at(-1)
   const draw = () => Math.floor(roll() * 2 ** 31)
   let seed = draw()
   if (last?.seed === undefined) return seed
@@ -36,6 +36,21 @@ export const seen = (level: Level, p: Pick<Player, 'stories' | 'run'>): string[]
 /** A new play: other answers than last time, and a place she has not met for the longest time. */
 export const newRun = (level: Level, p: Player, roll: () => number): Run => start(level, freshSeed(level, p, roll), seen(level, p))
 
+/** The same level from its start, with new questions. The green checks she has stay. */
+export function again(level: Level, p: Player, roll: () => number): Player {
+  const far = p.run ? reached(p.run) : 0
+  return { ...p, stories: seen(level, p), run: { ...newRun(level, p, roll), ...(far ? { far } : {}) } }
+}
+
+/** She picks a level on the bar: back, forward, or this one again. New questions, so she thinks and does not just remember.
+ *  What she missed before still counts: going back is good learning, but it is not "alone". */
+export function goTo(level: Level, p: Player, to: number, roll: () => number): Player {
+  if (!stops(p.done.includes(level.id), p.run)[to]?.open) return p
+  const old = p.run, next = again(level, p, roll), last = PARTS.length - 1
+  const ways = old && !(to === last && partOf(old.step) === last) ? old.ways : []
+  return { ...next, run: { ...next.run!, step: PARTS[to]![0]!, misses: old ? old.misses : {}, ways } }
+}
+
 /** One easy picture question in a place she has not seen for the longest time, with a new answer. */
 export function remind(level: Level, p: Pick<Player, 'results' | 'stories' | 'reminders' | 'run'>, seed: number): { story: string; q: Question } {
   const r = random(seed), last = p.results.at(-1)
@@ -49,8 +64,10 @@ export function remind(level: Level, p: Pick<Player, 'results' | 'stories' | 're
 
 /** Closes a finished play and keeps what a grown-up may want to know. */
 export function finish(p: Player, run: Run, story: string, now: number): Player {
-  const first = Object.fromEntries(QUESTIONS.map((q) => [q, !run.misses[q]]))
+  const first = Object.fromEntries(QUESTIONS.filter((q) => answeredEver(run, q)).map((q) => [q, !run.misses[q]]))
+  // Without both questions about a new place there is nothing to report, so nothing is claimed.
+  const tested = answeredEver(run, 'happen') && answeredEver(run, 'change')
   const rest = { ...p }
   delete rest.run
-  return { ...rest, plays: p.plays + 1, done: [...new Set([...p.done, run.level])], stories: [...p.stories, story].slice(-20), results: [...p.results, { level: run.level, at: now, grade: grade(run), first, story, seed: run.seed }].slice(-50) }
+  return { ...rest, plays: p.plays + 1, done: [...new Set([...p.done, run.level])], stories: [...p.stories, story].slice(-20), results: tested ? [...p.results, { level: run.level, at: now, grade: grade(run), first, story, seed: run.seed }].slice(-50) : p.results }
 }

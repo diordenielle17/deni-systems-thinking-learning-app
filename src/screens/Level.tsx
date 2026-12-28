@@ -7,6 +7,7 @@ import { drumScene, STICKERS, storyScene } from '../art/scenes'
 import { amount, bathPic, boxPic, countPic, flows, goesIn, goesOut, knowPic, likePic, pairCard, pic, shape, storyPic, svg, waterPic, wayPic, whoPic, whyPic } from '../art/words'
 import { DrumWorld, StoryWorld } from '../app/worlds'
 import { repairs, useRoom, useStuck } from '../app/guard'
+import { held } from '../app/pause'
 import type { Room } from '../app/room'
 import type { Player, Sticker } from '../app/save'
 import { firefly, notYet, right as rightSound, press as pressSound, tune } from '../app/sound'
@@ -16,8 +17,9 @@ import { stories } from '../levels/stories'
 import { wayOf, type Flows, type Level, type Way } from '../levels/types'
 import { askWhy, HAVE, WAYS } from '../flow/plan'
 import { framesOf, turnsIn, whatMattered, type Frame } from '../flow/replay'
-import { answered, move, PARTS, planOf, question, type Move, type Run } from '../flow/run'
+import { answered, move, planOf, question, stops, type Move, type Run } from '../flow/run'
 import { besideHer, en, happen, reason, want } from '../words/en'
+import { LevelBar } from './LevelBar'
 
 type Phase = 'watch' | 'ask' | 'show' | 'play' | 'tell' | 'done'
 /** `key` says which step this belongs to, so a new step never shows one frame of the old one. */
@@ -26,9 +28,9 @@ const FRESH: Ui = { key: '', phase: 'watch', line: '', shapes: [], hint: false }
 const DRUM_STEPS = new Set(['why', 'look', 'guess0', 'guess1', 'try', 'see', 'tell', 'reason', 'lesson', 'yours'])
 const QUIET = new Set(['guess0', 'guess1', 'tell', 'reason', 'happen', 'change'])
 const inOut = (f: Flows) => pic('in', f.in) + pic('out', f.out)
-export interface LevelProps { level: Level; player: Player; run: Run; night: number; onRun: (r: Run) => void; onIdea: (key: string, own: boolean) => void; onStickers: (s: Sticker[]) => void; onLeave: () => void; log: (s: string) => void }
+export interface LevelProps { level: Level; player: Player; run: Run; night: number; onRun: (r: Run) => void; onIdea: (key: string, own: boolean) => void; onStickers: (s: Sticker[]) => void; onLeave: () => void; onJump: (to: number) => void; log: (s: string) => void }
 
-export function LevelScreen({ level, player, run, night, onRun, onIdea, onStickers, onLeave, log }: LevelProps) {
+export function LevelScreen({ level, player, run, night, onRun, onIdea, onStickers, onLeave, onJump, log }: LevelProps) {
   const [turn, setTurn] = useState(0), key = `${run.step}-${turn}`
   const [raw, setUi] = useState<Ui>(FRESH), ui = raw.key === key ? raw : FRESH
   const art = useRef<SVGSVGElement>(null), box = useRef<HTMLDivElement>(null)
@@ -243,7 +245,7 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
     chat.current?.abort(); hush(); pressSound(); log(`answer ${run.step} ${card}`)
     const q = question(level, now.current)!, step = run.step, good = card === q.right, d = drum.current, t = tale.current, show = shower(sig)
     show({ phase: 'show', line: task, pics: taskPics, mark: undefined, hint: false })
-    const after = act({ do: 'answer', card }), misses = after.misses[step] ?? 0
+    const after = act({ do: 'answer', card }), misses = after.tried.filter((c) => c !== q.right).length
     const praise = async (line: string, pics: string, big = false) => { rightSound(); show({ mark: 'right' }); await (big ? cheer : speak)(line, sig, pics) }
     // Show first, mark second: she sees the result with her own eyes before the mark appears.
     if (d && (step === 'guess0' || step === 'guess1')) {
@@ -337,7 +339,7 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
   }
 
   // An invitation after a quiet while. Kislap waves, never nags.
-  useEffect(() => { const i = setInterval(() => { if (document.hidden) return; if (['ask', 'done', 'tell'].includes(ui.phase)) wave() }, 12000); return () => clearInterval(i) }, [ui.phase, run.step])
+  useEffect(() => { const i = setInterval(() => { if (document.hidden || held()) return; if (['ask', 'done', 'tell'].includes(ui.phase)) wave() }, 12000); return () => clearInterval(i) }, [ui.phase, run.step])
 
   // The picture of what she did shows the faucets that she really used.
   const mine = framesOf(run).at(-1)!, why = run.step === 'reason' ? askWhy(run.did ?? { in: 1, out: 1 }, run.seed) : null
@@ -345,7 +347,6 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
     : run.step === 'change' ? plan.change.choices.map((f) => ({ html: pairCard(plan.story, f, costume, player.face, r.tall || r.low), kind: 'stack' as const, label: `${f.in} in, ${f.out} out` }))
       : (run.step === 'happen' ? plan.happen : plan.guesses[run.step === 'guess0' ? 0 : 1]!).choices.map((w: Way) => ({ html: amount(w, isDrum ? 'drum' : plan.story), kind: 'one' as const, label: w }))
   const rightCard = question(level, run)?.right
-  const part = PARTS.findIndex((p) => p.includes(run.step))
   const hits = useMemo(() => { const k = camera(here.view, r.w, r.h, r.edge).scale; return isDrum ? drumHits(spot, k) : [['kid', 'You', corner.kid[0] - 80, corner.kid[1] - 226, 160, 240]] as Hits }, [here, spot, corner, isDrum, r.w, r.h, r.edge.l, r.edge.r, r.edge.t, r.edge.b]) // eslint-disable-line react-hooks/exhaustive-deps -- the four edges stand for the edge
   // She can only watch now. If that never ends, this step starts again. If it happens once more, the map opens, and her place is kept.
   const [stuck, setStuck] = useState('')
@@ -357,8 +358,7 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
   return <div ref={box} {...frame(r, `level ${ui.phase === 'ask' ? 'asking' : ui.phase === 'done' ? 'done' : ''}`)} data-step={run.step} data-phase={ui.phase} data-place={here.name}>
     <Stage scene={scene} view={here.view} room={r} rafts={here.rafts} night={night} svgRef={art} calm={(QUIET.has(run.step) && ui.phase !== 'show') || run.step === 'see'} hits={hits} onHit={onHit} />
     {run.step === 'yours' && <Stickers room={r} place={spot} list={player.stickers} change={onStickers} />}
-    <Tap id="leave" label="Back to the island" className="round quiet leave" on={() => { hush(); log('leave'); onLeave() }}><Art html={icon.home} /></Tap>
-    {run.step !== 'yours' && <div className="dots" aria-hidden="true">{PARTS.map((p, i) => <i key={p[0]} className={i <= part ? 'on' : ''} />)}</div>}
+    <LevelBar stops={stops(player.done.includes(level.id), run)} room={r} onJump={(to) => { hush(); log(`level ${to + 1}`); onJump(to) }} out={{ label: 'Back to the island', art: icon.home, line: en.toIsland, on: () => { hush(); log('leave'); onLeave() } }} />
     {r.tall && <Turn />}
     <Kislap on={() => hearAgain(ui.line, stop.current?.signal)} />
     {beside && <aside className="beside"><b>{besideHer.title}</b>{beside}</aside>}
@@ -374,7 +374,7 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
         <Art html={c.html} />{ui.mark === 'right' && i === rightCard && <Mark kind="right" />}{missed && ui.phase !== 'done' && <Mark kind="notyet" />}</Tap>
     })}</div>}
     {run.step === 'yours' && <>
-      <div className="slots" aria-hidden="true">{Array.from({ length: Math.max(level.waysToFind, ways.length) }, (_, i) => <Art key={i} className={`slot ${ways[i] ? 'lit' : ''} ${ways[i] === level.secret ? 'secret' : ''}`} html={svg(`<g transform="translate(50 46) scale(.62)">${kislap()}</g>`)} />)}</div>
+      <div className="slots" aria-hidden="true" style={tray ? { visibility: 'hidden' } : undefined}>{Array.from({ length: Math.max(level.waysToFind, ways.length) }, (_, i) => <Art key={i} className={`slot ${ways[i] ? 'lit' : ''} ${ways[i] === level.secret ? 'secret' : ''}`} html={svg(`<g transform="translate(50 46) scale(.62)">${kislap()}</g>`)} />)}</div>
       <div className="tools"><Tap id="what" label="What if?" className="round quiet" on={() => { setTray(false); setWhat(true) }}><Art html={pic('guess')} /></Tap>
         <Tap id="friends" label="Add friends" className="round quiet" on={() => setTray(!tray)}><Art html={svg(at(50, 56, STICKERS.frog!(), 0.6))} /></Tap>
         <Tap id="go" label="I am done" className="round go" on={() => { setTray(false); if (telling) return next(); chatter((s) => speak(en.story, s, svg(shape.talk()))) }}><Art html={telling ? svg(shape.talk()) : icon.go} /></Tap></div>

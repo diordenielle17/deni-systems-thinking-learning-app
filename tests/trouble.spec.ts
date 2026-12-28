@@ -30,7 +30,7 @@ test('upright phone: clothes, face, map, end', async ({ game }) => {
 })
 test('two players take turns and never mix', async ({ game }) => {
   await game.open(save({ duck: player({ run: runAt('happen', 5) }), gumamela: player({ costume: 'frog', run: runAt('guess1', 9) }) }))
-  await game.login('duck'); expect(await game.step()).toBe('happen'); await game.playStep(); await game.touch('leave'); await game.touch('leave')
+  await game.login('duck'); expect(await game.step()).toBe('happen'); await game.playStep(); await game.leave(); await game.leave()
   await game.login('gumamela'); expect(await game.step()).toBe('guess1'); const d = await game.saved(); expect(d.players.duck!.run!.step).toBe('change'); expect(d.players.gumamela!.run!.seed).toBe(9); game.clean()
 })
 test('a save from an older version keeps everything', async ({ game }) => {
@@ -70,7 +70,7 @@ test('a drawn test face is kept small, square and only once', async ({ game }) =
   const face = (await game.saved()).players.duck!.face!; expect(face).toMatch(/^data:image\/jpeg/); expect(face.length).toBeLessThan(60_000)
   expect(await game.page.evaluate((f) => new Promise((r) => { const i = new Image(); i.onload = () => r([i.width, i.height]); i.src = f }), face)).toEqual([192, 192])
   expect(await game.page.evaluate(() => Object.keys(localStorage).filter((k) => localStorage.getItem(k)!.includes('data:image')))).toEqual(['kislap'])
-  await game.touch('leave'); await game.login(); await look(game, 'last face'); await game.touch('no-photo'); expect((await game.saved()).players.duck!.face, 'no photo removes the old one').toBeUndefined(); game.clean()
+  await game.leave(); await game.login(); await look(game, 'last face'); await game.touch('no-photo'); expect((await game.saved()).players.duck!.face, 'no photo removes the old one').toBeUndefined(); game.clean()
 })
 test('she closes the camera again', async ({ game }) => {
   await game.page.addInitScript(() => { navigator.mediaDevices.getUserMedia = () => { const c = document.createElement('canvas'); c.getContext('2d'); const s = c.captureStream(5); (window as unknown as { cam: MediaStream }).cam = s; return Promise.resolve(s) } })

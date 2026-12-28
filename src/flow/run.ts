@@ -3,7 +3,7 @@ import { askWhy, makePlan, type Plan } from './plan'
 
 export const STEPS = ['why', 'look', 'guess0', 'guess1', 'try', 'see', 'tell', 'reason', 'lesson', 'place', 'happen', 'change', 'know', 'yours', 'home'] as const
 export type Step = (typeof STEPS)[number]
-/** The five parts of a play, for the lights that show how far she is. */
+/** The five levels of a play, for the bar that shows how far she is. She can start each one again. */
 export const PARTS: Step[][] = [['why', 'look'], ['guess0', 'guess1'], ['try', 'see', 'tell', 'reason', 'lesson'], ['place', 'happen', 'change', 'know'], ['yours', 'home']]
 export const QUESTIONS: Step[] = ['guess0', 'guess1', 'reason', 'happen', 'change']
 
@@ -24,6 +24,8 @@ export interface Run {
   /** Left and right faucet at each moment of the trace. */
   open?: [number, number][]
   ways: string[]
+  /** The furthest level she has reached, from 0. It stays when she goes back. */
+  far?: number
 }
 
 export const start = (level: Level, seed: number, used: string[]): Run => ({ level: level.id, seed, used, step: 'why', tried: [], misses: {}, ways: [] })
@@ -61,6 +63,20 @@ export function move(level: Level, run: Run, m: Move): Run {
 }
 
 export const answered = (level: Level, run: Run) => { const q = question(level, run); return !!q && run.tried.includes(q.right) }
+
+export const partOf = (step: Step) => PARTS.findIndex((p) => p.includes(step))
+/** The furthest level she has reached, also when she has gone back since. */
+export const reached = (run: Run) => Math.max(run.far ?? 0, partOf(run.step))
+/** A question counts only when she has really answered it. She may have gone past it. */
+export const answeredEver = (run: Run, q: Step) => run.misses[q] !== undefined
+
+/** One sign on the level bar. */
+export interface Stop { done: boolean; here: boolean; open: boolean }
+/** The level bar: a check for every finished level, a light where she is, and which ones she may open. */
+export function stops(finished: boolean, run?: Run): Stop[] {
+  const far = run ? reached(run) : 0, here = run ? partOf(run.step) : finished ? -1 : 0
+  return PARTS.map((_, i) => ({ done: finished || i < far, here: i === here, open: finished || i <= far }))
+}
 
 /** The real test: both "new place" questions right on the first try. */
 export function grade(run: Run): Grade {

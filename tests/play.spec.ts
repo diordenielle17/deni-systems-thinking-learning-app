@@ -27,7 +27,7 @@ test('finds three ways, and an old way does not count twice', async ({ game }) =
   await game.touch('right'); await game.go(1500); await game.touch('right'); await game.go(5000); expect((await game.run())!.ways).toEqual(['1-1-0'])
   await game.touch('rain'); await game.touch('right'); await game.go(5000); await game.touch('rain'); await game.touch('left'); await game.touch('right'); await game.go(5000)
   expect((await game.run())!.ways).toEqual(['1-1-0', '2-1-1', '0-0-0']); expect(await game.page.locator('.slot.lit').count()).toBe(3); expect(await game.page.locator('.slot.secret.lit').count()).toBe(1)
-  await look(game, 'three ways'); await game.touch('leave'); await game.touch('book'); expect(await game.page.locator('.idea:not(.none)').count()).toBe(3); game.clean()
+  await look(game, 'three ways'); await game.leave(); await game.touch('book'); expect(await game.page.locator('.idea:not(.none)').count()).toBe(3); game.clean()
 })
 test('comes back tomorrow: one question, then on from the same place', async ({ game }) => {
   await game.open(save({ duck: player({ run: runAt('change'), lastSeen: NOW - 26 * 3600_000 }) })); await game.login(); await game.touch('no-photo'); expect(await game.step()).toBe('reminder')

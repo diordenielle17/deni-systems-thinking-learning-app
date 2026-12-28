@@ -70,6 +70,7 @@ export const icon = {
   camera: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M12 32H32L40 20H60L68 32H88V80H12Z" fill="none" stroke="currentColor" stroke-width="9" stroke-linejoin="round"/><circle cx="50" cy="55" r="15" fill="none" stroke="currentColor" stroke-width="9"/></svg>',
   people: '<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor"><circle cx="34" cy="34" r="16"/><path d="M8 84Q8 54 34 54Q60 54 60 84Z"/><circle cx="70" cy="40" r="12"/><path d="M66 84Q66 66 60 58Q92 50 92 84Z"/></g></svg>',
   book: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 28Q32 14 10 20V78Q32 72 50 86Q68 72 90 78V20Q68 14 50 28ZV86" fill="none" stroke="currentColor" stroke-width="9" stroke-linejoin="round"/></svg>',
+  stay: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M31 54V25a6 6 0 0 1 12 0V46V16a6 6 0 0 1 12 0V46V20a6 6 0 0 1 12 0V50V32a6 6 0 0 1 12 0V64Q79 90 55 90Q38 90 29 74L15 55Q12 48 18 46Q23 44 31 54Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>',
   phone: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 44A38 38 0 0 1 40 12" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><path d="M4 40H26L14 56Z" fill="currentColor"/><rect x="36" y="24" width="38" height="64" rx="8" fill="none" stroke="currentColor" stroke-width="8"/></svg>',
 }
 /** A small sign in the top bar of an upright phone: she may turn it if she likes. Both ways work. */

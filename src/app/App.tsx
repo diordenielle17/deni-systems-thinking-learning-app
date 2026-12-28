@@ -1,7 +1,7 @@
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { DEFS } from '../art/paint'
 import { FACE_CLIP } from '../art/friends'
-import { comeBack, finish, newRun, remind, seen } from '../flow/back'
+import { again, comeBack, finish, goTo, remind } from '../flow/back'
 import { planOf, STEPS, type Run } from '../flow/run'
 import { ch3b } from '../levels/ch3b'
 import { EndScreen, IdeaBook, IslandMap, ReminderScreen } from '../screens/Island'
@@ -86,14 +86,16 @@ export function App() {
     log(`login ${id}`); stops.current = 0; began.current = Date.now(); setLate(false); setWho(id)
     const p = store.data.players[id] ?? newPlayer(Date.now()), b = comeBack(p, Date.now())
     setAsk(b.kind === 'ask' ? { seed: Math.floor(seedNow() * 2 ** 31), long: b.long } : null)
-    change(id, (x) => { const rest = { ...x }; if (b.kind === 'restart') delete rest.run; return rest })
+    change(id, (x) => (b.kind === 'restart' ? again(level, x, seedNow) : x))
     setScreen(b.kind === 'new' ? 'clothes' : b.kind === 'resume' ? 'level' : 'face')
   }
   const afterFace = (face: string | undefined) => { edit((p) => { const rest = { ...p }; delete rest.face; return face ? { ...rest, face } : rest }); setScreen(ask ? 'remind' : 'map') }
   const play = (fresh = false) => {
-    if (fresh || !player?.run) edit((p) => ({ ...p, stories: seen(level, p), run: newRun(level, p, seedNow) }))
+    if (fresh || !player?.run) edit((p) => again(level, p, seedNow))
     setScreen('level')
   }
+  /** She picked a level on the bar and said yes. */
+  const jump = (to: number) => { edit((p) => goTo(level, p, to, seedNow)); setScreen('level') }
   const onRun = useCallback((run: Run) => {
     if (run.step !== 'home') return edit((p) => ({ ...p, run }))
     edit((p) => finish(p, run, planOf(level, run).story, Date.now())); setLate(Date.now() - began.current > LONG); setScreen('end')
@@ -112,10 +114,10 @@ export function App() {
     if (screen === 'clothes') return <Clothes player={player} onPick={(costume) => { const first = !player.costume; edit((p) => ({ ...p, costume })); setScreen(first ? 'face' : 'map') }} />
     if (screen === 'face') return <Face player={player} onDone={afterFace} />
     if (screen === 'remind' && question) return <ReminderScreen player={player} q={question.q} story={question.story} long={!!ask?.long} onAnswer={(right) => edit((p) => ({ ...p, reminders: [...p.reminders, { at: Date.now(), level: level.id, right, story: question.story }].slice(-50), stories: [...p.stories, question.story].slice(-20) }))} onGo={() => setScreen(player.run ? 'level' : 'map')} onReplay={() => play(true)} />
-    if (screen === 'level' && player.run) return <LevelScreen level={level} player={player} run={player.run} night={night} onRun={onRun} onIdea={onIdea} onStickers={onStickers} onLeave={() => setScreen('map')} log={log} />
+    if (screen === 'level' && player.run) return <LevelScreen key={player.run.seed} onJump={jump} level={level} player={player} run={player.run} night={night} onRun={onRun} onIdea={onIdea} onStickers={onStickers} onLeave={() => setScreen('map')} log={log} />
     if (screen === 'end') return <EndScreen player={player} late={late} onHome={() => setScreen('map')} onGrown={grown} />
     if (screen === 'book') return <IdeaBook player={player} level={level} onClose={() => setScreen('map')} />
-    return <IslandMap player={player} late={late} done={player.done.includes(level.id)} night={late ? 0.6 : night} onPlay={() => play()} onBook={() => setScreen('book')} onClothes={() => setScreen('clothes')} onLeave={() => { setWho(null); setScreen('login') }} onGrown={grown} />
+    return <IslandMap onJump={jump} player={player} late={late} done={player.done.includes(level.id)} night={late ? 0.6 : night} onPlay={() => play()} onBook={() => setScreen('book')} onClothes={() => setScreen('clothes')} onLeave={() => { setWho(null); setScreen('login') }} onGrown={grown} />
   }
   return <><svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" dangerouslySetInnerHTML={{ __html: DEFS + FACE_CLIP }} /><Net key={`${breaks}-${screen}`} onBreak={broke}>{view()}</Net></>
 }

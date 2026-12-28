@@ -55,6 +55,8 @@ export class Game {
     for (let i = 0; i < 160; i++) { const p = await this.phase(); if (p && want.includes(p)) return p; await this.go(300) }
     throw new Error(`still ${await this.phase()} in ${await this.step()}, wanted ${want.join(' or ')}`)
   }
+  /** Leaves this screen: home (on a very low screen it is in the level list), and then yes. */
+  async leave() { if (!(await this.has('leave'))) await this.touch('levels'); await this.touch('leave'); await this.touch('yes') }
   async login(id = 'duck') { await this.touch(`pic-${id}`) }
   async begin(costume = 'raincoat') { await this.login(); await this.touch(`wear-${costume}`); await this.touch('no-photo'); await this.touch('place-2') }
   /** Turns faucets like a child who has got the idea, until the drum does what the mission asks. */
@@ -98,10 +100,12 @@ export { expect }
 
 /** Looks at the screen as a careful art director: cut words, small or hidden buttons, buttons on top of each other. */
 export async function look(g: Game, where: string) {
+  // Styles move in real time, not in the simulated time: a picture that pops in is measured when it stands still.
+  await g.page.evaluate(() => Promise.all(document.getAnimations().filter((a) => (a as CSSAnimation).animationName === 'pop').map((a) => a.finished.catch(() => null))))
   const bad = await g.page.evaluate(() => {
     const out: string[] = [], W = innerWidth, H = innerHeight, up = H > W, small = Math.min(H < 330 ? 86 : 96, up ? H * 0.165 - 1 : (H - 30) / 2 - 1)
     const all = [...document.querySelectorAll<HTMLElement>('.tap')].filter((e) => !e.closest('.sheet'))
-    const cover = document.querySelector('.what'), taps = cover ? all.filter((e) => cover.contains(e)) : all
+    const cover = document.querySelector('.what,.cover'), taps = cover ? all.filter((e) => cover.contains(e)) : all
     const boxes = taps.map((e) => ({ id: e.dataset.id!, w: e.offsetWidth, h: e.offsetHeight, b: e.getBoundingClientRect(), card: e.classList.contains('card') }))
     for (const { id, b, w, h, card } of boxes) {
       const need = id === 'grown' ? 44 : id === 'leave' ? (small >= 86 ? 72 : 52) : small
@@ -113,7 +117,7 @@ export async function look(g: Game, where: string) {
     for (const s of document.querySelectorAll('.tap svg')) { if (s.closest('.mark')) continue // it pops in from nothing
       const b = s.getBoundingClientRect(); if (b.width < 14 || b.height < 14) out.push(`picture is too small in ${s.closest('.tap')!.getAttribute('data-id')}`) }
     // Pictures and signs that are not buttons must be whole too.
-    for (const e of document.querySelectorAll<HTMLElement>('.word,.result,.slot,.pick,.dots i')) { const b = e.getBoundingClientRect(); if (b.width && !e.closest('.sheet') && (b.left < -1 || b.top < -1 || b.right > W + 1 || b.bottom > H + 1)) out.push(`a picture leaves the screen: ${e.className}`) }
+    for (const e of document.querySelectorAll<HTMLElement>('.word,.result,.slot,.pick,.stop')) { const b = e.getBoundingClientRect(); if (b.width && !e.closest('.sheet') && (b.left < -1 || b.top < -1 || b.right > W + 1 || b.bottom > H + 1)) out.push(`a picture leaves the screen: ${e.className}`) }
     for (const e of document.querySelectorAll<HTMLElement>('.say>div')) { const b = e.getBoundingClientRect(), t = e.querySelector('span:last-child') ?? e; if (getComputedStyle(e).visibility === 'hidden') continue; const r = document.createRange(); r.selectNodeContents(t); const q = r.getBoundingClientRect(); if (q.right > b.right + 1 || q.bottom > b.bottom + 1) out.push(`words leave the bubble: ${t.textContent}`); const lines = r.getClientRects().length; if (lines > 3) out.push(`words are squeezed: ${t.textContent}`) }
     for (const e of document.querySelectorAll('.say .pics svg')) { const b = e.getBoundingClientRect(), t = e.closest('.say>div')!.getBoundingClientRect(); if (b.right > t.right || b.left < t.left || b.bottom > t.bottom || b.top < t.top) out.push('a picture leaves the bubble') }
     const say = document.querySelector('.say>div')?.getBoundingClientRect(); if (say) for (const e of document.querySelectorAll('.hello .pick,.hello .slot')) { const b = e.getBoundingClientRect(); if (Math.min(b.right, say.right) - Math.max(b.left, say.left) > 2 && Math.min(b.bottom, say.bottom) - Math.max(b.top, say.top) > 2) out.push('words cover her picture') }
@@ -153,7 +157,7 @@ export const drawn = (g: Game) => g.page.evaluate(() => {
 export async function covered(g: Game) {
   const parts = Object.fromEntries(Object.entries(await drawn(g)).map(([n, b]) => [n, round(b)]))
   return g.page.evaluate((parts) => {
-    const out: string[] = [], things = [...document.querySelectorAll<HTMLElement>('.tap,.say>div,.beside,.dots i,.slot,.word,.turn svg')].filter((e) => getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden')
+    const out: string[] = [], things = [...document.querySelectorAll<HTMLElement>('.tap,.say>div,.beside,.stop,.slot,.word,.turn svg')].filter((e) => getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden')
     for (const [name, s] of Object.entries(parts)) {
       if (s[0] < -1 || s[1] < -1 || s[2] > innerWidth + 1 || s[3] > innerHeight + 1) out.push(`${name} leaves the screen`)
       for (const e of things) { const r = e.getBoundingClientRect(); if (Math.min(s[2], r.right) - Math.max(s[0], r.left) > 3 && Math.min(s[3], r.bottom) - Math.max(s[1], r.top) > 3) out.push(`${e.dataset.id ?? (e.className || 'the words')} covers: ${name}`) }

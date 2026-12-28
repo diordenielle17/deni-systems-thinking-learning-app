@@ -3,9 +3,16 @@
 // Upright: Kislap and the words above, the picture in the middle, cards or buttons below.
 import type { Edge } from '../art/camera'
 
-export interface Want { cards?: boolean; tools?: boolean; words?: boolean }
+export interface Want { cards?: boolean; tools?: boolean; words?: boolean; levels?: boolean }
 export interface Room { w: number; h: number; fit: number; tall: boolean; low: boolean; edge: Edge; css: Record<string, string> }
 const cl = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+
+/** The level bar: five signs in the rows that make them biggest inside this box. With room for it, one straight line. */
+function signs(w: number, h: number) {
+  const size = (c: number) => { const rows = Math.ceil(5 / c); return Math.min((w - (c - 1) * 5) / c, (h - (rows - 1) * 5) / rows, 40) }
+  const cols = size(1) >= 34 ? 1 : [5, 3, 2].reduce((a, b) => (size(b) > size(a) + 1 ? b : a)), sign = Math.max(14, size(cols)), rows = Math.ceil(5 / cols)
+  return { sign, row: cols * sign + (cols - 1) * 5, need: rows * sign + (rows - 1) * 5 + 44 }
+}
 
 /** `fit` is 1. The screen guard makes it smaller when something still does not fit. */
 export function room(w: number, h: number, want: Want = {}, fit = 1): Room {
@@ -16,12 +23,18 @@ export function room(w: number, h: number, want: Want = {}, fit = 1): Room {
     // A finger needs 96 px. Only a very short screen gets less.
     const btn = cl(h * 0.165, 60, 96) * fit, home = Math.min(72, btn * 0.75), bar = btn + 14, say = talks ? cl(h * 0.1, 58, 120) * Math.min(1, fit + 0.1) : 0
     const zone = want.cards ? cl(h * 0.24, 110, 250) * fit : btn + 20
-    return done({ l: 0, r: 0, t: bar + say + 6, b: zone + 4 }, { btn, tile: btn, home, bar, say, side: w, title: cl(h * 0.09, 40, 90) })
+    // On the free play screen her three ways stand in their own row below the words.
+    const slot = want.tools ? cl(h * 0.07, 32, 60) * fit : 0
+    return done({ l: 0, r: 0, t: bar + say + 6 + (slot ? slot + 8 : 0), b: zone + 4 }, { btn, tile: btn, home, bar, say, side: w, slot, way: home, title: cl(h * 0.09, 40, 90), ...signs(Math.min(w - home - btn - 58, 250), home - 38) })
   }
   const btn = cl((h - 30) / 2, 56, 96) * fit, home = Math.min(72, btn * 0.75, Math.max(48, h - btn - 60)), l = btn + 18, say = talks ? cl(h * 0.2, 54, 118) * Math.min(1, fit + 0.1) : 0
   // Three cards stand below each other. When the screen is too low for that, they stand side by side.
   const card = cl(w * 0.135, 86, 126) * fit, side = want.cards ? (low ? 3 * card + 34 : cl(w * 0.27, 190, 330)) : want.tools && low ? 2 * btn + 32 : btn + 22
   // The five new friends stand in one row. If they would get too small for a finger, they stand in two rows.
   const five = (w - l - (low ? btn + 22 : side) - 40) / 5, tile = five >= 86 || h < 300 ? Math.min(btn, five) : btn
-  return done({ l, r: side, t: 4, b: say }, { btn, home, say, side, card, tile, bar: 0, title: cl(h * 0.15, 34, 96) })
+  // The level bar stands between home and Kislap. When the screen is too low for three buttons, it takes the place of home, and home moves into the level list.
+  const free = low ? Math.min(h - btn - 28, 116) : h - btn - home - 36, bar5 = signs(l - 28, free - 38), way = Math.max(Math.min(free, bar5.need), Math.min(free, btn))
+  // Her three ways stand beside the words. On a low screen they stand in the free corner beside the go button.
+  const slot = !want.tools ? 0 : low ? (btn - 6) / 2.12 : cl((w - l - side - 330) / 3.2, 30, Math.min(say - 14, 54))
+  return done({ l, r: side, t: 4, b: say }, { btn, home, say, side, card, tile, bar: 0, slot, way, title: cl(h * 0.15, 34, 96), ...bar5 })
 }

@@ -1,6 +1,7 @@
 // The guards. They look for trouble while she plays and repair it, before she notices.
 // They only measure boxes on the screen: never her photo, her name or what she answers.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { held } from './pause'
 import { room, type Room, type Want } from './room'
 
 /** Where a repair is written down for the grown-up. The app fills this in. */
@@ -22,7 +23,7 @@ const cut = (e: HTMLElement) => { const r = document.createRange(); r.selectNode
 /** What is wrong on this screen now: things that leave it, lie on each other, or have cut words. */
 export function faults(root: HTMLElement): string[] {
   const out: string[] = [], W = root.clientWidth, H = root.clientHeight; if (!W || !H) return out
-  const cover = root.querySelector('.what:not(.hello)'), all = (q: string) => [...root.querySelectorAll<HTMLElement>(q)].filter((e) => !e.closest('.sheet') && (!cover || cover.contains(e)) && e.offsetWidth > 0 && getComputedStyle(e).visibility !== 'hidden')
+  const cover = root.querySelector('.what:not(.hello),.cover'), all = (q: string) => [...root.querySelectorAll<HTMLElement>(q)].filter((e) => !e.closest('.sheet') && (!cover || cover.contains(e)) && e.offsetWidth > 0 && getComputedStyle(e).visibility !== 'hidden')
   const box = (e: HTMLElement) => ({ e, n: name(e), r: place(e, root) }), taps = all('.tap').map(box), words = all('.say>div,.title,.note,.beside').map(box), signs = all('.word,.slot,.pick:not(.tap),.face').map(box)
   for (const { n, r } of [...taps, ...words, ...signs]) if (r.x < -2 || r.y < -2 || r.x + r.w > W + 2 || r.y + r.h > H + 2) out.push(`${n} left the screen`)
   taps.forEach((a, i) => taps.slice(i + 1).forEach((b) => { if (over(a.r, b.r) > 4) out.push(`${a.n} lay on ${b.n}`) }))
@@ -75,12 +76,12 @@ export function watchSeen() {
   io.observe(root)
 }
 
-/** While Kislap shows something, she can only watch. If that never ends, this notices. A locked phone does not count. */
+/** While Kislap shows something, she can only watch. If that never ends, this notices. A locked phone or an open question does not count. */
 export function useStuck(busy: boolean, key: string, act: () => void, seconds = 20) {
   const go = useRef(act); useLayoutEffect(() => { go.current = act }, [act])
   useEffect(() => {
     if (!busy) return
-    let n = 0; const t = setInterval(() => { if (document.hidden) return; if (++n >= seconds) { clearInterval(t); go.current() } }, 1000)
+    let n = 0; const t = setInterval(() => { if (document.hidden || held()) return; if (++n >= seconds) { clearInterval(t); go.current() } }, 1000)
     return () => clearInterval(t)
   }, [busy, key, seconds])
 }
