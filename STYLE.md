@@ -32,7 +32,7 @@ Approved by the parent on 27 Dec 2026 (direction B). The island is made of glowi
 
 **Turning the phone** Both ways are equal. Upright, a sign of 22 px sits in the top line, outside the picture. It asks nothing and never stops the game.
 
-**Kislap is the "hear it again" button** in the bottom left corner, with a small sound sign. The words come out of Kislap. There is only one Kislap on the screen: the corner fades while Kislap flies in the picture.
+**Kislap is the "hear it again" button** in the bottom left corner, with a small sound sign. Upright it is the top right corner. Kislap stays there on the level list and on "Are you sure?" too. The words come out of Kislap. There is only one Kislap on the screen: the corner fades while Kislap flies in the picture.
 
 **Context first** Kislap says what is there, then why it matters, then asks: "One cloud rains. Water goes in." before "What will the water do?". She may answer at any time and the talk stops.
 

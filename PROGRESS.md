@@ -152,4 +152,25 @@ The grown-up asked for markers that show which level this is, an option to go ba
 - Final check of this version (b236e85): 67 engine and save tests, 639 browser tests and 84 random-touch screens (1,000 touches each, four screen shapes) pass. 60 frames per second upright and lying down with the processor slowed 4 times. One whole play in real time, lying down, and the level list, No, Yes and leaving, upright, inside a page like the private one: no problems.
 - Never tried: a real A54 or tablet, a real camera photo, a real child.
 - The grown-up said the five level names are clear.
-- Next: the grown-up plays one round and goes back a level, then step 3 (she plays, the grown-up watches).
+
+### Review of the level bar with Superpowers (28 Dec 2026, a new session on `claude/hopeful-cerf-pbpplx`)
+Superpowers works in this project. A separate reviewer looked for ways she could get stuck, lose her progress or get a wrong result. Each problem got a test that failed first, then a fix.
+- The green check could come before the water moved, when the level list was open or the phone was locked during the answer. `wait` in `src/app/voice.ts` now counts only the time in which she can see the game move.
+- Two quick touches on home or the bar opened the list and closed it again. Two quick touches on the go arrow or No reached the game below and could answer a question. Now each pair counts as one touch (`CALM` and `.shield`). A finger that goes on touching the spot of a level card never says yes (`SPOT`).
+- Going back to learn could still give "not yet". Now her newest try decides, and an old miss only counts as "with help" (`before` and `grade` in `src/flow/run.ts`). It still never makes "alone".
+- Picking a level could ask a guess she had just answered. Now never (`freshSeed`).
+- A result could name a place she never saw. Now it names the place she was asked about.
+- Kislap was missing on the level list and on "Are you sure?". Now Kislap is in the usual corner on both and says it again. The words of the game below are hidden while they are open.
+- A line from the island was finished inside the level she picked. Now it is dropped.
+- When the same place broke twice, the green checks went away. Now they stay.
+- `npm run check` ran only 4 of the 11 browser test files. Now it runs every file in `tests/`.
+- Final check of this version (8e70d22): 74 engine and save tests, 670 browser tests and 84 random-touch screens pass, 60 frames per second. Two whole plays in real time, upright and lying down, inside a page like the private one: no repairs. The private page has this version.
+- Never tried: a real A54 or tablet, a real camera photo, a real child.
+
+### Unreal Engine and Blender (28 Dec 2026)
+The grown-up asked for the Unreal Engine plugin and Blender MCP. Both need the program open on a computer, and none was connected, so neither was added.
+- Unreal: advised against. Unreal 5 has no built-in way to make a web app.
+- Blender itself runs in the cloud session without MCP (the official `bpy` package). One sample picture was made and shown. Nothing of it is in the project.
+- Open question to the grown-up: keep the drawn art in the lessons, and use Blender only for special pictures (icon, "You did it!") after she has played?
+
+Next: the grown-up plays one round and goes back a level, then step 3 (she plays, the grown-up watches). No new levels before that and a yes.
