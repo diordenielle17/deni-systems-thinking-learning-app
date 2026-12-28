@@ -15,6 +15,11 @@ for (const [width, height] of [[780, 360], [360, 780], [1280, 800]] as const) fo
   }
   await game.touch('card-0'); await game.go(400); expect(await game.phase(), 'a real answer still counts').not.toBe('ask'); game.clean()
 })
+for (const [width, height] of [[780, 360], [360, 780]] as const) for (const id of ['leave', 'menu', 'levels']) test(`she closes the menu with a touch on ${id}: soon after, ${id} answers again: ${width} x ${height}`, async ({ game }) => {
+  await game.page.setViewportSize({ width, height }); await enter(game, 'guess0', { costume: 'frog' }); await game.until('ask'); const b = (await game.page.locator(`[data-id=${id}]`).boundingBox())!, x = b.x + b.width / 2, y = b.y + b.height / 2
+  await game.touch('menu'); await game.go(900); await game.page.touchscreen.tap(x, y); await game.go(600); if (await game.page.locator('.cover').count()) return // here a card of the menu lies on that spot
+  await game.page.touchscreen.tap(x, y); await game.go(300); expect(await game.page.locator('.cover').count()).toBe(1); game.clean()
+})
 test('an empty drum: nothing runs out any more, and the picture shows the empty drum', async ({ game }) => {
   await enter(game, 'yours'); await game.until('play'); await game.go(600); await game.touch('rain'); await game.touch('rain'); await game.touch('left'); await game.touch('right'); await game.untilLine('The drum is empty!')
   expect(await opacity(game, '.rain')).toBe(0); await game.page.waitForTimeout(350); for (const q of ['.streamL', '.streamR']) expect(await opacity(game, q), q).toBe(0)

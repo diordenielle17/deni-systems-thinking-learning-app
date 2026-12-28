@@ -47,7 +47,7 @@ export function LevelBar({ level, stops, player, island, onJump }: { level: AnyL
   const calm = () => performance.now() - since.current > CALM
   const show = (o: Open) => { since.current = performance.now(); from.current = touch.current; setAsleep({ i: -1, n: 0 }); setOpen(o) }
   const close = () => { if (!calm()) return; press(); const at = touch.current; show(null); touch.current = null; setShut({ all: true, at }) }
-  // The second of two touches must not reach the game below the sheet, or it answers a question for her: a quick one nowhere, a slow one not on the same spot.
+  // The second of two touches must not reach the game below the sheet, or it answers a question for her: a quick one nowhere, a slow one not on the same spot. Back, menu and the level bar only ask, so they always answer a slow one.
   useEffect(() => { if (!shut) return; const t = setTimeout(() => setShut(shut.all && shut.at ? { ...shut, all: false } : null), shut.all ? CALM : SAME - CALM); return () => clearTimeout(t) }, [shut])
   const here = stops.findIndex((s) => s.here), label = here < 0 ? sign.all : `${sign.level} ${here + 1}`
   const ask = open && 'to' in open ? { line: en.toLevel[open.to]!, art: pictures[open.to]!, n: open.to + 1, yes: () => onJump(open.to) } : open && 'out' in open ? { line: open.out.line, art: open.out.art, n: 0, yes: open.out.on } : null
@@ -77,10 +77,11 @@ export function LevelBar({ level, stops, player, island, onJump }: { level: AnyL
     press(); leaveBehind(); go()
   }
   useBack(() => (open ? close() : leave()))
+  const awake = shut && !shut.all ? 'awake' : ''
   return <>
-    <Nav id="leave" label={home ? 'Back to the island' : 'Back to the players'} art={icon.back} word={sign.back} on={() => leave()} />
-    <Nav id="menu" label="Menu" art={icon.menu} word={sign.menu} className="second" on={() => { press(); show({ menu: true }) }} />
-    <Tap id="levels" label={`${label}. Pick a level`} className="way" on={() => { press(); show({ list: true }) }}><div className="bar"><b>{label}</b><div className="stops">{stops.map((s, i) => <Sign key={i} s={s} n={i + 1} fresh={i === here - 1} />)}</div></div></Tap>
+    <Nav id="leave" label={home ? 'Back to the island' : 'Back to the players'} art={icon.back} word={sign.back} className={awake} on={() => leave()} />
+    <Nav id="menu" label="Menu" art={icon.menu} word={sign.menu} className={`second ${awake}`} on={() => { press(); show({ menu: true }) }} />
+    <Tap id="levels" label={`${label}. Pick a level`} className={`way ${awake}`} on={() => { press(); show({ list: true }) }}><div className="bar"><b>{label}</b><div className="stops">{stops.map((s, i) => <Sign key={i} s={s} n={i + 1} fresh={i === here - 1} />)}</div></div></Tap>
     {open && <Cover line={ask ? ask.line : menu ? en.menu : asleep.i < 0 ? en.levels : en.sleeping} kind={ask ? 'sure' : menu ? 'menu' : 'list'} onClose={close} onTouch={(p) => { touch.current = p }}>
       {ask ? <div className="paperbox"><div className="whither"><Art html={ask.art} />{ask.n > 0 && <b>{ask.n}</b>}</div><p className="ask"><span>{where}</span><strong>{sure}</strong></p>
         <div className="yesno"><Tap id="no" label={sign.no} className="big" on={close}><Art html={icon.stay} /><b>{sign.no}</b></Tap><Tap id="yes" label={sign.yes} className="big yes" on={() => yes(ask.yes)}><Art html={icon.check} /><b>{sign.yes}</b></Tap></div></div>

@@ -23,3 +23,14 @@ for (const [width, height] of sizes) test.describe(`${width} x ${height}`, () =>
     await game.touch('levels'); await look(game, 'levels'); await game.touch('stay'); await game.touch('book'); await look(game, 'book'); expect(await game.page.locator('.idea:not(.none)').count()).toBe(3); await game.touch('page'); await look(game, 'next page'); expect(await game.page.locator('.idea:not(.none)').count()).toBe(1); game.clean()
   })
 })
+
+// Found by random touches: the longest sentence with its two pictures hung over the edge of the phone.
+sizes.forEach(([width, height]) => test(`what Kislap says about each way fits: ${width} x ${height}`, async ({ game }) => {
+  await game.page.setViewportSize({ width, height }); await enter(game, 'yours'); await game.until('play'); await game.go(1200)
+  for (const [key, touches] of [['0', 1], ['2', 1]] as const) {
+    for (let i = 0; i < touches; i++) await game.touch('cloud')
+    for (let i = 0; i < 6 && !(await game.run())!.ways.includes(key); i++) await game.day()
+    expect((await game.run())!.ways).toContain(key); for (let i = 0; i < 12; i++) { await look(game, `way ${key}, ${await game.line()}`); await game.go(700) }
+  }
+  expect((await game.saved()).reports, 'no repair was needed').toEqual([]); game.clean()
+}))
