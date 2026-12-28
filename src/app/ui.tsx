@@ -12,10 +12,10 @@ export type HitId = Who
 export const Art = ({ html, className }: { html: string; className?: string }) => <span className={className} dangerouslySetInnerHTML={{ __html: html }} />
 
 /** Hear it again. The words also jump a little, so she sees that it worked when there is no sound. */
-export function hearAgain(line: string, signal?: AbortSignal) {
+export function hearAgain(line: string, signal?: AbortSignal, over = false) {
   wake()
-  document.querySelector('.say>div, .title')?.animate([{ scale: 1 }, { scale: 1.07 }, { scale: 1 }], { duration: 700, easing: 'ease-in-out' })
-  again(line, signal)
+  document.querySelector(over ? '.cover .ask' : '.say>div, .title')?.animate([{ scale: 1 }, { scale: 1.07 }, { scale: 1 }], { duration: 700, easing: 'ease-in-out' })
+  again(line, signal, over)
 }
 /** When she last touched something that worked. */
 let touchedAt = -1e4

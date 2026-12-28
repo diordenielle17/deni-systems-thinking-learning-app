@@ -26,6 +26,8 @@ export interface Run {
   ways: string[]
   /** The furthest level she has reached, from 0. It stays when she goes back. */
   far?: number
+  /** What she answered before she went back: her newest try at each question, every question she has missed, and the place she was asked about. */
+  before?: { misses: Partial<Record<Step, number>>; missed: Step[]; story?: string; seed?: number }
 }
 
 export const start = (level: Level, seed: number, used: string[]): Run => ({ level: level.id, seed, used, step: 'why', tried: [], misses: {}, ways: [] })
@@ -68,7 +70,12 @@ export const partOf = (step: Step) => PARTS.findIndex((p) => p.includes(step))
 /** The furthest level she has reached, also when she has gone back since. */
 export const reached = (run: Run) => Math.max(run.far ?? 0, partOf(run.step))
 /** A question counts only when she has really answered it. She may have gone past it. */
-export const answeredEver = (run: Run, q: Step) => run.misses[q] !== undefined
+export const answeredEver = (run: Run, q: Step) => run.misses[q] !== undefined || run.before?.misses[q] !== undefined
+/** Her newest try at a question decides how it went. A miss from before still counts, but only as "with help". */
+const newest = (run: Run, q: Step) => run.misses[q] ?? run.before?.misses[q] ?? 0
+export const missedEver = (run: Run, q: Step) => newest(run, q) > 0 || !!run.before?.missed.includes(q)
+/** She has met the new place of this run. She may have gone past it. */
+export const met = (run: Run) => partOf(run.step) === partOf('place') || run.misses.happen !== undefined
 
 /** One sign on the level bar. */
 export interface Stop { done: boolean; here: boolean; open: boolean }
@@ -78,8 +85,8 @@ export function stops(finished: boolean, run?: Run): Stop[] {
   return PARTS.map((_, i) => ({ done: finished || i < far, here: i === here, open: finished || i <= far }))
 }
 
-/** The real test: both "new place" questions right on the first try. */
+/** The real test: both "new place" questions right on the first try. Going back to learn never makes it "alone", and never makes it worse. */
 export function grade(run: Run): Grade {
-  const a = run.misses.happen ?? 0, b = run.misses.change ?? 0
-  return a + b === 0 ? 'alone' : a >= 2 || b >= 2 ? 'notyet' : 'help'
+  if (!missedEver(run, 'happen') && !missedEver(run, 'change')) return 'alone'
+  return newest(run, 'happen') >= 2 || newest(run, 'change') >= 2 ? 'notyet' : 'help'
 }

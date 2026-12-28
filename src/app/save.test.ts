@@ -61,6 +61,12 @@ describe('saving', () => {
     const b = box({ [KEY]: JSON.stringify({ ...empty(), v: 99 }) }); new Store(b); expect(b.m.has(`${KEY}.newer`)).toBe(true)
   })
 })
+  it('remembers what she answered before she went back, and leaves out what is damaged', () => {
+    const get = (before: unknown) => read(JSON.stringify({ v: 2, players: { duck: { ...newPlayer(1), run: { level: '3B', seed: 3, step: 'guess0', used: [], tried: [], misses: {}, ways: [], before } } } })).save.players.duck!.run!.before
+    const good = { misses: { happen: 2 }, missed: ['happen'], story: 'eggs', seed: 9 }; expect(get(good)).toEqual(good); expect(get({ misses: { guess0: 0 }, missed: [] })).toEqual({ misses: { guess0: 0 }, missed: [] })
+    for (const bad of [undefined, 7, 'x', [], { misses: 4 }]) expect(get(bad)).toBeUndefined()
+    expect(get({ misses: { happen: 'x', dance: 1, change: 0 }, missed: ['dance', 7, 'guess1'], story: 5, seed: 'y' })).toEqual({ misses: { change: 0 }, missed: ['guess1'] })
+  })
 it('remembers the furthest level, and repairs a number that makes no sense', () => {
   const at = (far: unknown) => read(JSON.stringify({ v: 2, players: { duck: { ...newPlayer(1), run: { level: '3B', seed: 3, step: 'guess0', used: [], tried: [], misses: {}, ways: [], far } } } })).save.players.duck!.run!.far
   expect(at(3)).toBe(3); expect(at(99)).toBe(4); for (const x of ['3', null, -2, NaN, undefined]) expect(at(x)).toBeUndefined()
