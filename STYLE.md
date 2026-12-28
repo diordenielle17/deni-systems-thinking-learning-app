@@ -30,6 +30,8 @@ Approved by the parent on 27 Dec 2026 (direction B). The island is made of glowi
 
 **Three stages** Every scene is arranged for a wide, a middle and a tall space (`src/art/places.ts`). The app takes the one that shows the scene biggest. When the phone turns, the same characters move to their new places, so the water never starts again. In the tall one the drum or jar has its own raft above, and the others stand on a second raft below.
 
+**Goat hill and every circle** (28 Dec 2026) Four moments, four lantern pictures, four plain yellow arrows (`src/art/ring.ts`). The start hangs at the top left and the arrows go the way of the clock. A closed lantern has a lid with a star. What stops the circle stands on the arrow that it breaks: the closed gate, or an empty place with a "?". The moment pictures are the same drawings on the lanterns, the cards, the words and the idea book. No moment picture may show the thing that is the answer. The sun is the button for a new day: it goes down and comes up, and only then something happens. Hungry or sad is shown by the face, never by turning somebody dark. Big things wiggle only a little (4 degrees), so they never bump into a neighbour. Costumes differ in width; the firefly with her wings is the widest and decides the space.
+
 **Air** Characters and shapes never touch. The space between any two of them is at least one hundredth of the screen's short side. She may stand on the drum, and the faucets grow out of it; nothing else shares a place. Boats and star lanterns are only on the screens without a lesson.
 
 **Turning the phone** Both ways are equal. Upright, a sign of 22 px sits in the top line, outside the picture. It asks nothing and never stops the game.

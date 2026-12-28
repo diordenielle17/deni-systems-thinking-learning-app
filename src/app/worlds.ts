@@ -24,9 +24,9 @@ export const tween = (ms: number, f: (q: number) => void, signal?: AbortSignal) 
   }
   requestAnimationFrame(go)
 })
-const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2)
+export const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2)
 
-abstract class World {
+export abstract class World {
   protected parts = new Map<string, SVGElement>()
   constructor(protected el: SVGSVGElement) {
     el.querySelectorAll<SVGElement>('[data-p]').forEach((e) => this.parts.set(e.dataset.p!, e))
@@ -36,6 +36,18 @@ abstract class World {
   on(c: string, v: boolean) { this.el.classList.toggle(c, v) }
   /** Restarts a short movement such as a hop or a wiggle. */
   play(part: string, c: 'hop' | 'wiggle' | 'pulse' | 'wave') { const e = this.parts.get(part); if (!e) return; e.classList.remove('hop', 'wiggle', 'pulse', 'wave'); void e.getBoundingClientRect(); e.classList.add(c) }
+  protected head(id: string, x: number, y: number, deg: number) { this.p(id).querySelectorAll('.tip').forEach((e) => e.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${deg.toFixed(1)})`)) }
+  /** The head moves along with the body. The length is read each time: when the phone turns, the arrow gets another one. */
+  protected grow(id: string, e: number) {
+    const g = this.p(id), ps = [...g.querySelectorAll<SVGPathElement>('.body')], len = ps[0]!.getTotalLength(), s = ps[0]!.getPointAtLength(0), z = ps[0]!.getPointAtLength(len), a = ps[0]!.getPointAtLength(len * e)
+    ps.forEach((x) => { x.style.strokeDasharray = `${len}`; x.style.strokeDashoffset = `${len * (1 - e)}` }); this.head(id, a.x, a.y, (Math.atan2(z.y - s.y, z.x - s.x) * 180) / Math.PI); return a
+  }
+  /** Another place for an arrow. One that has grown stays grown. */
+  protected bend(id: string, w: { d: string; tip: [number, number, number] }) {
+    const g = this.p(id)
+    g.querySelectorAll<SVGPathElement>('.body').forEach((e) => { e.setAttribute('d', w.d); if (g.classList.contains('there')) { e.style.strokeDasharray = ''; e.style.strokeDashoffset = '' } })
+    this.head(id, ...w.tip)
+  }
   abstract destroy(): void
 }
 
@@ -66,11 +78,7 @@ export class DrumWorld extends World {
     for (const n of ['left', 'right']) { this.p(`pipe-${n}`).setAttribute('d', l.pipe); this.p(`mouth-${n}`).setAttribute('d', l.mouth) }
     for (const n of ['streamL', 'streamR'] as const) this.el.querySelectorAll(`.${n} path`).forEach((e) => e.setAttribute('d', l[n]))
     for (const n of ['rain-1', 'rain-2'] as const) { this.p(n).setAttribute('transform', `translate(${l[n]} 0)`); this.p(n).style.setProperty('--in', blow(l[n])) }
-    for (const n of ['t-rain1', 't-rain2', 't-left', 't-right'] as const) {
-      const g = this.p(n)
-      g.querySelectorAll<SVGPathElement>('.body').forEach((e) => { e.setAttribute('d', l[n].d); if (g.classList.contains('there')) { e.style.strokeDasharray = ''; e.style.strokeDashoffset = '' } })
-      this.head(n, ...l[n].tip)
-    }
+    for (const n of ['t-rain1', 't-rain2', 't-left', 't-right'] as const) this.bend(n, l[n])
     this.el.dataset.place = p.name
   }
   /** Her own picture line: the way the duck went. */
@@ -114,7 +122,6 @@ export class DrumWorld extends World {
   star(v: number | null) { this.on('hasStar', v !== null); if (v !== null) this.p('star').setAttribute('transform', `translate(0 ${(waterY(v) - 22).toFixed(1)})`) }
   hold(q: number) { const r = 2 * Math.PI * 62, e = this.p('hold'); e.style.strokeDasharray = `${r}`; e.style.strokeDashoffset = `${r * (1 - q)}`; e.style.opacity = q > 0.01 ? '1' : '0' }
   point(side: 'left' | 'right' | null) { for (const s of ['left', 'right'] as const) this.p(`point-${s}`).classList.toggle('on', s === side) }
-  private head(id: string, x: number, y: number, deg: number) { this.p(id).querySelectorAll('.tip').forEach((e) => e.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${deg.toFixed(1)})`)) }
   /** Kislap flies along every link that is working, or only what goes in or out. Each link plays one note. */
   async trail(signal?: AbortSignal, only?: 'in' | 'out') {
     if (only !== 'out') this.clearTrail()
@@ -125,15 +132,11 @@ export class DrumWorld extends World {
     if (links.length) this.on('flying', true)
     for (const [id, , end] of links) {
       if (signal?.aborted) return
-      const g = this.p(id), ps = [...g.querySelectorAll<SVGPathElement>('.body')], k = this.p('kislap')
+      const g = this.p(id), k = this.p('kislap')
       k.style.transition = 'none'
-      // The head moves along with the body. The length is read each time: when the phone turns, the arrow gets another one. The arrow takes the place of the drops or the stream, so nothing lies on top of each other.
-      const grow = (e: number) => {
-        const len = ps[0]!.getTotalLength(), s = ps[0]!.getPointAtLength(0), z = ps[0]!.getPointAtLength(len), a = ps[0]!.getPointAtLength(len * e)
-        ps.forEach((x) => { x.style.strokeDasharray = `${len}`; x.style.strokeDashoffset = `${len * (1 - e)}` }); this.head(id, a.x, a.y, (Math.atan2(z.y - s.y, z.x - s.x) * 180) / Math.PI); return a
-      }
-      grow(0); g.classList.add('on'); this.on(id, true)
-      await tween(800, (q) => { const a = grow(ease(q)); k.style.transform = `translate(${a.x}px,${a.y - 20}px)` }, signal)
+      // The arrow takes the place of the drops or the stream, so nothing lies on top of each other.
+      this.grow(id, 0); g.classList.add('on'); this.on(id, true)
+      await tween(800, (q) => { const a = this.grow(id, ease(q)); k.style.transform = `translate(${a.x}px,${a.y - 20}px)` }, signal)
       if (signal?.aborted) return
       g.classList.add('there'); note(LINK[i++]!, 0, 1, 0.16); this.play(end, 'pulse')
     }

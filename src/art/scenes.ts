@@ -2,7 +2,7 @@ import type { Costume } from '../app/save'
 import { at, CARD, halo, INK as k, many, P, star, type Tone } from './paint'
 import { boat, carabao, crab, duck, face, flower, frog, hen, kid, kislap, oven, parolSmall, shed } from './friends'
 
-import { DRUM_PLACES, spouts, type DrumPlace, type MapPlace } from './places'
+import { DRUM_PLACES, spouts, type DrumPlace } from './places'
 
 const streak = (x: number, c: string, w: number, y = 770) => many(6, (i) => `<rect x="${(x - w * (0.5 - i * 0.05) + (i % 2 ? 9 : -9)).toFixed(0)}" y="${y + i * 21}" width="${(w * (1 - i * 0.1)).toFixed(0)}" height="9" rx="4.500" fill="${c}" opacity="${(0.6 - i * 0.08).toFixed(2)}"/>`)
 const rope = (x1: number, y1: number, x2: number, y2: number, s: number) => `<path d="M${x1} ${y1}Q${(x1 + x2) / 2} ${Math.max(y1, y2) + s * 2} ${x2} ${y2}" fill="none" stroke="${k}" stroke-width="4"/>`
@@ -21,15 +21,15 @@ const around = (land: string) => `${land}<g transform="translate(4398 0) scale(-
 /** Sky, far mountains, sea and boats. Night falls a little between steps as she plays.
  *  Star lanterns hang here only when no lesson is on: next to the drum they look like its faucets. */
 /** The boats and the star lanterns are only there when no lesson is on. They never hang behind someone. */
-export const lagoon = (rafts: readonly (readonly [number, number, number])[] = [], west = 40, east = 1560) => `<rect x="-3200" y="-1100" width="8100" height="990" fill="#0c3a47"/><rect x="-3200" y="1150" width="8100" height="1460" fill="#08303c"/><rect x="-3200" y="-120" width="8100" height="680" fill="url(#sky)"/>
+export const lagoon = (rafts: readonly (readonly [number, number, number])[] = [], west = 40, east = 1560, land = '') => `<rect x="-3200" y="-1100" width="8100" height="990" fill="#0c3a47"/><rect x="-3200" y="1150" width="8100" height="1460" fill="#08303c"/><rect x="-3200" y="-120" width="8100" height="680" fill="url(#sky)"/>
  <g fill="#fff3cf">${[[120, 70], [260, 130], [430, 60], [560, 150], [985, 70], [1080, 190], [1460, 90], [1530, 220], [60, 230], [395, 190], [1700, 120], [1850, 60], [-120, 90], [-260, 180], [700, -40], [300, -60], [1250, -50]].map(([x, y], i) => `<path d="${star(x!, y!, i % 3 ? 6 : 9, i % 3 ? 2.4 : 3.4, 4)}"/>`).join('')}</g>
  ${halo(1050, 520, 330, 'mango', 0.9)}<path d="M978 524a72 72 0 0 1 144 0Z" fill="#fff1c4"/>
  ${around(HILLS)}
  <rect x="-3200" y="520" width="8100" height="640" fill="url(#sea)"/>${around(GLINTS)}${streak(1050, '#fff1c4', 150, 532)}
- ${rafts.length ? '' : at(west, 548, boat('jade', 'mango'), 0.6) + streak(west, '#ffb43d', 84, 580) + at(east, 550, boat('ube', 'mango'), 0.64) + streak(east, '#a57bff', 90, 584)}
+ ${rafts.length || land ? '' : at(west, 548, boat('jade', 'mango'), 0.6) + streak(west, '#ffb43d', 84, 580) + at(east, 550, boat('ube', 'mango'), 0.64) + streak(east, '#a57bff', 90, 584)}
  ${around(ROPES)}
- ${rafts.length ? '' : parol(98, 176, 0.72, 'red', 'red') + parol(460, 150, 0.46, 'jade', 'jade') + parol(1430, 190, 0.6, 'ube', 'ube')}
- ${rafts.map(([a, b, y]) => streak(a + (b - a) * 0.22, '#a57bff', 220, y + 68) + streak(800, '#5fe6ee', 300, y + 68) + streak(a + (b - a) * 0.78, '#ff5a6a', 200, y + 68) + raftOf(a, b, y)).join('')}
+ ${rafts.length || land ? '' : parol(98, 176, 0.72, 'red', 'red') + parol(460, 150, 0.46, 'jade', 'jade') + parol(1430, 190, 0.6, 'ube', 'ube')}
+ ${rafts.map(([a, b, y]) => streak(a + (b - a) * 0.22, '#a57bff', 220, y + 68) + streak(800, '#5fe6ee', 300, y + 68) + streak(a + (b - a) * 0.78, '#ff5a6a', 200, y + 68) + raftOf(a, b, y)).join('')}${land}
  <rect class="night" x="-3200" y="-1100" width="8100" height="3700" fill="#04141f"/>`
 
 const leaf = (x: number, y: number, r: number, s: number, c: string) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0 C60 -70 190 -84 290 -10 C200 40 80 50 0 0Z" fill="${c}"/><path d="M0 0 C60 -70 190 -84 290 -10" stroke="#ffb43d" stroke-opacity=".75" stroke-width="4" fill="none"/><path d="M8 -2Q140 -30 270 -10" stroke="#ffb43d" stroke-opacity=".25" stroke-width="4" fill="none"/></g>`
@@ -44,9 +44,9 @@ const wheel = (n: string) => `<g class="wheel" data-p="wheel-${n}"><g transform=
 const STAR = 82
 const pipe = (n: number) => `M-8 -20H${n - 14}Q${n + 16} -20 ${n + 16} 10V40H${n - 16}V22Q${n - 16} 14 ${n - 24} 14H-8Z`, mouth = (n: number) => `M${n - 22} 38H${n + 22}V54H${n - 22}Z`
 const faucet = (s: 1 | -1, n: string, reach: number) => `<g data-p="faucet-${n}" transform="translate(${s < 0 ? 640 : 960} 540) scale(${s} 1)">${P(pipe(reach), 'mango').replace('<path', `<path data-p="pipe-${n}"`)}${P(mouth(reach), 'horn').replace('<path', `<path data-p="mouth-${n}"`)}${P(`M${STAR - 8} -22H${STAR + 8}V-52H${STAR - 8}Z`, 'horn')}${halo(STAR, -66, 80, 'red', 0.6)}<g transform="translate(${STAR} -66)"><circle class="point" data-p="point-${n}" r="68" fill="none" stroke="#fff6c2" stroke-width="10" stroke-dasharray="20 14"/>${wheel(n)}</g></g>`
-type Pt = readonly [number, number]
-type Line = readonly [from: Pt, to: Pt]
-interface Way { d: string; tip: [number, number, number] }
+export type Pt = readonly [number, number]
+export type Line = readonly [from: Pt, to: Pt]
+export interface Way { d: string; tip: [number, number, number] }
 /** The arrows that explain. One plain shape each, and always the same size. */
 export const ARROW = { body: 26, head: 58, point: 44 }
 /** Where each arrow goes. Rain: from under its cloud into the drum, side by side. Faucet: out of its own mouth, straight down. */
@@ -57,7 +57,7 @@ export function arrowPoints(p: DrumPlace): Record<'t-rain1' | 't-rain2' | 't-lef
     't-left': [[l, 584], [l, 702 + p.cara[1]]], 't-right': [[r, 584], [r, 702 + p.flor[1]]],
   }
 }
-const way = ([[u, v], [x, y]]: Line): Way => {
+export const way = ([[u, v], [x, y]]: Line): Way => {
   const f = 1 - ARROW.point / Math.hypot(x - u, y - v), e: Pt = [u + (x - u) * f, v + (y - v) * f]
   return { d: `M${u.toFixed(1)} ${v.toFixed(1)}L${e[0].toFixed(1)} ${e[1].toFixed(1)}`, tip: [e[0], e[1], (Math.atan2(y - v, x - u) * 180) / Math.PI] }
 }
@@ -73,12 +73,12 @@ export function lines(p: DrumPlace) {
 }
 /** A thick arrow that grows along a link that is working. Green goes in, orange goes out, as in the picture words. */
 const HEAD = `M-3 ${-ARROW.head / 2 + 5}L${ARROW.point - 6} 0L-3 ${ARROW.head / 2 - 5}Z`
-const link = (id: string, { d, tip: [x, y, deg] }: Way, col: string) => { const t = `translate(${x} ${y}) rotate(${deg})`, body = (c: string, w: number) => `<path class="body" d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`
+export const link = (id: string, { d, tip: [x, y, deg] }: Way, col: string) => { const t = `translate(${x} ${y}) rotate(${deg})`, body = (c: string, w: number) => `<path class="body" d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`
   return `<g class="trail" data-p="${id}">${body(k, ARROW.body + 6)}<path class="tip" transform="${t}" d="${HEAD}" fill="${k}" stroke="${k}" stroke-width="18" stroke-linejoin="round"/>${body(col, ARROW.body - 6)}<path class="tip" transform="${t}" d="${HEAD}" fill="${col}" stroke="${col}" stroke-width="5" stroke-linejoin="round"/></g>` }
 /** A cloud beside the drum: the wind blows its drops over the edge, and then they fall in. */
 export const blow = (x: number) => `${Math.max(0, 722 - x)}px`
 const rain = (n: number, x: number) => `<g clip-path="url(#air)"><g class="rain" data-p="rain-${n}" style="--in:${blow(x)}" transform="translate(${x} 0)" fill="#eaffff" stroke="#35b8c4" stroke-width="3">${[[0, 0], [-16, 0.25], [14, 0.5], [-4, 0.75]].map(([dx, d]) => `<path class="drop" style="animation-delay:-${d}s" d="M${dx!} 190c9 13 12 18 12 24a12 12 0 1 1 -24 0c0 -6 3 -11 12 -24Z"/>`).join('')}</g></g>`
-const cloud = (n: number, [x, y]: readonly [number, number]) => `<g data-g="cloud-${n}" transform="translate(${x} ${y})">${at(0, 0, `<g class="cloud" data-p="cloud-${n}"><g class="${n === 1 ? 'bob' : 'bob b'}">${halo(0, -10, 210, 'aqua', 1, 'lamp')}${P('M-128 40 C-176 38 -176 -22 -128 -26 C-126 -70 -66 -82 -42 -52 C-20 -96 54 -92 62 -44 C104 -62 144 -30 130 0 C162 14 150 42 118 40Z', 'cloud')}<g class="sad"><path d="M-128 40 C-176 38 -176 -22 -128 -26 C-126 -70 -66 -82 -42 -52 C-20 -96 54 -92 62 -44 C104 -62 144 -30 130 0 C162 14 150 42 118 40Z" fill="rgba(16,30,48,.6)"/></g>${face()}</g></g>`, 0.52)}</g>`
+export const cloud = (n: number, [x, y]: readonly [number, number]) => `<g data-g="cloud-${n}" transform="translate(${x} ${y})">${at(0, 0, `<g class="cloud" data-p="cloud-${n}"><g class="${n === 1 ? 'bob' : 'bob b'}">${halo(0, -10, 210, 'aqua', 1, 'lamp')}${P('M-128 40 C-176 38 -176 -22 -128 -26 C-126 -70 -66 -82 -42 -52 C-20 -96 54 -92 62 -44 C104 -62 144 -30 130 0 C162 14 150 42 118 40Z', 'cloud')}<g class="sad"><path d="M-128 40 C-176 38 -176 -22 -128 -26 C-126 -70 -66 -82 -42 -52 C-20 -96 54 -92 62 -44 C104 -62 144 -30 130 0 C162 14 150 42 118 40Z" fill="rgba(16,30,48,.6)"/></g>${face()}</g></g>`, 0.52)}</g>`
 export const WAVE = 'M660 6q17.500 -14 35 0t35 0t35 0t35 0t35 0t35 0t35 0t35 0'
 export const board = (x: number, y: number) => at(x, y, P('M-116 -66H116V66H-116Z', 'mango') + P('M-102 -54H102V54H-102Z', '#fffdf2') + `<path d="M-70 -66L-56 -190M70 -66L56 -190" stroke="${k}" stroke-width="5"/>`)
 
@@ -127,7 +127,4 @@ export const storyScene = (id: string, costume: Costume, photo?: string) => `<g 
  <g data-p="things"></g><g data-p="drum">${CONTAINER[id]}</g></g><g data-g="kid">${halo(0, -60, 180, 'mango', 0.6)}<g class="kid" data-p="kid">${kid(costume, photo)}</g></g><g data-p="cue-in"></g><g data-p="cue-out"></g><g data-p="flying"></g>`
 
 // ---------- the island map ----------
-const sleeping = `<g class="sleeper">${P('M-70 30 C-84 -50 -40 -90 0 -90 C40 -90 84 -50 70 30Z', 'sleep')}<path d="M-34 -22q12 10 24 0M10 -22q12 10 24 0" stroke="#a9d3d3" stroke-width="6" fill="none" stroke-linecap="round"/>${P('M-96 -20 C-70 -104 40 -130 104 -64 C60 -30 -30 0 -96 -20Z', '#2c6a55')}<path d="M-80 -28Q10 -80 92 -66" stroke="#7fc99a" stroke-width="4" fill="none"/>${P('M-90 30H90L74 58H-74Z', '#8f6a35')}</g>`
-export const mapScene = (done: boolean, place: MapPlace) => place.at.slice(0, 4).map(([px, py], i) => { const [qx, qy] = place.at[i + 1]!; return `<path d="M${px} ${py + 40}Q${(px + qx) / 2} ${Math.max(py, qy) + 90} ${qx} ${qy + 40}" fill="none" stroke="#fff3cf" stroke-width="7" stroke-dasharray="3 20" stroke-linecap="round" opacity=".55"/>` }).join('')
-  + place.at.map(([x, y], i) => at(x, y, i === 2 ? `<g class="awake" data-p="place-2">${halo(0, -30, 230, 'aqua', 1)}${halo(0, -30, 170, 'mango', 0.9)}${P('M-62 -96Q0 -112 62 -96Q92 -20 66 48Q0 62 -66 48Q-92 -20 -62 -96Z', 'capiz')}<path d="M-46 -20q12 -10 23 0t23 0t23 0t23 0V34H-46Z" fill="url(#aq)" stroke="${k}" stroke-width="4"/>${at(2, -16, duck(), 0.75)}${P('M-104 52H104L88 84H-88Z', 'straw')}${done ? at(-84, -84, parolSmall('red'), 0.7) + at(84, -84, parolSmall('jade'), 0.7) + at(82, 40, `<circle r="32" fill="#1f9a6d" stroke="${k}" stroke-width="7"/><path d="M-15 1L-4 13L16 -11" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`) : ''}</g>` : `<g data-p="place-${i}">${sleeping}</g>`, i === 2 ? 1.25 : 1)).join('')
 export const STICKERS: Record<string, () => string> = { frog: () => frog(), ducks: () => at(-34, 20, duck(), 0.8) + at(38, 28, duck(), 0.55), parol: () => at(0, -10, parolSmall('red'), 1.25), boat: () => at(0, 20, boat('jade', 'mango'), 0.6), crab: () => crab() }

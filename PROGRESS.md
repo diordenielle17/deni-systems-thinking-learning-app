@@ -3,7 +3,7 @@
 Read BRIEF.md and this file at the start of every session.
 
 ## Where we are
-Step 2 of 7 is built and has been changed after the grown-up played it. Next is step 3: she plays, the grown-up watches. More levels only after that and after a yes. The newest changes are at the end of this file.
+Two places on the island can be played: the water drum and Goat hill (28 Dec 2026). The grown-up said yes to building all places, one at a time, each with its own game and the same five levels: Goat hill, Bakery, Rain path, Seed garden, the whole island. After each one: test it, update the private page, stop and wait for a yes. These notes do not say that she has played yet. The newest changes are at the end of this file.
 
 ## Answers to the four questions (27 Dec 2026)
 1. Device: Samsung A54, held sideways, and "tabs" (taken to mean tablets; it also runs in a normal browser tab).
@@ -188,7 +188,7 @@ The parent asked for a bug check with the Superpowers plugin, and then for the o
 - Two lines were not true and were changed: "Empty! No more water." is now "The drum is empty!", and the fourth way says "You found four ways!".
 - Smaller: the reminder does not ask again after a quick answer; the map says again where to play; an update never reloads the page while she logs in; the grown-up is told about damaged lines, the date of the results and when the sound is off.
 
-### Must be done before the second place on the island (found by the reviewer, not a problem while there is one)
+### Done with Goat hill: what had to change before a second place (found by the reviewer)
 - `App.tsx` uses one fixed level. A list of levels is needed, and one unfinished play per level in the save (with a new save version).
 - `back.ts` (`goTo`, `learned`, `remind`) and `Grown.tsx` must look only at the level they are about.
 - `src/words/lines.ts` reads only `ch3b`. New lines would get no voice and skip the word rules.
@@ -202,4 +202,3 @@ Two sessions fixed things at the same time: the level bar review on `claude/hope
 ### The arrows (28 Dec 2026)
 The parent said the explaining pictures looked messy, above all the rain going into the drum. The arrows bent, had a blurry white edge, and lay on top of the clouds, drops, faucets and duck. They are now plain and straight and take the place of the water (`arrowPoints` in `src/art/scenes.ts`). A bug was behind part of it: an arrow's length was measured once, so on an upright phone, or when the phone turned, it was cut short. Its length is now read all the time.
 
-Next: the grown-up plays one round and goes back a level, then step 3 (she plays, the grown-up watches). No new levels before that and a yes.

@@ -1,13 +1,13 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { camera, type Focus } from '../art/camera'
-import type { Who } from '../art/places'
 import { kislap } from '../art/friends'
 import { lagoon, leaves } from '../art/scenes'
 import { note, wake } from './sound'
 import { again } from './voice'
 import type { Room } from './room'
 
-export type HitId = Who
+/** The name of something in the picture that answers a touch. */
+export type HitId = string
 
 export const Art = ({ html, className }: { html: string; className?: string }) => <span className={className} dangerouslySetInnerHTML={{ __html: html }} />
 
@@ -50,9 +50,9 @@ function Hit({ id, label, box, on }: { id: string; label: string; box: number[];
 /** The class and sizes that every screen takes from its room. */
 export const shape = (r: Room, extra = '') => ({ className: `app ${r.tall ? 'tall' : 'flat'}${r.low ? ' low' : ''} ${extra}`, style: r.css as CSSProperties })
 export type Hits = [string, string, number, number, number, number][]
-export function Stage({ scene, view, room, night, rafts, hits, onHit, svgRef, calm = false }: { scene: string; view: Focus; room: Room; night: number; rafts?: readonly (readonly [number, number, number])[]; hits?: Hits; onHit?: (id: HitId) => void; svgRef?: RefObject<SVGSVGElement | null>; calm?: boolean }) {
+export function Stage({ scene, view, room, night, rafts, land = '', hits, onHit, svgRef, calm = false }: { scene: string; view: Focus; room: Room; night: number; rafts?: readonly (readonly [number, number, number])[] | undefined; land?: string | undefined; hits?: Hits; onHit?: (id: HitId) => void; svgRef?: RefObject<SVGSVGElement | null>; calm?: boolean }) {
   const { box } = camera(view, room.w, room.h, room.edge)
-  const back = useMemo(() => ({ __html: lagoon(rafts, view.x - 60, view.x + view.w + 60) }), [rafts, view])
+  const back = useMemo(() => ({ __html: lagoon(rafts, view.x - 60, view.x + view.w + 60, land) }), [rafts, view, land])
   const inner = useMemo(() => ({ __html: scene }), [scene])
   const front = useMemo(() => ({ __html: leaves }), [])
   const hit = useCallback((id: HitId) => onHit?.(id), [onHit])
@@ -64,7 +64,7 @@ export function Stage({ scene, view, room, night, rafts, hits, onHit, svgRef, ca
     {hits && <svg viewBox={box} className="hits">{hits.map(([id, label, ...b]) => <Hit key={id} id={id} label={label} box={b} on={hit} />)}</svg>}
   </div>
 }
-export const pokeNote: Partial<Record<HitId, number>> = { duck: 880, cara: 196, flor: 698, kid: 587 }
+const pokeNote: Partial<Record<HitId, number>> = { duck: 880, cara: 196, flor: 698, kid: 587, goat: 330, grass: 740, sun: 988, gate: 262 }
 export const pokeSound = (id: HitId) => note(pokeNote[id] ?? 440, 0, 0.18, 0.08)
 
 const I = (d: string, extra = '') => `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>${extra}</svg>`

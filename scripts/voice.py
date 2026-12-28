@@ -53,6 +53,8 @@ if '--say' in sys.argv:
 lines = json.loads((home / 'lines.json').read_text()); out.mkdir(parents=True, exist_ok=True); index = out / 'lines.json'
 assert len({name(t) for t in lines}) == len(lines), 'two lines share one file'
 old = json.loads(index.read_text()) if index.exists() else {}
+# A line for a child may never sound like one of these, not even by accident: the b of "crab" at the end of a line once did.
+RUDE = {'crap', 'shit', 'fuck', 'ass', 'dick', 'cock', 'bitch', 'damn', 'hell', 'sex', 'tits', 'piss', 'slut', 'cunt'}
 ok = lambda t: not again and t in old and old[t].get('voice') == VOICE and (out / old[t]['file']).exists() and sha(out / old[t]['file']) == old[t]['sha256']
 done = {t: old[t] for t in lines if ok(t)}; made = [t for t in lines if t not in done]; todo, odd, start = sorted(made, key=len), {}, time.time()
 # Everything that is made is written down at once, so a stop in the middle loses nothing.
@@ -74,4 +76,6 @@ for f in out.glob('*.mp3'):
     if f.name not in files: f.unlink()
 print(f"{len(done)} lines, {len(made)} new, {sum(f.stat().st_size for f in out.glob('*.mp3')) // 1024} KB, voice {VOICE}")
 for t, said in odd.items(): print(f'  listen yourself: "{t}" sounded like "{said}"')
+rude = [t for t, said in odd.items() if RUDE & set(words(said))]
+if rude: sys.exit(f'Say it in other words, these sound rude: {rude}')
 print(f'{len(made) - len(odd)} of {len(made)} new lines were understood by the computer that listens.')

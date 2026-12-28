@@ -7,21 +7,27 @@ import { wake } from '../app/sound'
 import { Art } from '../app/ui'
 import { greet } from '../app/voice'
 import { PIC_ART } from './Start'
-import { svg, wayPic } from '../art/words'
-import type { Level } from '../levels/types'
+import { ideaPic, placePic } from '../art/map'
+import { svg } from '../art/words'
+import { whereIs } from '../flow/back'
+import { levels } from '../levels'
+import type { AnyLevel } from '../levels/types'
 import type { Grade, Step } from '../flow/run'
 
 const GRADE: Record<Grade, string> = { alone: 'She got it alone', help: 'She got it with help', notyet: 'Not yet' }
-const ASKED: [Step, string][] = [['guess0', 'Drum: first guess'], ['guess1', 'Drum: second guess'], ['reason', 'Drum: which picture shows why'], ['happen', 'New place: what will happen'], ['change', 'New place: what to change']]
+const ASKED: Record<AnyLevel['kind'], [Step, string][]> = {
+  drum: [['guess0', 'Drum: first guess'], ['guess1', 'Drum: second guess'], ['reason', 'Drum: which picture shows why'], ['happen', 'New place: what will happen'], ['change', 'New place: what to change']],
+  loop: [['guess0', 'Goat hill: first guess'], ['guess1', 'Goat hill: second guess'], ['reason', 'Goat hill: which picture shows why'], ['happen', 'New story: what comes after the end'], ['change', 'New story: what makes it go on']],
+}
 const SAVING: Record<Trouble, string> = { none: 'Her progress is saved on this device.', blocked: 'This browser does not let the app save. She can play, but progress is lost when the page closes. Private tabs do this.', full: 'The device is full, so the last steps are not saved. Free some space, then play one more step.', damaged: 'An old save could not be read. The app kept a copy of it and started a new one.' }
 const NAMES: Record<PicId, string> = { gumamela: 'Hibiscus', duck: 'Duck', carabao: 'Carabao', bangka: 'Boat' }
 
 const newSum = (): readonly [number, number] => [6 + Math.floor(Math.random() * 4), 6 + Math.floor(Math.random() * 4)]
-export function Grown({ save, trouble, voice, level, version, current, onSound, onHello, onErase, onEraseAll, onClose }: { save: Save; trouble: Trouble; voice: boolean | null; level: Level; version: string; current: PicId | null; onSound: (v: boolean) => void; onHello: (p: PicId, h: Hello | null) => void; onErase: (p: PicId) => void; onEraseAll: () => void; onClose: () => void }) {
+export function Grown({ save, trouble, voice, version, current, onSound, onHello, onErase, onEraseAll, onClose }: { save: Save; trouble: Trouble; voice: boolean | null; version: string; current: PicId | null; onSound: (v: boolean) => void; onHello: (p: PicId, h: Hello | null) => void; onErase: (p: PicId) => void; onEraseAll: () => void; onClose: () => void }) {
   const [sum, setSum] = useState(newSum), [open, setOpen] = useState(false), [wrong, setWrong] = useState(0)
   const [typed, setTyped] = useState(''), [sure, setSure] = useState<PicId | 'all' | null>(null), [report, setReport] = useState<string | null>(null)
   const file = useRef<HTMLInputElement>(null), [said, setSaid] = useState('')
-  const played = PICS.filter((p) => save.players[p]), [who, setWho] = useState<PicId | null>(current ?? played[0] ?? null)
+  const played = PICS.filter((p) => save.players[p]), [who, setWho] = useState<PicId | null>(current ?? played[0] ?? null), [picked, setPicked] = useState('')
   useBack(onClose)
   // Three wrong answers close the page, so a child pressing buttons does not get in by luck.
   const digit = (d: string) => {
@@ -34,7 +40,10 @@ export function Grown({ save, trouble, voice, level, version, current, onSound, 
   }
   if (!open) return <div className="app"><div className="sheet paper"><h1>For grown-ups</h1><p data-id="sum">To open this page, answer: {sum[0]} times {sum[1]}.</p><p aria-live="polite">Your answer: <b>{typed || 'none yet'}</b>{!typed && wrong > 0 ? '. That was not it. Here is a new one.' : ''}</p>
     <div className="pad">{[...'1234567890'].map((d) => <button key={d} type="button" data-id={`digit-${d}`} onClick={() => digit(d)}>{d}</button>)}</div><p style={{ marginTop: 14 }}><button type="button" data-id="close" onClick={onClose}>Back to the app</button></p></div></div>
-  const p = who ? save.players[who] : undefined, last = p?.results.at(-1), alone = p?.results.filter((r) => r.grade === 'alone').length ?? 0
+  const p = who ? save.players[who] : undefined
+  // One place at a time: the one she played last, or the one that the grown-up picks.
+  const met = levels.filter((l) => p && (p.done.includes(l.id) || p.run?.level === l.id || p.parked?.[l.id] || p.results.some((r) => r.level === l.id))), level = met.find((l) => l.id === picked) ?? whereIs(p)
+  const results = p?.results.filter((r) => r.level === level.id) ?? [], last = results.at(-1), alone = results.filter((r) => r.grade === 'alone').length, ideas = p?.ideas.filter((i) => i.level === level.id) ?? []
   const choose = async (f: File | undefined) => {
     if (!f || !who) return
     const h = await openHello(f)
@@ -54,14 +63,14 @@ export function Grown({ save, trouble, voice, level, version, current, onSound, 
       <h2>Say her name</h2><p>Kislap can say her name when she logs in and with the big praise, never while a question waits. Choose a short sound file with only her name: one that was made for you, or one that you recorded yourself. It stays on this device.</p>
       <p><button type="button" data-id="hello-choose" onClick={() => file.current?.click()}>{p.hello ? 'Choose another sound' : 'Choose a sound'}</button>{p.hello && <><button type="button" data-id="hello-play" onClick={() => { if (!save.sound) return setSaid('The sound is off. Turn it on below first.'); wake(); void greet(p.hello!) }}>Play it</button><button type="button" data-id="hello-remove" onClick={() => { onHello(who, null); setSaid('Removed.') }}>Remove it</button></>}
         <input ref={file} type="file" accept="audio/*" hidden data-id="hello-file" onChange={(e) => { void choose(e.target.files?.[0]); e.target.value = '' }} /></p><p aria-live="polite" data-id="hello-said">{said}</p>
-      <h2>What she practised</h2><p>{last ? 'She practised seeing what goes in and what goes out, and what that does to the amount.' : 'She has not finished the water drum yet.'}</p>
+      <h2>What she practised</h2>{met.length > 1 && <p className="places">{met.map((l) => <button key={l.id} type="button" data-id={`about-${l.id}`} aria-pressed={l === level} onClick={() => setPicked(l.id)}><Art html={placePic(l.kind)} />{l.name}</button>)}</p>}<p>{last ? level.practised : `She has not finished ${level.kind === 'drum' ? 'the water drum' : level.name} yet.`}</p>
       <h2>One thing to ask her</h2><p>{level.dinner}</p>
-      {last && <><h2>Same place: the water drum, and a new place</h2><p>From {new Date(last.at).toLocaleDateString()}.</p><table><tbody>{ASKED.map(([k, n]) => <tr key={k}><td>{n}</td><td>{last.first[k] === undefined ? 'Not this time' : last.first[k] ? 'First try' : 'With help'}</td></tr>)}</tbody></table>
-        <p style={{ marginTop: 8 }}>New place result: <b>{GRADE[last.grade]}</b>. "Alone" means both new-place answers were right on the first try. Pure luck does that about 1 time in 9, so look for it on more than one day. So far: alone in {alone} of the {p.results.length} plays with both new-place questions.</p></>}
+      {last && <><h2>{level.kind === 'drum' ? 'Same place: the water drum, and a new place' : `${level.name}, and a new story`}</h2><p>From {new Date(last.at).toLocaleDateString()}.</p><table><tbody>{ASKED[level.kind].map(([k, n]) => <tr key={k}><td>{n}</td><td>{last.first[k] === undefined ? 'Not this time' : last.first[k] ? 'First try' : 'With help'}</td></tr>)}</tbody></table>
+        <p style={{ marginTop: 8 }}>New {level.kind === 'drum' ? 'place' : 'story'} result: <b>{GRADE[last.grade]}</b>. "Alone" means both new-{level.kind === 'drum' ? 'place' : 'story'} answers were right on the first try. Pure luck does that about 1 time in 9, so look for it on more than one day. So far: alone in {alone} of the {results.length} plays with both new-{level.kind === 'drum' ? 'place' : 'story'} questions.</p></>}
       {p.reminders.length > 0 && <p>Remembered when she came back: {p.reminders.filter((r) => r.right).length} of {p.reminders.length}.</p>}
       <h2>Real life: only this shows the big goal</h2><p>{level.home.listen}</p>
       <h2>{level.home.title}: 5 minutes, together</h2><ol>{level.home.steps.map((s) => <li key={s}>{s}</li>)}</ol>
-      <h2>Ways she found</h2>{p.ideas.length ? <div className="ideas" style={{ padding: 0, justifyContent: 'flex-start' }}>{p.ideas.map((i) => <div key={i.level + i.key} className="idea"><Art html={wayPic(i.key)} />{i.key === level.secret && <span>Secret way</span>}{!i.own && <span>From a "What if" card</span>}</div>)}</div> : <p>None yet.</p>}</>}
+      <h2>Ways she found</h2>{ideas.length ? <div className="ideas" style={{ padding: 0, justifyContent: 'flex-start' }}>{ideas.map((i) => <div key={i.level + i.key} className="idea"><Art html={ideaPic(level.kind, i.key)} />{i.key === level.secret && <span>Secret way</span>}{!i.own && <span>From a "What if" card</span>}</div>)}</div> : <p>None yet.</p>}</>}
     <h2>This device</h2><p>{SAVING[trouble]}</p><p>{voice === false ? 'There is no English voice on this device. Please read the words aloud for her.' : 'Kislap can speak on this device.'}</p>
     <p><button type="button" onClick={() => onSound(!save.sound)}>{save.sound ? 'Turn sound off' : 'Turn sound on'}</button><button type="button" onClick={() => void copy()}>Copy problem report ({save.reports.length})</button></p>
     <p data-id="repairs">{fixed.length ? `The app repaired itself ${fixed.length === 1 ? 'once' : `${fixed.length} times`}. The last time: ${fixed.at(-1)!.message}. Nothing was lost. If you see this often, please copy the problem report and paste it in our chat.` : 'The app checks itself while she plays. It has not had to repair anything.'}</p>{report && <p style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{report}</p>}

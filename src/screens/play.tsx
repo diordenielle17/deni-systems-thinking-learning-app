@@ -1,0 +1,122 @@
+// What every place on the island shares: Kislap's voice, the phases of a step, the cards and their marks, the level bar,
+// the go button, the free play screen, and the guard for a moment that does not move on. The game itself is in the file of that place.
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { at } from '../art/paint'
+import type { Focus } from '../art/camera'
+import { kislap } from '../art/friends'
+import { pic, shape, svg } from '../art/words'
+import { STICKERS } from '../art/scenes'
+import { repairs, useStuck } from '../app/guard'
+import { held } from '../app/pause'
+import type { Room } from '../app/room'
+import type { Player, Sticker } from '../app/save'
+import { press as pressSound } from '../app/sound'
+import { Art, hearAgain, icon, Kislap, Mark, shape as frame, Stage, Tap, Turn, useReady, wave, type HitId, type Hits } from '../app/ui'
+import { greet, hush, say, settled } from '../app/voice'
+import type { AnyLevel } from '../levels/types'
+import { move, stops, type Move, type Run } from '../flow/run'
+import { besideHer, en } from '../words/en'
+import { LevelBar } from './LevelBar'
+
+export type Phase = 'watch' | 'ask' | 'show' | 'play' | 'tell' | 'done'
+/** `key` says which step this belongs to, so a new step never shows one frame of the old one. */
+export interface Ui { key: string; phase: Phase; line: string; pics?: string; mark?: 'right' | 'notyet' | undefined; shapes: string[]; hint: boolean }
+export const FRESH: Ui = { key: '', phase: 'watch', line: '', shapes: [], hint: false }
+/** While she thinks, nothing in the picture may answer a touch or move. */
+export const QUIET = new Set(['guess0', 'guess1', 'tell', 'reason', 'happen', 'change'])
+export interface LevelProps<L extends AnyLevel> { level: L; player: Player; run: Run; night: number; onRun: (r: Run) => void; onIdea: (key: string, own: boolean) => void; onStickers: (s: Sticker[]) => void; onLeave: () => void; onJump: (to: number) => void; log: (s: string) => void }
+
+export function usePlay({ level, player, run, onRun, onLeave, log }: Pick<LevelProps<AnyLevel>, 'level' | 'player' | 'run' | 'onRun' | 'onLeave' | 'log'>) {
+  const [turn, setTurn] = useState(0), key = `${run.step}-${turn}`
+  const [raw, setUi] = useState<Ui>(FRESH), ui = raw.key === key ? raw : FRESH
+  const now = useRef(run), stop = useRef<AbortController | null>(null), chat = useRef<AbortController | null>(null)
+  useLayoutEffect(() => { now.current = run }, [run])
+
+  const act = useCallback((m: Move) => { const n = move(level, now.current, m); if (n !== now.current) { now.current = n; onRun(n) } return n }, [level, onRun])
+  /** Changes the screen only while this step is still open. */
+  const shower = useCallback((sig: AbortSignal) => (p: Partial<Ui>) => { if (!sig.aborted) setUi((u) => ({ ...u, ...p })) }, [])
+  const speak = useCallback(async (line: string, sig: AbortSignal, pics = '') => { await settled(); if (sig.aborted) return; shower(sig)({ line, pics }); await say(line, sig) }, [shower])
+  /** Her name and then the praise, for the big moments only. Never while a question waits: calling her would break her thinking. */
+  const [hello] = useState(player.hello)
+  const cheer = useCallback(async (line: string, sig: AbortSignal, pics = '') => { await settled(); if (sig.aborted) return; shower(sig)({ line, pics }); if (hello) await greet(hello, sig); await speak(line, sig, pics) }, [hello, shower, speak])
+  /** Small talk that anything newer may stop: hints, praise, and then the question or the goal again. */
+  const chatter = useCallback((f: (sig: AbortSignal) => Promise<unknown>) => {
+    const sig = stop.current?.signal; if (!sig || sig.aborted) return
+    chat.current?.abort(); const ac = new AbortController(); chat.current = ac
+    sig.addEventListener('abort', () => ac.abort(), { once: true, signal: ac.signal }); void f(ac.signal)
+  }, [])
+  /** Stops the small talk, because something bigger happens now. */
+  const quiet = useCallback(() => { chat.current?.abort(); hush() }, [])
+  /** A new step begins. Leaving it stops everything it started. */
+  const begin = useCallback(() => { const ac = new AbortController(); stop.current = ac; setUi({ ...FRESH, key }); return ac }, [key])
+  const signal = useCallback(() => stop.current?.signal, [])
+  const latest = useCallback(() => now.current, [])
+  const next = () => { hush(); pressSound(); log(`next ${run.step}`); act({ do: 'next' }) }
+  /** She told why, out loud. The app cannot hear her, so this thanks her for telling and never says that it was right. */
+  const thank = async (hop: () => void) => {
+    const sig = signal(); if (ui.phase !== 'tell' || !sig || sig.aborted) return
+    hush(); pressSound(); log('next tell'); shower(sig)({ phase: 'watch' }); hop()
+    await cheer(en.thanks, sig, pic('talk')); if (!sig.aborted) act({ do: 'next' })
+  }
+  // An invitation after a quiet while. Kislap waves, never nags.
+  useEffect(() => { const i = setInterval(() => { if (document.hidden || held()) return; if (['ask', 'done', 'tell'].includes(ui.phase)) wave() }, 12000); return () => clearInterval(i) }, [ui.phase, run.step])
+  // She can only watch now. If that never ends, this step starts again. If it happens once more, the map opens, and her place is kept.
+  const [stuck, setStuck] = useState(''), anew = () => setTurn(turn + 1)
+  useStuck(ui.phase === 'show' || ui.phase === 'watch', `${key}|${ui.line}|${ui.shapes.length}|${ui.mark}`, () => {
+    repairs.tell(`nothing moved on (${run.step})`)
+    if (stuck === run.step) return onLeave()
+    setStuck(run.step); anew()
+  })
+  return { key, ui, act, shower, speak, cheer, chatter, quiet, begin, signal, latest, next, thank, anew }
+}
+export type Talk = ReturnType<typeof usePlay>
+
+export interface Card { html: string; kind: 'one' | 'stack' | 'scene'; label: string }
+/** The screen around a game: the picture, the level bar, the words, the cards and the go button. `over` lies on the picture, `children` beside it. */
+export function PlayScreen({ box, art, room: r, here, scene, land, hits, calm, night, talk, level, player, run, beside, cards, right, onAnswer, onHit, onThank, onJump, onLeave, log, hidden = false, replay, over, children }: Pick<LevelProps<AnyLevel>, 'level' | 'player' | 'run' | 'night' | 'onJump' | 'onLeave' | 'log'> & {
+  box: RefObject<HTMLDivElement | null>; art: RefObject<SVGSVGElement | null>; room: Room; here: { name: string; view: Focus; rafts?: readonly (readonly [number, number, number])[] }; scene: string; land?: string; hits: Hits; calm: boolean; talk: Talk
+  beside: string; cards: Card[]; right: number | undefined; onAnswer: (i: number) => void; onHit: (id: HitId) => void; onThank: () => void; hidden?: boolean; replay: boolean; over?: ReactNode; children?: ReactNode
+}) {
+  const { ui, signal } = talk
+  return <div ref={box} {...frame(r, `level ${ui.phase === 'ask' ? 'asking' : ui.phase === 'done' ? 'done' : ''}`)} data-step={run.step} data-phase={ui.phase} data-place={here.name} data-level={level.id}>
+    <Stage scene={scene} view={here.view} room={r} rafts={here.rafts} land={land} night={night} svgRef={art} calm={calm} hits={hits} onHit={onHit} />
+    {over}
+    <LevelBar level={level} stops={stops(player.done.includes(level.id), run)} room={r} onJump={(to) => { hush(); log(`level ${to + 1}`); onJump(to) }} out={{ label: 'Back to the island', art: icon.home, line: en.toIsland, on: () => { hush(); log('leave'); onLeave() } }} />
+    {r.tall && <Turn />}
+    <Kislap on={() => hearAgain(ui.line, signal())} />
+    {beside && <aside className="beside"><b>{besideHer.title}</b>{beside}</aside>}
+    {ui.line && <div className="say" style={hidden ? { visibility: 'hidden' } : undefined}><div>{ui.pics && <Art className="pics" html={ui.pics} />}<span>{ui.line}</span></div></div>}
+    {ui.shapes.length > 0 && <div className={`words ${run.step}`}>{ui.shapes.map((s, i) => <Art key={i} className="word" html={s} />)}</div>}
+    {cards.length > 0 && <div className="cards">{cards.map((c, i) => {
+      // A card looks the same, right or not yet, until the scene has played.
+      const now = run.tried.at(-1) === i && ui.phase === 'show', missed = run.tried.includes(i) && i !== right && !(now && !ui.mark), off = missed || (ui.phase === 'done' && i !== right)
+      // Only the right card stays, with the go button beside it or below it.
+      if (ui.phase === 'done' && i !== right) return null
+      return <Tap key={`${run.step}${i}`} id={`card-${i}`} label={c.label} disabled={ui.phase !== 'ask' || missed} on={() => onAnswer(i)}
+        className={`card ${c.kind} ${off ? 'off' : ''} ${now ? 'picked' : ''} ${ui.hint && i === right ? 'hint' : ''}`}>
+        <Art html={c.html} />{ui.mark === 'right' && i === right && <Mark kind="right" />}{missed && ui.phase !== 'done' && <Mark kind="notyet" />}</Tap>
+    })}</div>}
+    {children}
+    {ui.phase === 'tell' && <div className="acts"><Tap id="go" label="I said it" className="round go" on={onThank}><Art html={svg(shape.talk())} /></Tap></div>}
+    {ui.phase === 'done' && run.step !== 'yours' && <div className="acts">
+      {replay && <Tap id="again" label="Watch again" className="round quiet" on={talk.anew}><Art html={icon.again} /></Tap>}
+      <Tap id="go" label="Go on" className="round go" on={talk.next}><Art html={icon.go} /></Tap></div>}
+  </div>
+}
+
+/** The free play screen: one firefly for each way she found, the "What if" cards, and the button that asks for her story. */
+export function Playground({ level, talk, ways, telling, hidden = false, picture, whatIf, open, setOpen, friends, onGo, children }: { level: AnyLevel; talk: Talk; ways: string[]; telling: boolean; hidden?: boolean; picture: (id: string) => string; whatIf: (w: AnyLevel['whatIfs'][number]) => void; open: boolean; setOpen: (v: boolean) => void; friends?: () => void; onGo?: () => void; children?: ReactNode }) {
+  return <>
+    <div className="slots" aria-hidden="true" style={hidden ? { visibility: 'hidden' } : undefined}>{Array.from({ length: Math.max(level.waysToFind, ways.length) }, (_, i) => <Art key={i} className={`slot ${ways[i] ? 'lit' : ''} ${ways[i] === level.secret ? 'secret' : ''}`} html={svg(`<g transform="translate(50 46) scale(.62)">${kislap()}</g>`)} />)}</div>
+    <div className="tools"><Tap id="what" label="What if?" className="round quiet" on={() => { onGo?.(); setOpen(true) }}><Art html={pic('guess')} /></Tap>
+      {friends && <Tap id="friends" label="Add friends" className="round quiet" on={friends}><Art html={svg(at(50, 56, STICKERS.frog!(), 0.6))} /></Tap>}
+      <Tap id="go" label="I am done" className="round go" on={() => { onGo?.(); if (telling) return talk.next(); talk.chatter((s) => talk.speak(en.story, s, svg(shape.talk()))) }}><Art html={telling ? svg(shape.talk()) : icon.go} /></Tap></div>
+    {children}
+    {open && <Sheet onClose={() => setOpen(false)}>{level.whatIfs.map((w) => <Tap key={w.id} id={`if-${w.id}`} label={w.line} on={() => whatIf(w)}><Art html={picture(w.id)} /><span className="txt">{w.line}</span></Tap>)}</Sheet>}
+  </>
+}
+
+/** The what-if cards. A touch beside them closes them, but not the second touch of the one that opened them. */
+function Sheet({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  const ready = useReady(); return <div className="what" onPointerUp={(e) => { if (e.target === e.currentTarget && ready()) onClose() }}>{children}</div>
+}

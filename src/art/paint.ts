@@ -1,6 +1,6 @@
 // Lantern lagoon: thin paper on bamboo frames, lit from inside. See STYLE.md.
 export const INK = '#1d1030'
-export const CARD = { ink: '#0f2f38', water: '#35b8c4', hill: '#86cf74', pop: '#ff9e2c', paper: '#fffdf2', in: '#35c98d', out: '#ff8a1f' }
+export const CARD = { ink: '#0f2f38', water: '#35b8c4', hill: '#86cf74', pop: '#ff9e2c', paper: '#fffdf2', in: '#35c98d', out: '#ff8a1f', next: '#ffd23f' }
 const TONES = {
   hide: ['#d9c8ff', '#7f63c4'], hideDark: ['#a78be0', '#573f9a'], horn: ['#fff6dc', '#f2c98a'], petal: ['#ffb3a1', '#ef3358'], heart: ['#fff7c9', '#ffc23d'],
   duck: ['#fffbd0', '#ffc52e'], coat: ['#fff2a8', '#ff9f1f'], boot: ['#ff9d8a', '#d92c50'], red: ['#ffb08f', '#e2314f'], jade: ['#c6ffe1', '#22a07c'], mango: ['#fff3b4', '#ffa726'],
@@ -26,4 +26,5 @@ ${Object.entries(GLOW).map(([k, c]) => `<radialGradient id="h-${k}"><stop stop-c
 <pattern id="capiz" width="38" height="38" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H38V38" fill="none" stroke="${INK}" stroke-width="3" opacity=".3"/></pattern>
 <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0c3a47"/><stop offset=".45" stop-color="#1d7a7c"/><stop offset=".74" stop-color="#f2a65a"/><stop offset="1" stop-color="#ffd58a"/></linearGradient>
 <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#e79a5c"/><stop offset=".16" stop-color="#2d8b8c"/><stop offset="1" stop-color="#08303c"/></linearGradient>
+<linearGradient id="land" x2="0" y2="1"><stop stop-color="#4fbf7a"/><stop offset=".22" stop-color="#2b8a5c"/><stop offset="1" stop-color="#0d3f3c"/></linearGradient><linearGradient id="far" x2="0" y2="1"><stop stop-color="#7ad48a"/><stop offset="1" stop-color="#2f8f6a"/></linearGradient>
 <linearGradient id="aq" x2="0" y2="1"><stop stop-color="#d8fffb"/><stop offset=".35" stop-color="#5fe6ee"/><stop offset="1" stop-color="#149bb0"/></linearGradient></defs>`

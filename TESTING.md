@@ -12,7 +12,9 @@ Do this yourself, without her, before she plays. Write down what is not right.
 8. Close the tab. Open it again and touch your picture. Are you in the same place?
    Then touch the level bar, pick level 1 and say No. Is everything as it was? Now say Yes. Do the green checks stay?
 9. Find three ways to keep the water the same. Do three fireflies light up?
-10. At the end, open "For grown-ups". Does it show what you did?
+   Then go to the island and touch Goat hill. Touch the sun: does the goat eat, and does the grass get short? Close the gate and touch the sun twice: does Kislap say why nothing changes?
+   In "Join the end to the start", slide your finger from the last picture to the first. Does the last arrow come? Leave in the middle, touch the drum, then the hill again: is each one where you left it?
+10. At the end, open "For grown-ups". Does it show what you did, for each place on its own?
 11. Installed app only: turn on flight mode, close the app, open it. Does it start?
 
 What only you can see when she plays: does she know what to do without you, do her eyes go to the drum, can she say why the water went down, does she ask to play again.

@@ -54,7 +54,7 @@ const HEAD: Record<Costume, string> = {
   firefly: line('M-20 -140q-6 -24 -22 -24M20 -140q6 -24 22 -24', 5),
   frog: P('M-46 -138A20 20 0 1 1 -8 -146ZM46 -138A20 20 0 1 0 8 -146Z', 'frog'),
 }
-export const FACE_CLIP = '<defs><clipPath id="faceHole"><circle cy="-98" r="38"/></clipPath></defs>'
+export const FACE_CLIP = '<defs><clipPath id="pic280"><rect x="-140" y="-100" width="280" height="200" rx="24"/></clipPath><clipPath id="faceHole"><circle cy="-98" r="38"/></clipPath></defs>'
 
 export const frog = () => P('M-60 40 C-84 10 -50 -20 0 -20 C50 -20 84 10 60 40 C40 58 -40 58 -60 40Z', 'frog') + P('M-52 -6 C-66 -40 -40 -62 0 -58 C40 -62 66 -40 52 -6 C36 16 -36 16 -52 -6Z', 'frog') + P('M-44 -52A20 20 0 1 1 -8 -56ZM44 -52A20 20 0 1 0 8 -56Z', 'frog') + `<circle cx="-27" cy="-64" r="8" fill="${k}"/><circle cx="27" cy="-64" r="8" fill="${k}"/><circle cx="-34" cy="-18" r="8" fill="#ff7fa0" opacity=".7"/><circle cx="34" cy="-18" r="8" fill="#ff7fa0" opacity=".7"/>` + line('M-22 -20q22 20 44 0')
 export const hen = () => P('M-74 40 C-96 -10 -60 -14 -44 0 C-30 -8 -10 -10 4 -30 C10 -70 60 -70 62 -30 C70 10 50 52 0 56 C-40 58 -64 54 -74 40Z', 'capiz') + P('M16 -62 C10 -84 28 -84 30 -70 C36 -88 50 -80 46 -64Z', 'red') + `<path d="M60 -40l24 10l-24 10Z" fill="#ff9f1f" stroke="${k}" stroke-width="4" stroke-linejoin="round"/><circle cx="40" cy="-40" r="6" fill="${k}"/>` + P('M-46 14 C-20 0 10 6 16 20 C0 44 -36 42 -46 14Z', 'mango') + P('M50 -16q14 4 8 18q-14 0 -8 -18Z', 'red')

@@ -1,6 +1,7 @@
 // A wild child: 1,000 random touches, drags and rests on every screen. It must never crash, freeze or lose her place.
 import { random } from '../src/engine/sim'
 import { STEPS } from '../src/flow/run'
+import { ch4 } from '../src/levels/ch4'
 import { expect, NOW, player, runAt, save, test, type Game } from './kit'
 
 const TOUCHES = 1000
@@ -43,5 +44,6 @@ const screens: [string, (g: Game) => Promise<void>][] = [
   ['reminder', async (g) => { await g.open(save({ duck: player({ ...done, lastSeen: NOW - 9 * 86400_000 }) })); await g.login(); await g.touch('no-photo') }],
   ['grown-up sum', async (g) => { await g.open(save({ duck: player(done) })); await g.touch('grown') }],
   ...STEPS.slice(0, -1).map((s): [string, (g: Game) => Promise<void>] => [s, async (g) => { await g.open(save({ duck: player({ ...done, run: runAt(s) }) })); await g.login() }]),
+  ...STEPS.slice(0, -1).map((s): [string, (g: Game) => Promise<void>] => [`Goat hill, ${s}`, async (g) => { await g.open(save({ duck: player({ ...done, run: runAt(s, 77, ch4) }) })); await g.login() }]),
 ]
 screens.forEach(([name, go], i) => test(`${TOUCHES} wild touches: ${name}`, async ({ game }) => { await go(game); await wild(game, 100 + i); await calm(game) }))

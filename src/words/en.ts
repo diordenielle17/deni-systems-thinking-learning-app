@@ -8,6 +8,9 @@ export const en = {
   face: 'Show me your face today!',
   move: 'Move your face. Then touch the check.',
   map: 'Touch the glowing drum!',
+  /** The same for the other places, and when every place is done. */
+  mapTo: { 4: 'Touch the glowing goat!' } as Record<string, string>,
+  mapAll: 'Pick a place to play!',
   sleeping: 'This one is still sleeping.',
   night: 'The island is sleeping. Good night!',
   replay: 'Play it again, or go on?',
@@ -48,6 +51,7 @@ export const en = {
   happened: 'Look what happened!',
   story: 'Tell me about your island.',
   home: 'Now play with a real cup!',
+  homeTo: { 4: 'Now make a big circle at home!' } as Record<string, string>,
   /** The level list, and the question before she leaves the place where she is. */
   levels: 'Pick a level.',
   toLevel: ['Go to level 1? Are you sure?', 'Go to level 2? Are you sure?', 'Go to level 3? Are you sure?', 'Go to level 4? Are you sure?', 'Go to level 5? Are you sure?'],
@@ -55,6 +59,29 @@ export const en = {
   toPlayers: 'Change the player? Are you sure?',
   book: 'These are your ideas.',
   noBook: 'Your ideas will live here.',
+  /** Goat hill and every other circle. */
+  loop: {
+    next: 'What comes next?',
+    sun: 'Touch the sun!',
+    sunAgain: 'Touch the sun again!',
+    gate: 'Touch the gate!',
+    each: 'Look! Each one makes the next one.',
+    join: 'Join the end to the start!',
+    broke: 'The gate was closed. The circle stopped.',
+    fixed: 'You opened it. It goes around again!',
+    end: 'The end makes the start happen again.',
+    lantern: 'Touch a lantern!',
+    stuck: 'The circle stopped! What makes it go on?',
+    before: 'What happened just before?',
+    circle: 'Think of a circle!',
+    like: 'It goes around, just like Goat hill!',
+    know: ['The end makes the start happen again.', 'Stop one part, and it all stops.', 'Now turn around like a circle!'],
+    free: 'You can touch these!',
+    yours: 'Find 3 ways to stop the circle.',
+    /** Why it stands still, by the moment where it stopped. */
+    stops: { 0: 'Lots of rain! Goat can stay.', 1: 'Goat cannot walk away!', 2: 'No rain. The grass cannot grow!', 3: 'Goat cannot come in!' } as Record<string, string>,
+    secret: 'A secret way! Goat and grass both stay.',
+  },
 }
 export const happen = (things: string) => `What will happen to the ${things}?`
 export const want = (things: string, w: Way) => (w === 'up' ? `We need more ${things}! Which one helps?` : w === 'down' ? `Too many ${things}! Which one helps?` : `Keep the ${things} the same. Which one?`)
@@ -67,4 +94,8 @@ export const besideHer = {
   title: 'For the grown-up',
   tell: 'Let her tell you why. Listen for two things: what went in, and what went out.',
   lesson: 'This is the idea she is learning: how much there is depends on what goes in and what goes out. It is the same for water, rice and money.',
+  loop: {
+    tell: 'Let her tell you why. Listen for what happened just before, and what it did.',
+    lesson: 'This is the idea she is learning: the end of something can make the start happen again, like hungry and full, or clean and dirty.',
+  },
 }

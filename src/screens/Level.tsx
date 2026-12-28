@@ -1,42 +1,33 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+// The water drum: how much there is depends on what goes in and what goes out.
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { best, camera } from '../art/camera'
-import { DRUM_PLACES, drumHits, drumKeep, drumPlay, TALE_PLACES, type DrumPlace } from '../art/places'
-import { kislap } from '../art/friends'
+import { DRUM_PLACES, drumHits, drumKeep, drumPlay, TALE_PLACES, type DrumPlace, type Who } from '../art/places'
 import { at } from '../art/paint'
 import { drumScene, STICKERS, storyScene } from '../art/scenes'
 import { amount, bathPic, boxPic, countPic, flows, goesIn, goesOut, knowPic, likePic, moves, pairCard, pic, shape, storyPic, svg, waterPic, wayPic, whoPic, whyPic } from '../art/words'
 import { DrumWorld, StoryWorld } from '../app/worlds'
-import { repairs, useRoom, useStuck } from '../app/guard'
-import { held } from '../app/pause'
+import { useRoom } from '../app/guard'
 import type { Room } from '../app/room'
-import type { Player, Sticker } from '../app/save'
+import type { Sticker } from '../app/save'
 import { firefly, notYet, right as rightSound, press as pressSound, tune } from '../app/sound'
-import { Art, hearAgain, icon, Kislap, Mark, pokeSound, shape as frame, Stage, Tap, Turn, useReady, wave, type HitId, type Hits } from '../app/ui'
-import { greet, hush, say, settled, wait } from '../app/voice'
+import { Art, pokeSound, Tap, wave, type HitId, type Hits } from '../app/ui'
+import { hush, wait } from '../app/voice'
 import { stories } from '../levels/stories'
 import { wayOf, type Flows, type Level, type Way } from '../levels/types'
 import { askWhy, HAVE, WAYS } from '../flow/plan'
 import { framesOf, turnsIn, whatMattered, type Frame } from '../flow/replay'
-import { answered, move, planOf, question, stops, type Move, type Run } from '../flow/run'
+import { answered, planOf, question } from '../flow/run'
 import { besideHer, en, happen, reason, want } from '../words/en'
-import { LevelBar } from './LevelBar'
+import { Playground, PlayScreen, QUIET, usePlay, type Card, type LevelProps } from './play'
 
-type Phase = 'watch' | 'ask' | 'show' | 'play' | 'tell' | 'done'
-/** `key` says which step this belongs to, so a new step never shows one frame of the old one. */
-interface Ui { key: string; phase: Phase; line: string; pics?: string; mark?: 'right' | 'notyet' | undefined; shapes: string[]; hint: boolean }
-const FRESH: Ui = { key: '', phase: 'watch', line: '', shapes: [], hint: false }
 const DRUM_STEPS = new Set(['why', 'look', 'guess0', 'guess1', 'try', 'see', 'tell', 'reason', 'lesson', 'yours'])
-const QUIET = new Set(['guess0', 'guess1', 'tell', 'reason', 'happen', 'change'])
 const inOut = (f: Flows) => pic('in', f.in) + pic('out', f.out)
-export interface LevelProps { level: Level; player: Player; run: Run; night: number; onRun: (r: Run) => void; onIdea: (key: string, own: boolean) => void; onStickers: (s: Sticker[]) => void; onLeave: () => void; onJump: (to: number) => void; log: (s: string) => void }
 
-export function LevelScreen({ level, player, run, night, onRun, onIdea, onStickers, onLeave, onJump, log }: LevelProps) {
-  const [turn, setTurn] = useState(0), key = `${run.step}-${turn}`
-  const [raw, setUi] = useState<Ui>(FRESH), ui = raw.key === key ? raw : FRESH
+export function LevelScreen(props: LevelProps<Level>) {
+  const { level, player, run, night, onIdea, onStickers, onLeave, onJump, log } = props, talk = usePlay(props)
+  const { key, ui, act, shower, speak, cheer, chatter, quiet, begin, signal, latest } = talk
   const art = useRef<SVGSVGElement>(null), box = useRef<HTMLDivElement>(null)
-  const drum = useRef<DrumWorld | null>(null), tale = useRef<StoryWorld | null>(null)
-  const now = useRef(run), stop = useRef<AbortController | null>(null), touched = useRef(0), chat = useRef<AbortController | null>(null)
-  useLayoutEffect(() => { now.current = run }, [run])
+  const drum = useRef<DrumWorld | null>(null), tale = useRef<StoryWorld | null>(null), touched = useRef(0)
   const plan = useMemo(() => planOf(level, { ...run, step: 'why' }), [level, run.seed, run.used]) // eslint-disable-line react-hooks/exhaustive-deps -- a plan depends only on the seed and used stories
   const isDrum = DRUM_STEPS.has(run.step)
   const costume = player.costume ?? 'raincoat'
@@ -55,19 +46,6 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
   // The phone turned: everyone walks to their new place, and the water goes on.
   useLayoutEffect(() => { drum.current?.arrange(spot); tale.current?.arrange(corner) }, [scene, isDrum, level, plan.story, spot, corner])
 
-  const act = useCallback((m: Move) => { const n = move(level, now.current, m); if (n !== now.current) { now.current = n; onRun(n) } return n }, [level, onRun])
-  /** Changes the screen only while this step is still open. */
-  const shower = useCallback((sig: AbortSignal) => (p: Partial<Ui>) => { if (!sig.aborted) setUi((u) => ({ ...u, ...p })) }, [])
-  const speak = useCallback(async (line: string, sig: AbortSignal, pics = '') => { await settled(); if (sig.aborted) return; shower(sig)({ line, pics }); await say(line, sig) }, [shower])
-  /** Her name and then the praise, for the big moments only. Never while a question waits: calling her would break her thinking. */
-  const [hello] = useState(player.hello)
-  const cheer = useCallback(async (line: string, sig: AbortSignal, pics = '') => { await settled(); if (sig.aborted) return; shower(sig)({ line, pics }); if (hello) await greet(hello, sig); await speak(line, sig, pics) }, [hello, shower, speak])
-  /** Small talk that anything newer may stop: hints, praise, and then the question or the goal again. */
-  const chatter = useCallback((f: (sig: AbortSignal) => Promise<unknown>) => {
-    const sig = stop.current?.signal; if (!sig || sig.aborted) return
-    chat.current?.abort(); const ac = new AbortController(); chat.current = ac
-    sig.addEventListener('abort', () => ac.abort(), { once: true, signal: ac.signal }); void f(ac.signal)
-  }, [])
   /** What she is asked to do now. It always comes back after a hint, so the goal never disappears. */
   const [task, taskPics] = useMemo((): [string, string] => {
     switch (run.step) {
@@ -92,14 +70,12 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
     t.play('cue-out', 'pulse'); await speak(en.countOut[f.out - 1]!, s, countPic(plan.story, f.out, 'out', costume, player.face, `0 0 ${190 + 62 * f.out} 100`))
   }, [speak, plan.story, costume, player.face])
   /** Back to the goal, or to what she has reached. */
-  const home = useCallback((s: AbortSignal) => (now.current.ways.length < level.waysToFind ? speak(task, s, taskPics) : speak(en.allWays[now.current.ways.length - level.waysToFind] ?? task, s)), [level, speak, task, taskPics])
+  const home = useCallback((s: AbortSignal) => { const n = latest().ways.length - level.waysToFind; return n < 0 ? speak(task, s, taskPics) : speak(en.allWays[n] ?? task, s) }, [level, latest, speak, task, taskPics])
 
   // Each step has a small script. Leaving the step stops it at once.
   useEffect(() => {
-    const ac = new AbortController(), sig = ac.signal, show = shower(sig)
-    stop.current = ac
-    const d = drum.current, t = tale.current, step = run.step, me = now.current
-    setUi({ ...FRESH, key })
+    const ac = begin(), sig = ac.signal, show = shower(sig)
+    const d = drum.current, t = tale.current, step = run.step, me = latest()
     const done = () => show({ phase: 'done' })
     const over = answered(level, me), did = me.did ?? { in: 1, out: 1 }, frames = framesOf(me)
     const go = async () => {
@@ -116,12 +92,12 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
         await speak(l.rain, sig, pic('in', 1)); d.play('duckIn', 'hop'); await speak(l.duck, sig, amount('up'))
         if (sig.aborted) return
         d.set({ rain: 0 }); d.running = false; d.on('busy', true); touched.current = 0; show({ phase: 'play' })
-        let quiet = 0
+        let idle = 0
         const point = () => { d.point('left'); d.play('wheel-left', 'wiggle'); chatter((s) => speak(l.faucet, s, svg(shape.faucet()))) }
         point()
-        while (!sig.aborted && !d.flows.out) { await wait(100, sig); if ((quiet += 100) > 9000) { quiet = 0; wave(); point() } }
+        while (!sig.aborted && !d.flows.out) { await wait(100, sig); if ((idle += 100) > 9000) { idle = 0; wave(); point() } }
         if (sig.aborted) return
-        chat.current?.abort(); hush(); d.point(null); show({ phase: 'watch' }); d.running = true
+        quiet(); d.point(null); show({ phase: 'watch' }); d.running = true
         const left = d.state.controls.left! > 0
         await speak(left ? l.bath : l.drink, sig, whoPic(left ? 'cara' : 'flor')); d.play('duckIn', 'hop'); await speak(l.down, sig, amount('down'))
         if (sig.aborted) return
@@ -143,7 +119,7 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
         const c = () => d.state.controls, frame = (v: number): Frame => ({ v, l: c().left!, r: c().right! })
         // Remember every moment, with the faucets as they were, so the replay can tell the truth.
         const trace = [{ v: m.start, l: m.open > 0 ? 1 : 0, r: m.open > 1 ? 1 : 0 }]
-        let steady = 0, quiet = 0, beat = 0, seen = touched.current, nudges = 0, finished = false, edge = false, spilling = false
+        let steady = 0, idle = 0, beat = 0, seen = touched.current, nudges = 0, finished = false, edge = false, spilling = false
         await new Promise<void>((end) => {
           sig.addEventListener('abort', () => end())
           d.onTick = (v, dt) => {
@@ -152,15 +128,15 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
             if ((beat += dt) > 0.25 || z.l !== c().left || z.r !== c().right) { beat = 0; trace.push(frame(v)); if (trace.length > 400) trace.splice(1, 1) }
             steady = m.way === 'same' && f.in === f.out ? steady + dt : 0
             d.hold(steady / 3.5)
-            if (seen !== touched.current) { seen = touched.current; quiet = 0; d.point(null) } else quiet += dt
+            if (seen !== touched.current) { seen = touched.current; idle = 0; d.point(null) } else idle += dt
             const at = d.edge
-            if (at && !edge) { quiet = Math.min(quiet, 3); spilling = true; chatter(async (s) => { await speak(at === 'full' ? en.spills : en.empty, s, at === 'full' ? pic('spill') : pic('out', 0)); if (!s.aborted) spilling = false; await speak(task, s, taskPics) }) }
+            if (at && !edge) { idle = Math.min(idle, 3); spilling = true; chatter(async (s) => { await speak(at === 'full' ? en.spills : en.empty, s, at === 'full' ? pic('spill') : pic('out', 0)); if (!s.aborted) spilling = false; await speak(task, s, taskPics) }) }
             // As soon as it is no longer true, the goal comes back.
             if (!at && spilling) { spilling = false; chatter((s) => speak(task, s, taskPics)) }
             edge = !!at
-            if (quiet > (nudges ? 10 : 7) && wayOf(f) !== m.way) {
+            if (idle > (nudges ? 10 : 7) && wayOf(f) !== m.way) {
               // After a while: first a wiggle, then a clear sign.
-              quiet = 0; nudges++
+              idle = 0; nudges++
               const open = f.out > f.in || (m.way === 'up' && f.out > 0), side = (['left', 'right'] as const).find((x) => (c()[x]! > 0) === open) ?? 'left'
               d.play(`wheel-${side}`, 'wiggle'); if (nudges > 1) d.point(side)
               chatter(async (s) => { await speak(en.faucet, s, svg(shape.faucet())); await speak(task, s, taskPics) })
@@ -171,7 +147,7 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
         })
         d.onTick = null; d.running = false; d.on('busy', false); d.point(null)
         if (sig.aborted) return
-        chat.current?.abort(); show({ phase: 'watch' }); rightSound(); d.play('duckIn', 'hop'); d.play('kid', 'hop')
+        quiet(); show({ phase: 'watch' }); rightSound(); d.play('duckIn', 'hop'); d.play('kid', 'hop')
         await cheer(en.didIt, sig)
         const part = whatMattered(m.way, trace)
         if (!sig.aborted) act({ do: 'did', flows: d.flows, trace: part.map((x) => x.v), open: part.map((x) => [x.l, x.r]) })
@@ -229,21 +205,15 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
     }
     void go()
     return () => { ac.abort(); hush() }
-  }, [run.step, key, scene, level, plan, act, shower, speak, cheer, chatter, home, around, count, task, taskPics, costume, player.face])
+  }, [run.step, key, scene, level, plan, act, shower, speak, cheer, chatter, quiet, begin, latest, home, around, count, task, taskPics, costume, player.face])
 
-  /** She told why, out loud. The app cannot hear her, so this thanks her for telling and never says that it was right. */
-  const thank = async () => {
-    const sig = stop.current?.signal, d = drum.current; if (ui.phase !== 'tell' || !sig || sig.aborted) return
-    hush(); pressSound(); log('next tell'); shower(sig)({ phase: 'watch' }); d?.play('duckIn', 'hop'); d?.play('kid', 'hop')
-    await cheer(en.thanks, sig, pic('talk')); if (!sig.aborted) act({ do: 'next' })
-  }
-  const next = () => { hush(); pressSound(); log(`next ${run.step}`); act({ do: 'next' }) }
+  const thank = () => void talk.thank(() => { drum.current?.play('duckIn', 'hop'); drum.current?.play('kid', 'hop') })
 
   const answer = async (card: number) => {
-    const sig = stop.current?.signal
-    if (ui.phase !== 'ask' || !sig || sig.aborted || now.current.tried.includes(card)) return
-    chat.current?.abort(); hush(); pressSound(); log(`answer ${run.step} ${card}`)
-    const q = question(level, now.current)!, step = run.step, good = card === q.right, d = drum.current, t = tale.current, show = shower(sig)
+    const sig = signal()
+    if (ui.phase !== 'ask' || !sig || sig.aborted || latest().tried.includes(card)) return
+    quiet(); pressSound(); log(`answer ${run.step} ${card}`)
+    const q = question(level, latest())!, step = run.step, good = card === q.right, d = drum.current, t = tale.current, show = shower(sig)
     show({ phase: 'show', line: task, pics: taskPics, mark: undefined, hint: false })
     const after = act({ do: 'answer', card }), misses = after.tried.filter((c) => c !== q.right).length
     const praise = async (line: string, pics: string, big = false) => { rightSound(); show({ mark: 'right' }); await (big ? cheer : speak)(line, sig, pics) }
@@ -287,33 +257,33 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
       const v = d.state.controls[id]!; pressSound(); d.set({ [id]: id === 'rain' ? (v + 1) % 3 : v ? 0 : 1 }); if (telling) chatter(home); return d.play('kid', 'hop')
     }
     if (QUIET.has(run.step) && ui.phase === 'ask') return
-    pokeSound(id); const part = { duck: 'duckIn', cara: 'cara', flor: 'flor', kid: 'kid', left: 'wheel-left', right: 'wheel-right', rain: 'cloud-1' }[id]
+    pokeSound(id); const part = { duck: 'duckIn', cara: 'cara', flor: 'flor', kid: 'kid', left: 'wheel-left', right: 'wheel-right', rain: 'cloud-1' }[id as Who]
     ;(d ?? t)?.play(part, id === 'left' || id === 'right' ? 'wiggle' : 'hop')
     if (d && free) for (const [who, side] of [['cara', 'left'], ['flor', 'right']] as const) if (id === who && !d.state.controls[side]) d.play(`wheel-${side}`, 'wiggle')
   }, [chatter, free, home, log, run.step, telling, ui.phase])
 
   // FIND 3 WAYS: a way counts when the water has really stayed the same for a moment.
   const ways = run.ways, away = useRef(false)
-  useEffect(() => { away.current = what || tray; told.current = telling; if (now.current.step === 'yours') touched.current++ }, [what, tray, telling])
+  useEffect(() => { away.current = what || tray; told.current = telling; if (latest().step === 'yours') touched.current++ }, [what, tray, telling, latest])
   useEffect(() => {
     const d = drum.current; if (run.step !== 'yours' || !d) return
-    let quiet = 0, seen = touched.current, asked = 0, edge = false, spilling = false
+    let idle = 0, seen = touched.current, asked = 0, edge = false, spilling = false
     const lead = (line: string, pics: string) => chatter(async (s) => { await speak(line, s, pics); await home(s) })
     d.onTick = (_, dt) => {
-      if (seen !== touched.current || away.current) { seen = touched.current; quiet = 0 } else quiet += dt
-      // While she tells about her island, nobody talks. After a quiet while the goal comes back.
-      if (told.current) { if (quiet > 18) { quiet = 0; chatter(home) } }
+      if (seen !== touched.current || away.current) { seen = touched.current; idle = 0 } else idle += dt
+      // While she tells about her island, nobody talks. After a idle while the goal comes back.
+      if (told.current) { if (idle > 18) { idle = 0; chatter(home) } }
       else if (!away.current) {
         const at = d.edge
-        if (at && !edge) { quiet = 0; spilling = true; chatter(async (s) => { await speak(at === 'full' ? en.spills : en.empty, s, at === 'full' ? pic('spill') : pic('out', 0)); if (!s.aborted) spilling = false; await home(s) }) }
+        if (at && !edge) { idle = 0; spilling = true; chatter(async (s) => { await speak(at === 'full' ? en.spills : en.empty, s, at === 'full' ? pic('spill') : pic('out', 0)); if (!s.aborted) spilling = false; await home(s) }) }
         if (!at && spilling) { spilling = false; chatter(home) }
         edge = !!at
       }
-      // A quiet while: show her a part she can touch. The first times soon, then rarely.
-      if (!told.current && (quiet > [9, 11][asked]! || quiet > 20)) {
+      // A idle while: show her a part she can touch. The first times soon, then rarely.
+      if (!told.current && (idle > [9, 11][asked]! || idle > 20)) {
         // After three ways she may stop: Kislap only waves, and the go button glows.
-        if (now.current.ways.length >= level.waysToFind) { quiet = 0; asked = 2; return wave() }
-        const cloudy = asked % 2 === 1; quiet = 0; asked++
+        if (latest().ways.length >= level.waysToFind) { idle = 0; asked = 2; return wave() }
+        const cloudy = asked % 2 === 1; idle = 0; asked++
         d.play(cloudy ? 'cloud-1' : d.flows.in > d.flows.out && !d.state.controls.right ? 'wheel-right' : 'wheel-left', 'wiggle'); wave()
         lead(cloudy ? en.cloud : en.faucet, svg(cloudy ? shape.cloud() : shape.faucet()))
       }
@@ -324,74 +294,35 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
       s.time += dt; d.hold(s.time / 2.6)
       if (s.time < 2.6) return
       s.told = key; d.hold(0)
-      const sig = stop.current?.signal; if (!sig || sig.aborted) return
-      if (now.current.ways.includes(key)) { notYet(); return lead(en.oldWay, amount('same')) }
+      const sig = signal(); if (!sig || sig.aborted) return
+      if (latest().ways.includes(key)) { notYet(); return lead(en.oldWay, amount('same')) }
       const own = !(lock.current && performance.now() < lock.current.until)
       const n = act({ do: 'way', key }); onIdea(key, own); firefly(); d.play('duckIn', 'hop'); d.play('kid', 'hop')
       chatter(async (s) => { await (n.ways.length === level.waysToFind ? cheer : speak)(key === level.secret ? en.secret : en.newWay, s, key === level.secret ? flows(0, 0, 0) : wayPic(key)); if (n.ways.length === level.waysToFind && !s.aborted) tune(); await home(s) })
     }
     return () => { d.onTick = null }
-  }, [run.step, scene, act, onIdea, speak, cheer, chatter, home, level, task, taskPics])
+  }, [run.step, scene, act, onIdea, speak, cheer, chatter, home, latest, signal, level])
   const whatIf = (w: Level['whatIfs'][number]) => {
     setWhat(false); const d = drum.current; if (!d) return
     pressSound(); log(`what-if ${w.id}`); d.set(w.set, 0.5); d.setLine([0.5]); lock.current = { id: w.lock, until: performance.now() + 14000 }
     chatter(async (s) => { await speak(w.line, s, pic('guess')); await wait(4500, s); await speak(en.happened, s); await home(s) })
   }
 
-  // An invitation after a quiet while. Kislap waves, never nags.
-  useEffect(() => { const i = setInterval(() => { if (document.hidden || held()) return; if (['ask', 'done', 'tell'].includes(ui.phase)) wave() }, 12000); return () => clearInterval(i) }, [ui.phase, run.step])
-
   // The picture of what she did shows the faucets that she really used.
   const mine = framesOf(run).at(-1)!, why = run.step === 'reason' ? askWhy(run.did ?? { in: 1, out: 1 }, run.seed) : null
-  const cards: { html: string; kind: 'one' | 'stack'; label: string }[] = !asks ? [] : why ? why.choices.map((f, i) => ({ html: i === why.right ? flows(f.in, mine.l, mine.r) : flows(f.in, f.out > 0 ? 1 : 0, f.out > 1 ? 1 : 0), kind: 'one' as const, label: `${f.in} in, ${f.out} out` }))
+  const cards: Card[] = !asks ? [] : why ? why.choices.map((f, i) => ({ html: i === why.right ? flows(f.in, mine.l, mine.r) : flows(f.in, f.out > 0 ? 1 : 0, f.out > 1 ? 1 : 0), kind: 'one' as const, label: `${f.in} in, ${f.out} out` }))
     : run.step === 'change' ? plan.change.choices.map((f) => ({ html: pairCard(plan.story, f, costume, player.face, r.tall || r.low), kind: 'stack' as const, label: `${f.in} in, ${f.out} out` }))
       : (run.step === 'happen' ? plan.happen : plan.guesses[run.step === 'guess0' ? 0 : 1]!).choices.map((w: Way) => ({ html: amount(w, isDrum ? 'drum' : plan.story), kind: 'one' as const, label: w }))
   const rightCard = question(level, run)?.right
   const hits = useMemo(() => { const k = camera(here.view, r.w, r.h, r.edge).scale; return isDrum ? drumHits(spot, k) : [['kid', 'You', corner.kid[0] - 80, corner.kid[1] - 226, 160, 240]] as Hits }, [here, spot, corner, isDrum, r.w, r.h, r.edge.l, r.edge.r, r.edge.t, r.edge.b]) // eslint-disable-line react-hooks/exhaustive-deps -- the four edges stand for the edge
-  // She can only watch now. If that never ends, this step starts again. If it happens once more, the map opens, and her place is kept.
-  const [stuck, setStuck] = useState('')
-  useStuck(ui.phase === 'show' || ui.phase === 'watch', `${key}|${ui.line}|${ui.shapes.length}|${ui.mark}`, () => {
-    repairs.tell(`nothing moved on (${run.step})`)
-    if (stuck === run.step) return onLeave()
-    setStuck(run.step); setTurn(turn + 1)
-  })
-  return <div ref={box} {...frame(r, `level ${ui.phase === 'ask' ? 'asking' : ui.phase === 'done' ? 'done' : ''}`)} data-step={run.step} data-phase={ui.phase} data-place={here.name}>
-    <Stage scene={scene} view={here.view} room={r} rafts={here.rafts} night={night} svgRef={art} calm={(QUIET.has(run.step) && ui.phase !== 'show') || run.step === 'see'} hits={hits} onHit={onHit} />
-    {run.step === 'yours' && <Stickers room={r} place={spot} list={player.stickers} change={onStickers} />}
-    <LevelBar stops={stops(player.done.includes(level.id), run)} room={r} onJump={(to) => { hush(); log(`level ${to + 1}`); onJump(to) }} out={{ label: 'Back to the island', art: icon.home, line: en.toIsland, on: () => { hush(); log('leave'); onLeave() } }} />
-    {r.tall && <Turn />}
-    <Kislap on={() => hearAgain(ui.line, stop.current?.signal)} />
-    {beside && <aside className="beside"><b>{besideHer.title}</b>{beside}</aside>}
-    {ui.line && <div className="say" style={tray ? { visibility: 'hidden' } : undefined}><div>{ui.pics && <Art className="pics" html={ui.pics} />}<span>{ui.line}</span></div></div>}
-    {ui.shapes.length > 0 && <div className={`words ${run.step}`}>{ui.shapes.map((s, i) => <Art key={i} className="word" html={s} />)}</div>}
-    {asks && <div className="cards">{cards.map((c, i) => {
-      // A card looks the same, right or not yet, until the scene has played.
-      const now = run.tried.at(-1) === i && ui.phase === 'show', missed = run.tried.includes(i) && i !== rightCard && !(now && !ui.mark), off = missed || (ui.phase === 'done' && i !== rightCard)
-      // Only the right card stays, with the go button beside it or below it.
-      if (ui.phase === 'done' && i !== rightCard) return null
-      return <Tap key={`${run.step}${i}`} id={`card-${i}`} label={c.label} disabled={ui.phase !== 'ask' || missed} on={() => void answer(i)}
-        className={`card ${c.kind} ${off ? 'off' : ''} ${now ? 'picked' : ''} ${ui.hint && i === rightCard ? 'hint' : ''}`}>
-        <Art html={c.html} />{ui.mark === 'right' && i === rightCard && <Mark kind="right" />}{missed && ui.phase !== 'done' && <Mark kind="notyet" />}</Tap>
-    })}</div>}
-    {run.step === 'yours' && <>
-      <div className="slots" aria-hidden="true" style={tray ? { visibility: 'hidden' } : undefined}>{Array.from({ length: Math.max(level.waysToFind, ways.length) }, (_, i) => <Art key={i} className={`slot ${ways[i] ? 'lit' : ''} ${ways[i] === level.secret ? 'secret' : ''}`} html={svg(`<g transform="translate(50 46) scale(.62)">${kislap()}</g>`)} />)}</div>
-      <div className="tools"><Tap id="what" label="What if?" className="round quiet" on={() => { setTray(false); setWhat(true) }}><Art html={pic('guess')} /></Tap>
-        <Tap id="friends" label="Add friends" className="round quiet" on={() => setTray(!tray)}><Art html={svg(at(50, 56, STICKERS.frog!(), 0.6))} /></Tap>
-        <Tap id="go" label="I am done" className="round go" on={() => { setTray(false); if (telling) return next(); chatter((s) => speak(en.story, s, svg(shape.talk()))) }}><Art html={telling ? svg(shape.talk()) : icon.go} /></Tap></div>
+  return <PlayScreen {...{ box, art, room: r, here, scene, hits, night, talk, level, player, run, beside, cards, onHit, onJump, onLeave, log }} calm={(QUIET.has(run.step) && ui.phase !== 'show') || run.step === 'see'} right={rightCard} onAnswer={(i) => void answer(i)} onThank={thank} hidden={tray} replay={run.step === 'see'}
+    over={run.step === 'yours' && <Stickers room={r} place={spot} list={player.stickers} change={onStickers} />}>
+    {run.step === 'yours' && <Playground {...{ level, talk, ways, telling, whatIf }} hidden={tray} open={what} setOpen={setWhat} friends={() => setTray(!tray)} onGo={() => setTray(false)} picture={(id) => (id === 'dry' ? pic('in', 0) : id === 'wet' ? pic('in', 2) : bathPic())}>
       {tray && <div className="tray">{Object.entries(STICKERS).map(([k, f]) => <Tap key={k} id={`add-${k}`} label={`Add ${k}`} on={() => { const old = player.stickers.slice(-7); pressSound(); onStickers([...old, { k, ...freeSpot(box.current!, old, r, spot), c: 0 }]); setTray(false) }}><Art html={svg(at(50, 54, f(), 0.52))} /></Tap>)}</div>}
-      {what && <Sheet onClose={() => setWhat(false)}>{level.whatIfs.map((w) => <Tap key={w.id} id={`if-${w.id}`} label={w.line} on={() => whatIf(w)}><Art html={w.id === 'dry' ? pic('in', 0) : w.id === 'wet' ? pic('in', 2) : bathPic()} /><span className="txt">{w.line}</span></Tap>)}</Sheet>}
-    </>}
-    {ui.phase === 'tell' && <div className="acts"><Tap id="go" label="I said it" className="round go" on={() => void thank()}><Art html={svg(shape.talk())} /></Tap></div>}
-    {ui.phase === 'done' && run.step !== 'yours' && <div className="acts">
-      {run.step === 'see' && <Tap id="again" label="Watch again" className="round quiet" on={() => setTurn(turn + 1)}><Art html={icon.again} /></Tap>}
-      <Tap id="go" label="Go on" className="round go" on={next}><Art html={icon.go} /></Tap></div>}
-  </div>
+    </Playground>}
+  </PlayScreen>
 }
 
-/** The what-if cards. A touch beside them closes them, but not the second touch of the one that opened them. */
-function Sheet({ onClose, children }: { onClose: () => void; children: ReactNode }) {
-  const ready = useReady(); return <div className="what" onPointerUp={(e) => { if (e.target === e.currentTarget && ready()) onClose() }}>{children}</div>
-}
 type Box = [number, number, number, number]
 const inside = (x: number, y: number, [bx, by, w, h]: Box, m = 0) => x > bx - m && x < bx + w + m && y > by - m && y < by + h + m
 const seenBox = ({ w: W, h: H, edge: e }: Room, p: DrumPlace): Box => { const { box, scale: k } = camera(p.view, W, H, e), [x, y, w, h] = box.split(' ').map(Number) as Box; return [x + e.l / k + 40, y + e.t / k + 40, w - (e.l + e.r) / k - 80, h - (e.t + e.b) / k - 60] }

@@ -21,8 +21,10 @@ export function visit(level: AnyLevel, p: Player): Player {
 /** She has learned something in a place once she has found the reason there. */
 export const learnedIn = (p: Player, level: AnyLevel) => { const run = runOf(p, level.id); return p.results.some((r) => r.level === level.id) || past(run, 'reason') || (!!run && reached(run) > partOf('reason')) }
 export const learned = (p: Player) => levels.some((l) => learnedIn(p, l))
-/** The first place she has not finished. */
-export const nextPlace = (p: Pick<Player, 'done'>) => levels.find((l) => !p.done.includes(l.id))
+/** Where she is, or the place she finished last. The level bar on the island belongs to it. */
+export const whereIs = (p?: Pick<Player, 'run' | 'done'>): AnyLevel => levels.find((l) => l.id === p?.run?.level) ?? levels.find((l) => l.id === p?.done.at(-1)) ?? levels[0]!
+/** The place that glows: her unfinished play, or else the first place she has not finished. */
+export const nextPlace = (p: Pick<Player, 'run' | 'done'>) => levels.find((l) => l.id === p.run?.level) ?? levels.find((l) => !p.done.includes(l.id))
 /** The place for the question when she comes back: mostly where she was last, and sometimes an older one. */
 export function toAsk(p: Player, seed: number): AnyLevel | undefined {
   const known = levels.filter((l) => learnedIn(p, l)), last = known.find((l) => l.id === (p.run && known.some((k) => k.id === p.run!.level) ? p.run.level : p.results.at(-1)?.level)) ?? known.at(-1)
@@ -116,5 +118,5 @@ export function finish(p: Player, run: Run, story: string, now: number): Player 
   const at = run.misses.happen === undefined ? { story: run.before?.story ?? story, seed: run.before?.seed ?? run.seed } : { story, seed: run.seed }
   const rest = { ...p }
   delete rest.run
-  return { ...rest, plays: p.plays + 1, done: [...new Set([...p.done, run.level])], stories: (met(run) ? [...p.stories, story] : p.stories).slice(-20), results: tested ? [...p.results, { level: run.level, at: now, grade: grade(run), first, ...at }].slice(-50) : p.results }
+  return { ...rest, plays: p.plays + 1, done: [...p.done.filter((d) => d !== run.level), run.level], stories: (met(run) ? [...p.stories, story] : p.stories).slice(-20), results: tested ? [...p.results, { level: run.level, at: now, grade: grade(run), first, ...at }].slice(-50) : p.results }
 }
