@@ -23,8 +23,9 @@ test('with two misses at every question it still ends well', async ({ game }) =>
 })
 test('it all works without a sound', async ({ game }) => { await game.open(save({ duck: player({ done: ['3B'], run: runAt('why', 5, ch4) }) }, { sound: false })); await game.login(); for (const s of PLAY) { expect(await game.step()).toBe(s); await game.playStep() } expect(await game.step()).toBe('end'); game.clean() })
 
+// Her very first play always begins here. Where a later play begins is tested in hill-review.spec.ts.
 test('WHY and LOOK: it looks like the end, and then she makes a new day herself', async ({ game }) => {
-  await enter(game, 'why'); await listen(game); await game.until('done'); await game.go(3000); expect((await heard(game)).slice(-3)).toEqual(ch4.why.slice(1).map((w) => w.line)); expect(await game.moment()).toBe(1)
+  await enter(game, 'why', seedFor((p) => p.guesses[0].from === ch4.first)); await listen(game); await game.until('done'); await game.go(3000); expect((await heard(game)).slice(-3)).toEqual(ch4.why.slice(1).map((w) => w.line)); expect(await game.moment()).toBe(1)
   await game.touch('go'); await game.until('play'); await game.go(60_000); expect(await game.moment(), 'nothing happens without her').toBe(1); expect(await game.page.locator('.point.on').count()).toBe(1)
   await listen(game); await game.touch('sun'); await game.until('done'); await game.go(3000); expect((await heard(game)).slice(-2)).toEqual([ch4.links[1], ch4.look.job]); expect(await game.moment()).toBe(2); game.clean()
 })
