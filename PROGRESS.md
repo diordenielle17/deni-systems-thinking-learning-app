@@ -196,6 +196,8 @@ The parent asked for a bug check with the Superpowers plugin, and then for the o
 
 ### Two sessions, one version (28 Dec 2026)
 Two sessions fixed things at the same time: the level bar review on `claude/hopeful-cerf-pbpplx`, and the bug check and arrows on `claude/gracious-mendel-ikvcgy`. Both are joined on `claude/gracious-mendel-ikvcgy` (version 0.4.3). Work on that branch only.
+- Final check of this version (9e72960): 106 engine and save tests, 717 browser tests and 84 random-touch screens pass. Two whole plays in real time, upright and lying down, inside a page like the private one: no problems. The private page has this version.
+- Never tried: a real A54 or tablet, a real camera photo, a real child.
 
 ### The arrows (28 Dec 2026)
 The parent said the explaining pictures looked messy, above all the rain going into the drum. The arrows bent, had a blurry white edge, and lay on top of the clouds, drops, faucets and duck. They are now plain and straight and take the place of the water (`arrowPoints` in `src/art/scenes.ts`). A bug was behind part of it: an arrow's length was measured once, so on an upright phone, or when the phone turned, it was cut short. Its length is now read all the time.
