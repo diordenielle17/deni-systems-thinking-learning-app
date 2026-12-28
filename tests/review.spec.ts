@@ -95,5 +95,5 @@ test('a closed page before the reminder does not lose the reminder', async ({ ga
   await game.page.reload(); await game.go(3000); await game.login(); await game.touch('no-photo'); expect(await game.step()).toBe('reminder'); game.clean()
 })
 test('after a sleeping place the map says again where to go', async ({ game }) => {
-  await game.open(save({ duck: player() })); await game.login(); await game.touch('no-photo'); await game.touch('place-0'); expect(await said(game)).toContain('sleeping'); await game.go(7000); expect(await said(game)).toContain('Touch the glowing drum!'); game.clean()
+  await game.open(save({ duck: player() })); await game.login(); await game.touch('no-photo'); await game.touch('place-1'); expect(await said(game)).toContain('sleeping'); await game.go(7000); expect(await said(game)).toContain('Touch the glowing drum!'); game.clean()
 })
