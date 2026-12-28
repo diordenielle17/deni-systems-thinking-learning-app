@@ -59,7 +59,7 @@ export const shape = {
   /** Water that goes out: as many open faucets as there are. */
   out: (n = 1) => (n > 1 ? faucet(16, 52, 1, true, 1, 40) + faucet(82, 52, 1, true, 1, 40) : faucet(26, 58, 1, n > 0, 1.2, 28) + (n ? '' : cross(60, 86, 11))),
   empty: () => at(4, 2, drum(0, undefined), 0.88),
-  spill: () => at(12, 14, drum(1), 0.76) + line('M22 17Q50 9 78 17', 9) + line('M23 16Q50 9 77 16', 4, c.water) + `<g data-splash="1">${drop(8, 20, 0.62) + drop(3, 52, 0.62) + drop(6, 84, 0.62) + drop(92, 20, 0.62) + drop(97, 52, 0.62) + drop(94, 84, 0.62)}</g>`,
+  spill: () => at(14, 14, drum(1), 0.72) + line('M23 17Q50 9 77 17', 9) + line('M24 16Q50 9 76 16', 4, c.water) + `<g data-splash="1">${[24, 54, 84].map((y) => drop(9, y, 0.5) + drop(91, y, 0.5)).join('')}</g>`,
   guess: () => `<path d="M22 60C2 58 4 32 22 32C26 8 60 6 66 24C90 18 98 48 80 58C70 70 34 70 22 60Z" fill="${c.paper}" stroke="${c.ink}" stroke-width="6"/><circle cx="26" cy="80" r="7" fill="${c.paper}" stroke="${c.ink}" stroke-width="5"/><circle cx="12" cy="93" r="4" fill="${c.ink}"/><path d="M40 33Q42 22 52 23Q63 26 58 36Q50 40 50 47" fill="none" stroke="${c.ink}" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="58" r="4.5" fill="${c.ink}"/>`,
   talk: () => `<path d="M10 20Q10 10 20 10H80Q90 10 90 20V56Q90 66 80 66H46L26 88V66H20Q10 66 10 56Z" fill="${c.paper}" stroke="${c.ink}" stroke-width="6" stroke-linejoin="round"/><path d="M32 38L45 50L68 26" fill="none" stroke="#1f9a6d" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`,
   cloud: () => cloud(52, 41, 1, true),
