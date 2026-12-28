@@ -3,7 +3,7 @@
 Read BRIEF.md and this file at the start of every session.
 
 ## Where we are
-Step 1 of 7. Waiting for the parent to (1) do Story A on paper and (2) choose art direction A or B.
+Step 2 of 7 is built and has been changed after the grown-up played it. Next is step 3: she plays, the grown-up watches. More levels only after that and after a yes. The newest changes are at the end of this file.
 
 ## Answers to the four questions (27 Dec 2026)
 1. Device: Samsung A54, held sideways, and "tabs" (taken to mean tablets; it also runs in a normal browser tab).
@@ -18,7 +18,7 @@ Step 1 of 7. Waiting for the parent to (1) do Story A on paper and (2) choose ar
 - Every tap must survive a sliding finger, a long press, a fast double tap and a second resting finger. Every character reacts when poked.
 
 ## Open points
-- The GitHub repository is PUBLIC. Nothing is pushed until the parent makes it private.
+- The GitHub repository is PUBLIC. The parent said on 27 Dec 2026 to push anyway. Never put her name, photo or voice in it.
 - sample-level.html was never attached.
 - A private Claude page cannot use the camera, microphone or offline mode, so the first test uses a drawn face.
 - The full flow may run longer than 10 minutes. Time it in step 2.
@@ -114,3 +114,21 @@ The grown-up played it and said: hard to understand; buttons and the words cover
 - The reason cards show the faucets she really used.
 - Found while testing: after the reminder question the three answer cards were squeezed too small, because the go button stands below them. Now only the right one stays.
 - Never tried: a real A54 or tablet, a real camera photo, a real child.
+
+### Both ways up, more room, and guards (28 Dec 2026)
+The grown-up played it on a phone and said: the turn-the-phone picture is a nuisance, make it small and outside the frame; the game must be playable upright and lying down; some parts were not visible when turned; characters and shapes stand too close; build guards that repair bugs and possible bugs by themselves.
+- Cause of the cut parts: sizes came from three places (the window, the style sheet and the code), and a phone's browser bars or a page around the app leave less room than any test had tried. Now one measured box is shared out in one place (`src/app/room.ts`).
+- Every scene has three arrangements (`src/art/places.ts`): middle, wide and tall. The app takes the one that shows it biggest. Turning the phone moves everyone; the water, the faucets and her place in the lesson stay.
+- A test measures the real outlines: nobody touches anybody, at 13 sizes, in every step.
+- The turn sign is 22 px, in the top line, only upright.
+- Guards (`src/app/guard.ts`, `src/app/Rescue.tsx`, `src/app/save.ts`):
+  1. The screen: measured on every change and once a second. If something leaves it, is cut or lies on something else, everything gets a little smaller until it fits.
+  2. A page around the app that hides a part of it: the app draws itself inside the part that can be seen.
+  3. A moment that never ends: after 20 seconds the step starts again; the second time she goes to the map. Never while the app waits for her.
+  4. The app breaks while starting: it starts again, then without the half-finished game, then without the save (which stays on the device), then one big button. Never an empty screen.
+  5. A damaged line in the save is left out and the rest stays. A copy is kept, without her photo and without the sound of her name.
+  Each repair is written down on the grown-up page (newest ten). Nothing is sent anywhere.
+- What the guards cannot do: rewrite the code. A new mistake in the lesson or the pictures still needs a fix and a test here.
+- Found by the new tests while building: the "never ends" guard slept while Kislap was talking; the rain fell beside the drum after the clouds moved.
+- On a screen under about 230 px high the buttons are smaller than 96 px (84 px, the way home 55 px), because two of them have to fit above each other.
+- The random touches and the whole play now also run upright (project `up`, 390 x 700).

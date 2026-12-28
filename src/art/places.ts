@@ -39,7 +39,7 @@ export function drumHits(p: DrumPlace, scale: number): [Who, string, ...Box][] {
 export function drumKeep(p: DrumPlace): Box[] {
   const [l, r] = spouts(p), [kx, ky, ks] = p.kid, [c1, c2] = p.clouds
   return [[l - 40, 410, 690 - l + 40, 190], [910, 410, r + 40 - 910, 190], [c1[0] - 90, Math.min(c1[1], c2[1]) - 60, c2[0] - c1[0] + 180, 150], [640, 250, 320, 400],
-    [kx - 70 * ks, ky - 190 * ks, 140 * ks, 262 * ks], shift([250, 420, 360, 370], p.cara), shift([1024, 372, 260, 210], p.flor), [l - 50, 590, 90, 110 + p.cara[1]], [r - 40, 590, 150, 110 + p.flor[1]]]
+    [kx - 70 * ks, ky - 190 * ks, 140 * ks, 262 * ks], shift([250, 420, 360, 370], p.cara), shift([1024, 372, 260, 210], p.flor), [l - 84, 590, 158, 110 + p.cara[1]], [r - 74, 590, 184, 110 + p.flor[1]]]
 }
 
 export interface TalePlace {

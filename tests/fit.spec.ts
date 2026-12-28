@@ -93,3 +93,24 @@ test.describe('the app itself breaks', () => {
     await expect(game.page.locator('[data-id=repairs]')).toContainText('repaired itself once'); await expect(game.page.locator('[data-id=repairs]')).toContainText('words were cut'); game.clean()
   })
 })
+
+test('the rain falls into the drum, never beside it', async ({ game }) => {
+  await game.open(save({ duck: player({ run: { ...runAt('guess1'), seed: 77 } }) })); await game.login(); await game.until('ask')
+  for (const [width, height] of [[780, 360], [360, 780], [800, 240]] as const) {
+    await game.page.setViewportSize({ width, height }); await game.go(300)
+    const beside = await game.page.evaluate(() => {
+      const out = new Set<string>()
+      // Each drop is looked at along its whole way down.
+      for (const a of document.getAnimations().filter((x) => (x.effect as KeyframeEffect).target?.classList.contains('drop'))) { const e = (a.effect as KeyframeEffect).target as SVGGraphicsElement; if (+getComputedStyle(e.closest('.rain')!).opacity < 0.5) continue; a.pause()
+        for (let t = 0; t < 1000; t += 50) { a.currentTime = 10_000 + t; const d = e.getBoundingClientRect(), hole = document.querySelector('#win path')!, m = (document.querySelector('[data-p=drum]') as SVGGraphicsElement).getScreenCTM()!, b = (hole as SVGGraphicsElement).getBBox(), top = m.d * b.y + m.f, l = m.a * b.x + m.e, r = l + m.a * b.width; if (d.top > top - 6 * m.d && (d.left < l - 2 || d.right > r + 2)) out.add(`${e.closest('.rain')!.getAttribute('data-p')}: ${Math.round(d.left)}-${Math.round(d.right)}, the drum: ${Math.round(l)}-${Math.round(r)}`) } a.play() }
+      return [...out]
+    })
+    expect(beside, `${width} x ${height}`).toEqual([])
+  }
+  game.clean()
+})
+test('the new friends are big enough to touch at every size', async ({ game }) => {
+  await game.open(save({ duck: player({ run: runAt('yours') }) })); await game.login(); await game.until('play'); await game.touch('friends')
+  for (const [width, height] of [[780, 360], [740, 320], [667, 375], [640, 320], [800, 240], [360, 780], [390, 600], [1280, 800]] as const) { await game.page.setViewportSize({ width, height }); await game.go(400); expect(await game.page.locator('.tray .tap').count()).toBe(5); await look(game, `friends at ${width} x ${height}`) }
+  await game.touch('add-crab'); expect((await game.saved()).players.duck!.stickers).toHaveLength(1); game.clean()
+})

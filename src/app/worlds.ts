@@ -2,7 +2,7 @@
 import { begin, step, type State } from '../engine/sim'
 import type { Flows, Level } from '../levels/types'
 import type { Frame } from '../flow/replay'
-import { DRUM, lines, slot, spots, waterY } from '../art/scenes'
+import { blow, DRUM, lines, slot, spots, waterY } from '../art/scenes'
 import { TALE_PLACES, type DrumPlace, type TalePlace } from '../art/places'
 import { item } from '../art/friends'
 import { cueSign } from '../art/words'
@@ -60,7 +60,7 @@ export class DrumWorld extends World {
     const l = lines(p)
     for (const n of ['left', 'right']) { this.p(`pipe-${n}`).setAttribute('d', l.pipe); this.p(`mouth-${n}`).setAttribute('d', l.mouth) }
     for (const n of ['streamL', 'streamR'] as const) this.el.querySelectorAll(`.${n} path`).forEach((e) => e.setAttribute('d', l[n]))
-    for (const n of ['rain-1', 'rain-2'] as const) this.p(n).setAttribute('transform', `translate(${l[n]} 0)`)
+    for (const n of ['rain-1', 'rain-2'] as const) { this.p(n).setAttribute('transform', `translate(${l[n]} 0)`); this.p(n).style.setProperty('--in', blow(l[n])) }
     for (const n of ['t-rain1', 't-rain2', 't-left', 't-right'] as const) {
       const g = this.p(n), [x, y, deg] = l[n].tip
       g.querySelectorAll<SVGPathElement>('g:first-child>path').forEach((e) => { e.setAttribute('d', l[n].d); if (g.classList.contains('there')) { e.style.strokeDasharray = ''; e.style.strokeDashoffset = '' } })
