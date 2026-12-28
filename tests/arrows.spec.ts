@@ -19,5 +19,5 @@ for (const ms of [300, 1300, 2900, 3700]) test(`the phone turns while an arrow g
 test('an arrow takes the place of the drops and the stream, and gives it back', async ({ game }) => {
   await game.open(save({ duck: player({ run: { ...runAt('see'), did: { in: 1, out: 1 } } }) })); await game.login(); await game.until('done'); await game.go(400)
   expect((await arrows(game)).map((a) => a.id)).toEqual(['t-rain1', 't-left']); expect([await seen(game, '[data-p=rain-1]'), await seen(game, '.streamL')], 'the arrow alone').toEqual([false, false])
-  await game.touch('go'); expect(await game.step()).toBe('tell'); await game.go(600); expect(await arrows(game)).toEqual([]); await expect.poll(() => seen(game, '[data-p=rain-1]'), 'the rain is back').toBe(true); game.clean()
+  await game.touch('again'); await game.until('watch'); await expect.poll(async () => [await arrows(game), await seen(game, '[data-p=rain-1]'), await seen(game, '.streamL')], 'she looks again: the water is back').toEqual([[], true, true]); game.clean()
 })
