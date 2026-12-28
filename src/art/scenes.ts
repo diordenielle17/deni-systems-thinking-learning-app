@@ -1,9 +1,9 @@
 import type { Costume } from '../app/save'
-import { at, halo, INK as k, many, P, star, type Tone } from './paint'
-import { boat, carabao, crab, duck, face, flower, frog, hen, item, kid, kislap, oven, parolSmall, shed } from './friends'
+import { at, CARD, halo, INK as k, many, P, star, type Tone } from './paint'
+import { boat, carabao, crab, duck, face, flower, frog, hen, kid, kislap, oven, parolSmall, shed } from './friends'
 
 /** The painted world is wider than any screen, so the camera can move without showing an edge. */
-export const WORLD = { x: -500, y: -1100, w: 2700, h: 3000 }
+export const WORLD = { x: -500, y: -1100, w: 2700, h: 3700 }
 const streak = (x: number, c: string, w: number, y = 770) => many(6, (i) => `<rect x="${(x - w * (0.5 - i * 0.05) + (i % 2 ? 9 : -9)).toFixed(0)}" y="${y + i * 21}" width="${(w * (1 - i * 0.1)).toFixed(0)}" height="9" rx="4.500" fill="${c}" opacity="${(0.6 - i * 0.08).toFixed(2)}"/>`)
 const rope = (x1: number, y1: number, x2: number, y2: number, s: number) => `<path d="M${x1} ${y1}Q${(x1 + x2) / 2} ${Math.max(y1, y2) + s * 2} ${x2} ${y2}" fill="none" stroke="${k}" stroke-width="4"/>`
 const parol = (x: number, y: number, s: number, tone: 'red' | 'jade' | 'mango' | 'ube', glow: 'red' | 'jade' | 'mango' | 'ube') => at(x, y, halo(0, 0, 120, glow, 0.7) + `<circle r="58" fill="none" stroke="#f4dcae" stroke-width="5"/>` + `<g transform="scale(1.500)">${parolSmall(tone)}</g>`, s)
@@ -11,8 +11,9 @@ export const RAFT = many(3, (i) => `<rect x="${206 - i * 16}" y="${702 + i * 24}
   + many(9, (i) => `<path d="M${260 + i * 135} 704V776" stroke="${k}" stroke-width="7"/><path d="M${252 + i * 135} 708v64M${268 + i * 135} 708v64" stroke="#d92c50" stroke-width="5"/>`)
   + many(21, (i) => `<path d="M${206 + i * 59} 778l16 0l-8 26z" fill="${['#ff9f1f', '#e2314f', '#22a07c', '#7a4fc0'][i % 4]}" stroke="${k}" stroke-width="3"/>`)
 
-/** Sky, far mountains, sea and boats. Night falls a little between steps as she plays. */
-export const lagoon = (raft = true) => `<rect x="-500" y="-1100" width="2700" height="990" fill="#0c3a47"/><rect x="-500" y="1150" width="2700" height="760" fill="#08303c"/><rect x="-500" y="-120" width="2700" height="680" fill="url(#sky)"/>
+/** Sky, far mountains, sea and boats. Night falls a little between steps as she plays.
+ *  Star lanterns hang here only when no lesson is on: next to the drum they look like its faucets. */
+export const lagoon = (raft = true) => `<rect x="-500" y="-1100" width="2700" height="990" fill="#0c3a47"/><rect x="-500" y="1150" width="2700" height="1460" fill="#08303c"/><rect x="-500" y="-120" width="2700" height="680" fill="url(#sky)"/>
  <g fill="#fff3cf">${[[120, 70], [260, 130], [430, 60], [560, 150], [985, 70], [1080, 190], [1460, 90], [1530, 220], [60, 230], [395, 190], [1700, 120], [1850, 60], [-120, 90], [-260, 180], [700, -40], [300, -60], [1250, -50]].map(([x, y], i) => `<path d="${star(x!, y!, i % 3 ? 6 : 9, i % 3 ? 2.4 : 3.4, 4)}"/>`).join('')}</g>
  ${halo(1050, 520, 330, 'mango', 0.9)}<path d="M978 524a72 72 0 0 1 144 0Z" fill="#fff1c4"/>
  <path d="M-500 524L-380 440L-240 480L-80 430L20 470L130 420L210 452L330 360Q372 330 408 364L520 460L600 440L720 524Z" fill="#2a6a72"/><path d="M-500 524L-300 470L-100 500L70 470L200 500L300 440L470 524Z" fill="#17505a"/>
@@ -20,25 +21,25 @@ export const lagoon = (raft = true) => `<rect x="-500" y="-1100" width="2700" he
  <rect x="-500" y="520" width="2700" height="640" fill="url(#sea)"/><g fill="#bff3ea">${many(40, (i) => `<rect x="${-460 + ((i * 263) % 2560)}" y="${548 + ((i * 47) % 420)}" width="${60 + ((i * 31) % 90)}" height="5" rx="2.500" opacity="${(0.12 + (i % 4) * 0.05).toFixed(2)}"/>`)}</g>${streak(1050, '#fff1c4', 150, 532)}
  ${at(90, 560, boat('jade', 'mango'), 0.8)}${streak(90, '#ffb43d', 110, 602)}${at(1500, 566, boat('ube', 'mango'), 0.86)}${streak(1500, '#a57bff', 120, 610)}
  ${rope(-500, 40, -20, 60, 54)}${rope(-20, 60, 560, 40, 54)}${rope(560, 40, 1130, 34, 20)}${rope(1130, 34, 1640, 70, 40)}${rope(1640, 70, 2200, 40, 40)}
- ${parol(98, 176, 0.72, 'red', 'red')}${parol(460, 150, 0.46, 'jade', 'jade')}${parol(1430, 190, 0.6, 'ube', 'ube')}
+ ${raft ? '' : parol(98, 176, 0.72, 'red', 'red') + parol(460, 150, 0.46, 'jade', 'jade') + parol(1430, 190, 0.6, 'ube', 'ube')}
  ${raft ? streak(430, '#a57bff', 250) + streak(800, '#5fe6ee', 300) + streak(1130, '#ff5a6a', 220) + RAFT : ''}
- <rect class="night" x="-500" y="-1100" width="2700" height="3000" fill="#04141f"/>`
+ <rect class="night" x="-500" y="-1100" width="2700" height="3700" fill="#04141f"/>`
 
 const leaf = (x: number, y: number, r: number, s: number, c: string) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0 C60 -70 190 -84 290 -10 C200 40 80 50 0 0Z" fill="${c}"/><path d="M0 0 C60 -70 190 -84 290 -10" stroke="#ffb43d" stroke-opacity=".75" stroke-width="4" fill="none"/><path d="M8 -2Q140 -30 270 -10" stroke="#ffb43d" stroke-opacity=".25" stroke-width="4" fill="none"/></g>`
 export const leaves = leaf(-40, 330, -66, 1.1, '#0b2f33') + leaf(-30, 350, -38, 1.2, '#0f3d3f') + leaf(-40, 366, -12, 1.1, '#0b2f33')
 
 // ---------- the drum ----------
-export const DRUM = { top: 334, bottom: 586, duckX: 806, home: [392, 290] as const, board: { x: 1126, y: 140, w: 172, h: 80 }, clouds: [[655, 172], [795, 146]] as const }
+export const DRUM = { top: 334, bottom: 586, duckX: 806, board: { x: 1092, y: 140, w: 172, h: 80 }, clouds: [[655, 172], [795, 146]] as const }
 export const waterY = (level: number) => DRUM.top + (DRUM.bottom - DRUM.top) * (1 - level * 0.94)
 const SHELL = 'M664 286Q800 262 936 286Q994 440 948 604Q800 634 652 604Q606 440 664 286Z', HOLE = 'M712 330H888Q910 330 912 354Q924 460 910 566Q908 590 884 590H716Q692 590 690 566Q676 460 688 354Q690 330 712 330Z'
 const wheel = (n: string) => `<g class="wheel" data-p="wheel-${n}">${P(star(0, 0, 58, 27), 'red')}<path d="M0 -58V24M55 -18L-23 8M-55 -18L23 8M34 47L-14 -19M-34 47L14 -19" stroke="${k}" stroke-width="2.500" opacity=".45"/>${P('M-16 0A16 16 0 1 1 16 0A16 16 0 1 1 -16 0Z', 'mango')}</g>`
 const faucet = (s: 1 | -1, n: string) => `<g transform="translate(${s < 0 ? 640 : 960} 540) scale(${s} 1)">${P('M-8 -20H54Q84 -20 84 10V40H52V22Q52 14 44 14H-8Z', 'mango')}${P('M46 38H90V54H46Z', 'horn')}${P('M22 -22H38V-52H22Z', 'horn')}${halo(30, -66, 92, 'red', 0.6)}<g transform="translate(30 -66)"><circle class="point" data-p="point-${n}" r="80" fill="none" stroke="#fff6c2" stroke-width="10" stroke-dasharray="20 14"/>${wheel(n)}</g></g>`
-const ribbon = (id: string, d: string) => `<g class="trail" data-p="${id}" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="#ff4f8b" stroke-width="64" opacity=".2"/><path d="${d}" stroke="#ffc23d" stroke-width="40" opacity=".35"/><path d="${d}" stroke="#ff3f7f" stroke-width="24"/><path d="${d}" stroke="#ffd95e" stroke-width="15"/><path d="${d}" stroke="#fff" stroke-width="7"/></g>`
+/** A thick arrow that grows along a link that is working. Green goes in, orange goes out, as in the picture words. */
+const link = (id: string, d: string, [x, y, deg]: [number, number, number], col: string) => `<g class="trail" data-p="${id}"><g fill="none" stroke-linecap="round"><path d="${d}" stroke="#fffdf2" stroke-width="46" opacity=".35"/><path d="${d}" stroke="${k}" stroke-width="34"/><path d="${d}" stroke="${col}" stroke-width="23"/></g><g class="tip" transform="translate(${x} ${y}) rotate(${deg})"><path d="M-14 -38L40 0L-14 38Z" fill="${col}" stroke="${k}" stroke-width="7" stroke-linejoin="round"/></g></g>`
 const rain = (n: number, x: number) => `<g clip-path="url(#air)"><g class="rain" data-p="rain-${n}" fill="#eaffff" stroke="#35b8c4" stroke-width="3">${[[0, 0], [-16, 0.25], [14, 0.5], [-4, 0.75]].map(([dx, d]) => `<path class="drop" style="animation-delay:-${d}s" d="M${x + dx!} 190c9 13 12 18 12 24a12 12 0 1 1 -24 0c0 -6 3 -11 12 -24Z"/>`).join('')}</g></g>`
 const cloud = (n: number) => at(DRUM.clouds[n - 1]![0], DRUM.clouds[n - 1]![1], `<g class="cloud" data-p="cloud-${n}"><g class="${n === 1 ? 'bob' : 'bob b'}">${halo(0, -10, 210, 'aqua', 1, 'lamp')}${P('M-128 40 C-176 38 -176 -22 -128 -26 C-126 -70 -66 -82 -42 -52 C-20 -96 54 -92 62 -44 C104 -62 144 -30 130 0 C162 14 150 42 118 40Z', 'cloud')}<g class="sad"><path d="M-128 40 C-176 38 -176 -22 -128 -26 C-126 -70 -66 -82 -42 -52 C-20 -96 54 -92 62 -44 C104 -62 144 -30 130 0 C162 14 150 42 118 40Z" fill="rgba(16,30,48,.6)"/></g>${face()}</g></g>`, 0.6)
 export const WAVE = 'M660 6q17.500 -14 35 0t35 0t35 0t35 0t35 0t35 0t35 0t35 0'
 export const board = (x: number, y: number) => at(x, y, P('M-116 -66H116V66H-116Z', 'mango') + P('M-102 -54H102V54H-102Z', '#fffdf2') + `<path d="M-70 -66L-56 -190M70 -66L56 -190" stroke="${k}" stroke-width="5"/>`)
-export const guide = `<g data-p="kbtn" transform="translate(392 322)"><g class="kbtn"><circle r="92" fill="${k}" opacity=".28" cy="8"/><circle r="90" fill="#fffdf2" stroke="${k}" stroke-width="7"/><path d="M-62 34C-40 70 20 66 26 30C30 4 -8 4 -4 32C2 66 60 60 64 14" fill="none" stroke="#ef3358" stroke-width="12" stroke-linecap="round"/></g></g>`
 
 export const drumScene = (costume: Costume, photo?: string) => `<defs><clipPath id="air"><rect x="600" y="196" width="400" height="388"/></clipPath><clipPath id="win"><path d="${HOLE}"/></clipPath></defs>
  ${halo(800, 470, 330, 'aqua', 0.75)}${P('M604 610H996V636H604Z', 'capiz')}${P('M640 636H678L664 706H624ZM922 636H960L976 706H936Z', 'horn')}
@@ -57,15 +58,15 @@ export const drumScene = (costume: Costume, photo?: string) => `<defs><clipPath 
   <g class="happy">${P('M1118 660C1150 596 1214 600 1236 626C1206 662 1160 676 1118 660Z', 'leaf')}${P('M1114 640C1088 588 1040 594 1026 614C1046 646 1080 658 1114 640Z', 'leaf')}</g><g class="sad">${P('M1118 670C1160 660 1200 690 1202 722C1166 722 1130 706 1118 670Z', '#4d6b50')}${P('M1114 672C1080 664 1052 690 1050 716C1080 716 1108 704 1114 672Z', '#4d6b50')}</g>
   <g class="bloom">${flower()}</g>${P('M994 700H1246V732H994Z', 'mango')}${P('M1010 732H1230L1206 798H1034Z', 'jade')}<path d="M1010 732H1230L1206 798H1034Z" fill="url(#capiz)"/></g>
  <g class="streamR"><path d="M1028 590Q1032 640 1040 700" fill="none" stroke="#35b8c4" stroke-width="24" stroke-linecap="round"/><path class="flow" d="M1028 590Q1032 640 1040 700" fill="none" stroke="#eaffff" stroke-width="10"/></g>
- ${faucet(-1, 'left')}${faucet(1, 'right')}${cloud(1)}${cloud(2)}${board(1212, 180)}
- <path data-p="line" fill="none" stroke="#149bb0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><g data-p="dot"><g transform="translate(0 2) scale(.5)">${duck()}</g></g>
- ${guide}${ribbon('t-rain1', 'M655 206C640 240 660 292 712 296C770 300 770 250 730 254C694 258 730 330 780 420')}${ribbon('t-rain2', 'M795 180C770 226 800 290 850 284C890 278 872 240 842 256C806 276 830 340 812 420')}${ribbon('t-left', 'M790 470C730 560 640 520 580 560C530 600 606 636 594 584C580 530 520 560 512 682')}${ribbon('t-right', 'M810 470C870 560 960 520 1020 560C1070 600 994 636 1006 584C1020 540 1056 600 1078 700C1112 700 1122 650 1126 592')}
+ ${faucet(-1, 'left')}${faucet(1, 'right')}${cloud(1)}${cloud(2)}
+ <g class="board">${board(1178, 180)}<path data-p="line" fill="none" stroke="#149bb0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><g data-p="dot"><g transform="translate(0 2) scale(.5)">${duck()}</g></g></g>
+ ${link('t-rain1', 'M682 206C690 262 728 286 730 372', [730, 384, 90], CARD.in)}${link('t-rain2', 'M812 184C826 252 866 284 868 372', [868, 384, 90], CARD.in)}${link('t-left', 'M726 520H622C578 520 570 572 562 634', [560, 646, 97], CARD.out)}${link('t-right', 'M874 520H978C1022 520 1030 572 1038 634', [1040, 646, 83], CARD.out)}
  <g data-p="stickers"></g><g class="kislap" data-p="kislap"><g class="bob">${kislap()}</g></g>`
 
 /** Touch areas for small hands, in world units. Later ones lie on top. */
 export const HITS: [string, string, number, number, number, number][] = [
   ['duck', 'Duck', 742, 340, 128, 240], ['cara', 'Carabao', 240, 430, 370, 330], ['flor', 'Flower', 1030, 360, 250, 420], ['kid', 'You', 872, 96, 126, 230],
-  ['left', 'Left faucet', 490, 400, 240, 240], ['right', 'Right faucet', 870, 400, 240, 240], ['rain', 'Rain cloud', 560, 76, 300, 200], ['kislap', 'Kislap', 278, 196, 232, 232],
+  ['left', 'Left faucet', 474, 392, 256, 252], ['right', 'Right faucet', 870, 392, 256, 252], ['rain', 'Rain cloud', 552, 56, 300, 250],
 ]
 
 // ---------- a new place: things go in, things go out ----------
@@ -84,8 +85,7 @@ const CONTAINER: Record<string, string> = {
 const SOURCE: Record<string, () => string> = { cookies: () => at(400, 630, oven()), jeepney: () => at(400, 634, shed(), 1.15), shells: () => at(400, 640, crab(), 1.25), eggs: () => at(390, 620, P('M-110 40Q0 74 110 40L92 84H-92Z', 'straw') + hen(), 1.15), toys: () => at(400, 630, frog(), 1.3) }
 export const storyScene = (id: string, costume: Costume, photo?: string) => `<g class="prop">${halo(800, 480, 330, 'mango', 0.6)}<path d="${boxHole}" fill="#0d3038"/>
  ${P('M604 660H996V686H604Z', 'capiz')}<g class="bobless" data-p="source">${SOURCE[id]!()}</g>
- <g data-p="things"></g><g data-p="drum">${CONTAINER[id]}</g></g>${at(1206, 646, halo(0, -60, 180, 'mango', 0.6) + `<g class="kid" data-p="kid">${kid(costume, photo)}</g>`, 1.3)}<g data-p="cue-in"></g><g data-p="cue-out"></g><g data-p="flying"></g>
- <g class="prop">${board(1212, 180)}<path data-p="line" fill="none" stroke="#149bb0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><g data-p="dot">${at(0, 0, item[id]!(), 0.62)}</g></g>${guide}<g class="kislap" data-p="kislap"><g class="bob">${kislap()}</g></g>`
+ <g data-p="things"></g><g data-p="drum">${CONTAINER[id]}</g></g>${at(1206, 646, halo(0, -60, 180, 'mango', 0.6) + `<g class="kid" data-p="kid">${kid(costume, photo)}</g>`, 1.3)}<g data-p="cue-in"></g><g data-p="cue-out"></g><g data-p="flying"></g>`
 
 // ---------- the island map ----------
 export const PLACES = [{ x: 330, y: 560 }, { x: 560, y: 330 }, { x: 830, y: 560 }, { x: 1060, y: 330 }, { x: 1290, y: 560 }]

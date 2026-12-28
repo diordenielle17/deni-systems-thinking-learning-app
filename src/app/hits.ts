@@ -1,1 +1,1 @@
-export type HitId = 'duck' | 'cara' | 'flor' | 'kid' | 'left' | 'right' | 'rain' | 'kislap'
+export type HitId = 'duck' | 'cara' | 'flor' | 'kid' | 'left' | 'right' | 'rain'

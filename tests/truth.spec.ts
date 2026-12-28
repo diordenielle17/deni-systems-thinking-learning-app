@@ -4,6 +4,7 @@ import { ch3b } from '../src/levels/ch3b'
 import { planOf, STEPS, type Run, type Step } from '../src/flow/run'
 import { wayOf } from '../src/levels/types'
 import { goesIn, goesOut, svg } from '../src/art/words'
+import voiceLines from '../voice/en/lines.json' with { type: 'json' }
 import { expect, look, NOW, player, runAt, save, test, type Game, noBuiltInVoice } from './kit'
 
 const line = (g: Game) => g.page.locator('.say span').last().innerText()
@@ -36,7 +37,7 @@ for (const way of ['up', 'down', 'same'] as const) test(`the replay shows the tr
 test('the replay does not show the answer of the next question', async ({ game }) => { await enter(game, 'see'); await listen(game); await game.until('done'); expect((await heard(game)).join(' ')).not.toMatch(/\bin,|\bout\b/) })
 
 for (const s of ['guess0', 'reason', 'happen', 'change'] as const) test(`after a miss the question comes back: ${s}`, async ({ game }) => {
-  await enter(game, s); await game.until('ask'); await game.go(3000); const q = await line(game), pics = await game.page.locator('.say .pics').count()
+  await enter(game, s); const q = await game.asked(), pics = await game.page.locator('.say .pics').count()
   const right = (await import('../src/flow/run')).question(ch3b, (await game.run())!)!.right, bad = [0, 1, 2].filter((i) => i !== right)
   await game.touch(`card-${bad[0]}`); await game.go(900)
   const card = game.page.locator(`[data-id=card-${bad[0]}]`); expect(await card.getAttribute('class'), 'no sign before the scene has played').not.toMatch(/\boff\b/); expect(await card.locator('.mark').count()).toBe(0)
@@ -46,8 +47,8 @@ for (const s of ['guess0', 'reason', 'happen', 'change'] as const) test(`after a
   const help = await game.page.evaluate(() => document.querySelector('.say .pics')?.innerHTML ?? ''); if ((await line(game)).startsWith('How many')) expect(help.replace(/"/g, ''), 'the help never shows a false number').toBe((svg(goesIn()) + svg(goesOut())).replace(/"/g, '').replace(/\/>/g, '/>').replace(/<(path|circle|rect)([^>]*)\/>/g, '<$1$2></$1>'))
   await game.go(8000); expect(await line(game)).toBe(q)
 })
-test('the goal comes back after a hint in the faucet game', async ({ game }) => { await enter(game, 'try', seedFor((p) => p.mission.way === 'same')); await game.until('play'); await game.go(1500); const goal = await line(game); await listen(game); await game.go(20_000); expect((await heard(game)).join()).toContain('Touch a faucet'); await game.go(4000); expect(await line(game)).toBe(goal) })
-test('a full drum is explained', async ({ game }) => { await enter(game, 'try', seedFor((p) => p.mission.way === 'same')); await game.until('play'); await listen(game); await game.go(14_000); expect((await heard(game)).join()).toContain('It spills') })
+test('the goal comes back after a hint in the faucet game', async ({ game }) => { await enter(game, 'try', seedFor((p) => p.mission.way === 'same')); await game.until('play'); const goal = await game.untilLine('Make the duck stay still!'); await listen(game); await game.go(20_000); expect((await heard(game)).join()).toContain('Touch a faucet'); await game.go(4000); expect(await line(game)).toBe(goal) })
+test('a full drum is explained', async ({ game }) => { await enter(game, 'try', seedFor((p) => p.mission.way === 'same')); await game.until('play'); await game.untilLine('Make the duck stay still!'); await listen(game); await game.go(14_000); expect((await heard(game)).join()).toContain('It spills') })
 
 test('the reminder and the next play use three different places', async ({ game }) => {
   await game.open(save({ duck: player({ lastSeen: NOW - 26 * 3600_000, run: runAt('place') }) })); const mine = planOf(ch3b, runAt('place')).story
@@ -62,7 +63,7 @@ test('every way in the idea book has its own picture', async ({ game }) => {
 })
 test('Find 3 ways invites her, shows the cloud, and keeps its goal', async ({ game }) => { await enter(game, 'yours'); await game.until('play'); const goal = 'Find 3 ways to keep it the same.'; await listen(game); await game.go(30_000); expect((await heard(game)).join()).toContain('cloud'); await game.go(6000); expect(await line(game)).toBe(goal); await game.touch('left'); await game.go(9000); expect(await line(game)).toBe(goal) })
 test('a new friend is always in sight and in reach', async ({ game }) => { await enter(game, 'yours'); await game.until('play'); await game.go(3000); for (let i = 0; i < 8; i++) { await game.touch('friends'); await game.touch(`add-${['frog', 'ducks', 'parol', 'boat', 'crab'][i % 5]}`); await game.go(400); const top = await game.page.evaluate((n) => { const b = document.querySelector(`[data-id="sticker-${n}"]`)!.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, say = document.querySelector('.say>div')?.getBoundingClientRect(); const art = document.querySelector(`[data-id="sticker-${n}"] .always`)!.getBoundingClientRect(), area = document.querySelector('.say>div')!.getBoundingClientRect(), hid = Math.max(0, Math.min(art.right, area.right) - Math.max(art.left, area.left)) * Math.max(0, Math.min(art.bottom, area.bottom) - Math.max(art.top, area.top)); if (hid > art.width * art.height * 0.05) return ['words hide part of the friend', false]; return [document.elementFromPoint(x, y)?.closest('[data-id]')?.getAttribute('data-id'), !!say && x > say.left && x < say.right && y > say.top && y < say.bottom] }, i); expect(top).toEqual([`sticker-${i}`, false]) } await game.touch('rain') })
-test('what she knows: each picture says more in, same, more out', async ({ game }) => { await enter(game, 'know'); await game.until('done'); expect(await game.page.locator('.word').evaluateAll((l) => l.map((e) => e.querySelectorAll('svg').length))).toEqual([3, 3, 3]) })
+test('what she knows: each picture says more in, same, more out', async ({ game }) => { await enter(game, 'know'); await game.until('done'); expect(await game.page.locator('.word').evaluateAll((l) => l.map((e) => e.querySelectorAll('svg').length))).toEqual([4, 4, 4]) })
 test('old signs are gone before the next question', async ({ game }) => { await enter(game, 'happen'); await game.playStep(); await game.until('ask'); expect(await game.step()).toBe('change'); expect(await game.page.locator('[data-p=cue-in]').innerHTML()).toBe('') })
 
 test('hear it again repeats the whole line and never skips ahead', async ({ game }) => {
@@ -80,8 +81,10 @@ test('never more than 10 seconds of only watching', async ({ game }) => {
   const clock = async (what: string, f: () => Promise<unknown>) => { const a = await now(); await f(); const s = (await now() - a) / 1000; if (s > 10) slow.push(`${what}: ${s} s`) }
   for (const s of STEPS.slice(0, -1)) {
     expect(await game.step()).toBe(s); await clock(s, () => game.until('ask', 'done', 'play', 'tell'))
-    if ((await game.phase()) === 'ask') { const right = (await import('../src/flow/run')).question(ch3b, (await game.run())!)!.right; await clock(`${s}, not yet`, async () => { await game.touch(`card-${(right + 1) % 3}`); await game.until('ask') }); await clock(`${s}, right`, async () => { await game.touch(`card-${right}`); await game.until('done') }) }
-    await game.playStep()
+    if (s === 'look') { await game.touch('left'); await clock('look, after the faucet', () => game.until('done')) }
+    if (s === 'tell') await clock('tell, thanks', () => game.playStep())
+    else if ((await game.phase()) === 'ask') { const right = (await import('../src/flow/run')).question(ch3b, (await game.run())!)!.right; await clock(`${s}, not yet`, async () => { await game.touch(`card-${(right + 1) % 3}`); await game.until('ask') }); await clock(`${s}, right`, async () => { await game.touch(`card-${right}`); await game.until('done') }) }
+    if (s !== 'tell') await game.playStep()
   }
   expect(slow).toEqual([])
 })
@@ -111,7 +114,8 @@ for (const s of ['tell', 'reason'] as const) test(`the happy flower stays in sig
 })
 test('hear it again between two lines: the next line waits', async ({ game }) => {
   await enter(game, 'look'); for (let i = 0; i < 20 && !(await game.page.locator('.say span').count()); i++) await game.go(100)
-  await game.go(2100); expect(await line(game)).toBe('Rain goes in.'); await game.touch('hear'); await game.go(800); expect(await line(game), 'the repeat is not cut').toBe('Rain goes in.'); await game.go(1500); expect(await line(game)).toBe('Water goes out.')
+  const [one, two] = [ch3b.look.rain, ch3b.look.duck], ms = (voiceLines as Record<string, { ms: number }>)[one]!.ms
+  await game.go(ms - 300); expect(await line(game)).toBe(one); await game.touch('hear'); await game.go(800); expect(await line(game), 'the repeat is not cut').toBe(one); await game.go(ms - 800); expect(await line(game)).toBe(two)
 })
 for (const story of ch3b.stories) test(`cards with three things are whole: ${story}`, async ({ game }) => {
   const used = ch3b.stories.filter((x) => x !== story), seed = (() => { for (let i = 1; i < 500; i++) { const p = planOf(ch3b, { ...runAt('why', i), used }); if (p.change.choices.filter((c) => Math.max(c.in, c.out) === 3).length > 1 && p.happen.flows.in === 3) return i } throw new Error('no seed') })()

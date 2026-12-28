@@ -29,24 +29,37 @@ export function kid(costume: Costume, photo?: string) {
   const legs = P('M-34 6 L-30 62 L-8 62 L-6 14Z', 'boot') + `<g class="legR">${P('M34 6 L30 62 L8 62 L6 14Z', 'boot')}</g>`
   const arm = (t: 'coat' | 'capiz' | 'mango' | 'frog') => `<g class="armL">${P('M-38 -36 C-62 -26 -70 -8 -66 6 C-60 14 -50 10 -48 2 C-46 -8 -40 -14 -30 -18Z', t)}</g><g class="armR">${P('M38 -36 C62 -26 70 -8 66 6 C60 14 50 10 48 2 C46 -8 40 -14 30 -18Z', t)}</g>`
   const body = (t: 'coat' | 'capiz' | 'mango' | 'frog') => P('M-46 22 C-44 -30 -30 -58 0 -58 C30 -58 44 -30 46 22 C20 32 -20 32 -46 22Z', t)
-  const hood = 'M-52 -98 C-52 -160 52 -160 52 -98 C52 -40 -52 -40 -52 -98Z'
   const suit = {
-    raincoat: arm('coat') + body('coat') + P(hood, 'coat') + `<circle cy="-22" r="5" fill="#fffdf2"/><circle cy="0" r="5" fill="#fffdf2"/>`,
+    raincoat: arm('coat') + body('coat') + P(HOOD, 'coat') + BUTTONS,
     farmer: arm('capiz') + body('capiz') + line('M-16 -50L0 -34L16 -50', 5) + P('M-20 -44C-8 -36 8 -36 20 -44L10 -26L0 -34L-10 -26Z', 'red') + P('M-44 -98A44 44 0 1 1 44 -98A44 44 0 1 1 -44 -98Z', 'capiz'),
-    firefly: at(-34, -26, `<g class="wing">${wing}</g>`, 1.1) + `<g transform="translate(34 -26) scale(-1.100 1.100)"><g class="wing">${wing}</g></g>` + halo(0, 10, 70, 'mango', 0.8) + arm('mango') + body('mango') + line('M-42 -10Q0 4 42 -10M-46 10Q0 24 46 10', 6) + line('M-20 -140q-6 -24 -22 -24M20 -140q6 -24 22 -24', 5) + `<circle cx="-43" cy="-164" r="8" fill="#FFE169" stroke="${k}" stroke-width="3"/><circle cx="43" cy="-164" r="8" fill="#FFE169" stroke="${k}" stroke-width="3"/>` + P(hood, 'ube'),
-    frog: arm('frog') + body('frog') + `<ellipse cy="-8" rx="24" ry="22" fill="#fffdf2" opacity=".7"/>` + P('M-46 -138A20 20 0 1 1 -8 -146ZM46 -138A20 20 0 1 0 8 -146Z', 'frog') + P(hood, 'frog') + `<circle cx="-29" cy="-152" r="8" fill="${k}"/><circle cx="29" cy="-152" r="8" fill="${k}"/><circle cx="-26" cy="-155" r="2.500" fill="#fff"/><circle cx="32" cy="-155" r="2.500" fill="#fff"/>`,
+    firefly: at(-34, -26, `<g class="wing">${wing}</g>`, 1.1) + `<g transform="translate(34 -26) scale(-1.100 1.100)"><g class="wing">${wing}</g></g>` + halo(0, 10, 70, 'mango', 0.8) + arm('mango') + body('mango') + line('M-42 -10Q0 4 42 -10M-46 10Q0 24 46 10', 6) + line('M-20 -140q-6 -24 -22 -24M20 -140q6 -24 22 -24', 5) + `<circle cx="-43" cy="-164" r="8" fill="#FFE169" stroke="${k}" stroke-width="3"/><circle cx="43" cy="-164" r="8" fill="#FFE169" stroke="${k}" stroke-width="3"/>` + P(HOOD, 'ube'),
+    frog: arm('frog') + body('frog') + `<ellipse cy="-8" rx="24" ry="22" fill="#fffdf2" opacity=".7"/>` + P('M-46 -138A20 20 0 1 1 -8 -146ZM46 -138A20 20 0 1 0 8 -146Z', 'frog') + P(HOOD, 'frog') + `<circle cx="-29" cy="-152" r="8" fill="${k}"/><circle cx="29" cy="-152" r="8" fill="${k}"/><circle cx="-26" cy="-155" r="2.500" fill="#fff"/><circle cx="32" cy="-155" r="2.500" fill="#fff"/>`,
   }[costume]
   const drawn = `<path d="M-36 -108 C-30 -140 30 -140 36 -108 C20 -120 8 -112 -2 -122 C-10 -110 -26 -114 -36 -108Z" fill="#2a1528"/><circle cx="-13" cy="-97" r="4.500" fill="${k}"/><circle cx="13" cy="-97" r="4.500" fill="${k}"/>${line('M-10 -82q10 10 20 0', 4)}`
   const front = `<circle cy="-98" r="38" fill="#ffd0a3"/>${photo ? `<g clip-path="url(#faceHole)"><image href="${photo}" x="-38" y="-136" width="76" height="76" preserveAspectRatio="xMidYMid slice"/></g>` : drawn}<circle cy="-98" r="38" fill="none" stroke="#fffdf2" stroke-width="5"/>`
   const hat = costume === 'farmer' ? P('M-78 -116 C-44 -136 -20 -168 0 -172 C20 -168 44 -136 78 -116 C40 -106 -40 -106 -78 -116Z', 'straw') + line('M-44 -128Q0 -118 44 -128M-22 -148Q0 -142 22 -148', 3) : ''
   return legs + suit + front + hat
 }
+/** Only her head and shoulders, for the small pictures: her face must be big enough to know. It fits in x -80 to 80, y -176 to -20. */
+export function bust(costume: Costume, photo?: string) {
+  const t = ({ raincoat: 'coat', farmer: 'capiz', firefly: 'mango', frog: 'frog' } as const)[costume], whole = kid(costume, photo).replace(BUTTONS, '')
+  return P('M-50 -20 C-48 -52 -30 -62 0 -62 C30 -62 48 -52 50 -20Z', t) + whole.slice(whole.indexOf(HEAD[costume]))
+}
+const BUTTONS = '<circle cy="-22" r="5" fill="#fffdf2"/><circle cy="0" r="5" fill="#fffdf2"/>'
+/** Where the drawing of the head begins in each costume. */
+const HOOD = 'M-52 -98 C-52 -160 52 -160 52 -98 C52 -40 -52 -40 -52 -98Z'
+const HEAD: Record<Costume, string> = {
+  raincoat: P(HOOD, 'coat'),
+  farmer: P('M-44 -98A44 44 0 1 1 44 -98A44 44 0 1 1 -44 -98Z', 'capiz'),
+  firefly: line('M-20 -140q-6 -24 -22 -24M20 -140q6 -24 22 -24', 5),
+  frog: P('M-46 -138A20 20 0 1 1 -8 -146ZM46 -138A20 20 0 1 0 8 -146Z', 'frog'),
+}
 export const FACE_CLIP = '<defs><clipPath id="faceHole"><circle cy="-98" r="38"/></clipPath></defs>'
 
 export const frog = () => P('M-60 40 C-84 10 -50 -20 0 -20 C50 -20 84 10 60 40 C40 58 -40 58 -60 40Z', 'frog') + P('M-52 -6 C-66 -40 -40 -62 0 -58 C40 -62 66 -40 52 -6 C36 16 -36 16 -52 -6Z', 'frog') + P('M-44 -52A20 20 0 1 1 -8 -56ZM44 -52A20 20 0 1 0 8 -56Z', 'frog') + `<circle cx="-27" cy="-64" r="8" fill="${k}"/><circle cx="27" cy="-64" r="8" fill="${k}"/><circle cx="-34" cy="-18" r="8" fill="#ff7fa0" opacity=".7"/><circle cx="34" cy="-18" r="8" fill="#ff7fa0" opacity=".7"/>` + line('M-22 -20q22 20 44 0')
 export const hen = () => P('M-74 40 C-96 -10 -60 -14 -44 0 C-30 -8 -10 -10 4 -30 C10 -70 60 -70 62 -30 C70 10 50 52 0 56 C-40 58 -64 54 -74 40Z', 'capiz') + P('M16 -62 C10 -84 28 -84 30 -70 C36 -88 50 -80 46 -64Z', 'red') + `<path d="M60 -40l24 10l-24 10Z" fill="#ff9f1f" stroke="${k}" stroke-width="4" stroke-linejoin="round"/><circle cx="40" cy="-40" r="6" fill="${k}"/>` + P('M-46 14 C-20 0 10 6 16 20 C0 44 -36 42 -46 14Z', 'mango') + P('M50 -16q14 4 8 18q-14 0 -8 -18Z', 'red')
 export const crab = () => P('M-64 -20 C-92 -30 -96 -64 -70 -72 L-68 -54 L-54 -70 C-38 -56 -44 -32 -56 -18Z', 'red') + mirror(P('M-64 -20 C-92 -30 -96 -64 -70 -72 L-68 -54 L-54 -70 C-38 -56 -44 -32 -56 -18Z', 'red')) + line('M-50 34l-22 16M-34 42l-14 18M50 34l22 16M34 42l14 18', 7) + P('M-62 10 C-62 -36 62 -36 62 10 C56 50 -56 50 -62 10Z', 'red') + line('M-18 -22v-18M18 -22v-18', 6) + `<circle cx="-18" cy="-46" r="11" fill="#fff" stroke="${k}" stroke-width="4"/><circle cx="18" cy="-46" r="11" fill="#fff" stroke="${k}" stroke-width="4"/><circle cx="-16" cy="-45" r="5" fill="${k}"/><circle cx="20" cy="-45" r="5" fill="${k}"/>` + line('M-16 12q16 16 32 0')
-export const oven = () => halo(0, 20, 150, 'mango', 0.7) + P('M-100 70 V10 C-100 -90 100 -90 100 10 V70Z', 'clay') + P('M-52 70 V34 C-52 -20 52 -20 52 34 V70Z', '#3a1420') + P('M-30 70 C-44 40 -14 44 -16 12 C6 24 0 40 12 22 C34 44 38 58 30 70Z', 'mango') + P('M50 -58V-104H80V-36Z', 'clay') + line('M-34 -34q7 -10 14 0M20 -34q7 -10 14 0M-10 -26q10 8 20 0', 5)
+export const oven = (glow = true) => (glow ? halo(0, 20, 150, 'mango', 0.7) : '') + P('M-100 70 V10 C-100 -90 100 -90 100 10 V70Z', 'clay') + P('M-52 70 V34 C-52 -20 52 -20 52 34 V70Z', '#3a1420') + P('M-30 70 C-44 40 -14 44 -16 12 C6 24 0 40 12 22 C34 44 38 58 30 70Z', 'mango') + P('M50 -58V-104H80V-36Z', 'clay') + line('M-34 -34q7 -10 14 0M20 -34q7 -10 14 0M-10 -26q10 8 20 0', 5)
 export const shed = () => P('M-74 70V-20H-60V70ZM60 70V-20H74V70Z', 'straw') + P('M-84 20H84V36H-84Z', 'straw') + P('M-120 -16 L-62 -86 H62 L120 -16Z', 'straw') + line('M-104 -30H104M-84 -54H84', 3)
 export const parolSmall = (tone: 'red' | 'jade' | 'mango' | 'ube' = 'red') => `<path d="M-20 18Q-26 38 -18 56M20 18Q26 38 18 56" stroke="#ffa726" stroke-width="5" fill="none" stroke-linecap="round"/>${P(star(0, 0, 40, 17), tone, 4)}${P(star(0, 0, 15, 7, 5, 90), 'mango', 3)}`
 export const boat = (a: 'mango' | 'jade' | 'ube', b: 'red' | 'mango' | 'capiz') => P('M-6 -10V-150L-92 -22Z', a) + P('M6 -10V-164L86 -22Z', b) + `<path d="M6 -120L62 -58M6 -80L80 -30M-6 -104L-66 -60" stroke="${k}" stroke-width="3" opacity=".5"/>` + P('M-100 -10H102Q74 26 38 26H-44Q-76 26 -100 -10Z', 'red') + line('M-122 38H-8M12 38H128M-52 6V38M56 6V38', 7)

@@ -1,4 +1,5 @@
 import { STEPS } from '../src/flow/run'
+import { wayOf } from '../src/levels/types'
 import { expect, look, NOW, player, runAt, save, test } from './kit'
 
 test('a whole first play, all right', async ({ game }) => {
@@ -17,7 +18,7 @@ test('a play with many misses still ends well', async ({ game }) => {
 for (const s of STEPS.slice(0, -1)) test(`nothing is cut, small or covered: ${s}`, async ({ game }) => {
   await game.open(save({ duck: player({ run: runAt(s) }) })); await game.login(); await game.go(200); await look(game, `${s}, start`); await game.go(2500); await look(game, `${s}, middle`)
   if (s === 'yours') { await game.touch('friends'); await look(game, 'friends tray'); await game.touch('add-crab'); expect((await game.saved()).players.duck!.stickers).toHaveLength(1); await game.touch('sticker-0'); await game.touch('what'); await look(game, 'what if'); await game.touch('if-dry'); await game.go(9000); await look(game, 'after what if') }
-  else if (s !== 'try') { await game.until('ask', 'done', 'tell'); await look(game, `${s}, ready`); if ((await game.phase()) === 'ask') { await game.touch('card-0'); await game.go(1500); await look(game, `${s}, showing`); await game.until('ask', 'done'); await look(game, `${s}, marked`) } }
+  else if (s !== 'try') { if (s === 'look') { await game.until('play'); await look(game, 'look, her turn'); await game.touch('left') } await game.until('ask', 'done', 'tell'); await look(game, `${s}, ready`); if ((await game.phase()) === 'ask') { await game.touch('card-0'); await game.go(1500); await look(game, `${s}, showing`); await game.until('ask', 'done'); await look(game, `${s}, marked`) } }
   game.clean()
 })
 test('finds three ways, and an old way does not count twice', async ({ game }) => {
@@ -32,6 +33,12 @@ test('comes back tomorrow: one question, then on from the same place', async ({ 
   await game.open(save({ duck: player({ run: runAt('change'), lastSeen: NOW - 26 * 3600_000 }) })); await game.login(); await game.touch('no-photo'); expect(await game.step()).toBe('reminder')
   await game.until('ask'); await look(game, 'reminder'); await game.touch('card-0'); await game.until('done', 'offer'); await look(game, 'reminder marked'); await game.touch('go'); expect(await game.step()).toBe('change')
   expect((await game.saved()).players.duck!.reminders).toHaveLength(1); game.clean()
+})
+for (const good of [true, false]) test(`the reminder, answered ${good ? 'right: the answer stays big beside the go button' : 'not yet right: two big choices, and no small cards'}`, async ({ game }) => {
+  await game.open(save({ duck: player({ run: runAt('change'), lastSeen: NOW - 26 * 3600_000 }) })); await game.login(); await game.touch('no-photo'); await game.until('ask')
+  const n = (id: string) => game.page.locator(`[data-p=${id}]>g>g`).count(), w = wayOf({ in: await n('cue-in'), out: await n('cue-out') }), labels = await game.page.locator('.card').evaluateAll((e) => e.map((x) => x.getAttribute('aria-label')))
+  expect(labels).toContain(w); await game.touch(`card-${labels.findIndex((l) => (l === w) === good)}`); await game.until(good ? 'done' : 'offer'); await game.go(1500); await look(game, 'reminder, a moment later')
+  expect(await game.page.locator('.card').count()).toBe(good ? 1 : 0); game.clean()
 })
 test('away for more than a week: offers one replay', async ({ game }) => {
   await game.open(save({ duck: player({ run: runAt('know'), lastSeen: NOW - 9 * 86400_000 }) })); await game.login(); await game.touch('no-photo'); await game.until('ask'); await game.touch('card-1'); await game.until('offer'); await look(game, 'offer'); await game.touch('replay'); expect(await game.step()).toBe('why'); game.clean()

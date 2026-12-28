@@ -17,7 +17,8 @@ export interface Level {
   /** Kislap's child phrase for each way, always the same words. */
   phrase: Record<Way, string>
   why: { line: string; who: string }[]
-  look: { line: string; shape: 'in' | 'out' }[]
+  /** Rain fills the drum, she opens a faucet, and then she hears what the job is. */
+  look: Record<'rain' | 'duck' | 'faucet' | 'bath' | 'drink' | 'down' | 'job', string>
   /** Drum setups for the guess, by which way they go. Rain 0 to 2, faucets 0 to 2. */
   guesses: Record<Way, Flows[]>
   /** Hands-on missions. `star` is where the duck should be, from 0 to 1. */
@@ -31,4 +32,4 @@ export interface Level {
 }
 
 /** The same idea in another place. */
-export interface Story { id: string; line: string; things: string; start: number }
+export interface Story { id: string; line: string; goesIn: string; goesOut: string; things: string; start: number }

@@ -1,38 +1,102 @@
-// PICTURE WORDS. One idea = one shape, always the same, readable without colour. Each lives in a 100 x 100 box.
+// PICTURE WORDS. Each one shows the real thing from the scene, never a symbol she has to learn first.
+// Green arrow = goes in. Orange arrow = goes out. Always.
+import type { Costume } from '../app/save'
 import type { Way } from '../levels/types'
-import { carabao, flower } from './friends'
-import { at, CARD as c, many, star } from './paint'
+import { bust, carabao, duck, flower, frog, crab, hen, item, oven, shed } from './friends'
+import { at, CARD as c, many, P, star } from './paint'
+
+const IN = c.in, OUT = c.out
+export const svg = (inner: string, box = '0 0 100 100') => `<svg viewBox="${box}" aria-hidden="true">${inner}</svg>`
+const line = (d: string, w = 6, col = c.ink) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`
 const drop = (x: number, y: number, k: number) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -14C9 -2 12 4 12 9A12 12 0 1 1 -12 9C-12 4 -9 -2 0 -14Z" fill="${c.water}" stroke="${c.ink}" stroke-width="${3 / k}"/>`
-const cup = (l = 20) => `<path d="M26 48V88Q26 94 32 94H68Q74 94 74 88V48" fill="${c.paper}"/><path d="M29 ${92 - l}H71V88Q71 91 68 91H32Q29 91 29 88Z" fill="${c.water}"/><path d="M26 48V88Q26 94 32 94H68Q74 94 74 88V48" fill="none" stroke="${c.ink}" stroke-width="6" stroke-linecap="round"/>`
-const arrow = (d: string, h: string) => `<path d="${d}" fill="none" stroke="${c.ink}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="${h}" fill="${c.ink}" stroke="${c.ink}" stroke-width="4" stroke-linejoin="round"/>`
-const ball = (x: number, y: number) => `<circle cx="${x}" cy="${y}" r="10" fill="${c.pop}" stroke="${c.ink}" stroke-width="4"/>`
+/** A fat arrow with a dark edge. It points right; turn it with `deg`. */
+const arrow = (x: number, y: number, deg: number, col: string, k = 1) => `<path transform="translate(${x} ${y}) rotate(${deg}) scale(${k})" d="M-26 -9H2V-23L28 0L2 23V9H-26Z" fill="${col}" stroke="${c.ink}" stroke-width="${5 / k}" stroke-linejoin="round"/>`
+const cross = (x: number, y: number, r = 15) => line(`M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}`, 13, c.paper) + line(`M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}`, 7)
+const cloud = (x: number, y: number, k: number, wet: boolean) => at(x, y, `<path d="M-32 16C-54 14 -52 -16 -30 -17C-28 -42 6 -46 13 -25C38 -32 50 16 24 16Z" fill="${wet ? '#fff' : '#9fb0b5'}" stroke="${c.ink}" stroke-width="${5 / k}" stroke-linejoin="round"/>` + (wet ? drop(-22, 36, 0.72) + drop(2, 42, 0.72) + drop(24, 36, 0.72) : ''), k)
+/** A faucet that points left (s = -1) or right (s = 1). Open: the star is turned and water runs. */
+const faucet = (x: number, y: number, s: 1 | -1, open: boolean, k = 1, run = 34) => at(x, y, `<g transform="scale(${s} 1)">` + (open ? line(`M27 14V${run}`, 15) + line(`M27 14V${run}`, 8, c.water) : '') + `<path d="M-6 -9H20Q35 -9 35 6V16H19V7H-6Z" fill="${c.pop}" stroke="${c.ink}" stroke-width="${4.500 / k}" stroke-linejoin="round"/>${line('M10 -10V-20', 6)}<path d="${star(10, -30, 16, 7, 5, open ? -54 : -90)}" fill="${open ? '#ef3358' : '#b9868f'}" stroke="${c.ink}" stroke-width="${3.500 / k}" stroke-linejoin="round"/></g>`, k)
+
+/** The water drum with its window. `v` is how high the water is, from 0 to 1. The duck floats on it. */
+const drum = (v: number, start?: number, withDuck = true) => {
+  const top = 17, h = 76, y = (q: number) => top + h * (1 - q)
+  return `<path d="M12 6Q50 0 88 6Q104 55 90 104Q50 112 10 104Q-4 55 12 6Z" fill="#f4dcae" stroke="${c.ink}" stroke-width="5" stroke-linejoin="round"/><rect x="17" y="15" width="66" height="80" rx="7" fill="#123b45"/>`
+    + (v > 0.02 ? `<path d="M17 ${y(v)}H83V88Q83 95 76 95H24Q17 95 17 88Z" fill="${c.water}"/>${line(`M18 ${y(v)}H82`, 4, '#e9ffff')}` : '')
+    + `<rect x="17" y="15" width="66" height="80" rx="7" fill="none" stroke="${c.ink}" stroke-width="5"/>`
+    + (start === undefined ? '' : `<path d="M20 ${y(start)}H80" stroke="#ffd95e" stroke-width="5" stroke-dasharray="7 8"/>`)
+    + (withDuck ? at(50, y(v) + (v > 0.02 ? 1 : -6), duck(), 0.52) : '')
+}
+/** What the amount does: a big arrow up, a big arrow down, or two equal bars for the same. */
+const sign = (w: Way, x: number, y: number) => w === 'same' ? `<path d="M${x - 19} ${y - 11}h38M${x - 19} ${y + 11}h38" stroke="${c.ink}" stroke-width="17" stroke-linecap="round"/><path d="M${x - 19} ${y - 11}h38M${x - 19} ${y + 11}h38" stroke="#ffd95e" stroke-width="8" stroke-linecap="round"/>` : arrow(x, y, w === 'up' ? -90 : 90, '#ffd95e', 1.2)
+const LEVEL: Record<Way, number> = { up: 0.9, same: 0.5, down: 0.14 }
+
+const COUNT: Record<Way, number> = { up: 9, same: 5, down: 2 }
+/** Each place has its own box: a jar, a jeepney, a basket, a nest, a toy box. */
+const BOXES: Record<string, string> = {
+  cookies: P('M10 26H110V96Q110 110 96 110H24Q10 110 10 96Z', '#d5f1f6', 5) + P('M6 8H114V26H6Z', '#e2314f', 5),
+  jeepney: P('M4 22H100L116 58V98H4Z', '#f0605f', 5) + P('M2 8H104V22H2Z', 'mango', 5) + `<circle cx="28" cy="100" r="13" fill="#7a4fc0" stroke="${c.ink}" stroke-width="5"/><circle cx="92" cy="100" r="13" fill="#7a4fc0" stroke="${c.ink}" stroke-width="5"/>`,
+  shells: line('M14 26C20 -6 100 -6 106 26', 9) + line('M14 26C20 -6 100 -6 106 26', 4, '#ffc23d') + P('M6 24H114L104 110H16Z', '#58c39d', 5),
+  eggs: line('M14 26C20 -6 100 -6 106 26', 9) + line('M14 26C20 -6 100 -6 106 26', 4, '#e0ab55') + P('M4 24H116Q112 84 98 110H22Q8 84 4 24Z', '#e8bf72', 5),
+  toys: P('M8 24H112V110H8Z', '#a57bdf', 5) + P('M2 8H118V26H2Z', 'mango', 5),
+}
+const inside = (story: string, n: number) => `<rect x="15" y="32" width="90" height="${story === 'jeepney' ? 54 : 70}" rx="8" fill="#123b45" stroke="${c.ink}" stroke-width="4"/>` + many(n, (i) => at(27 + (i % 4) * 22, (story === 'jeepney' ? 75 : 90) - Math.floor(i / 4) * (story === 'jeepney' ? 17 : 22), item[story]!(), story === 'jeepney' ? 0.36 : 0.4))
+
+/** "Up", "the same" or "down", shown with the thing itself: the drum, or the jar with cookies. */
+export const amount = (w: Way, story = 'drum') => (story === 'drum' ? svg(at(8, 6, drum(LEVEL[w], 0.5)), '0 0 116 122') : svg(at(4, 4, BOXES[story]! + inside(story, COUNT[w])), '0 0 128 122')) + svg(sign(w, 36, 61), '0 0 72 122')
+
+/** What goes in and what goes out, as one little scene: clouds over the drum, a faucet on each side. */
+export const flows = (rain: number, left: number, right: number) => svg(at(48, 40, drum(0.5, undefined, false), 0.74)
+  + (rain > 1 ? cloud(64, 10, 0.56, true) + cloud(110, 10, 0.56, true) : cloud(87, 10, 0.64, rain > 0)) + faucet(48, 81, -1, left > 0, 1.05, 40) + faucet(122, 81, 1, right > 0, 1.05, 40), '0 -18 170 150')
+
 export const shape = {
-  in: (n = 1) => cup() + (n ? many(n, (i) => drop(n > 1 ? 50 + (i - (n - 1) / 2) * 30 : 50, 18, 1.05)) + `<path d="M50 34v20" stroke="${c.ink}" stroke-width="6" stroke-linecap="round"/><path d="M39 52h22l-11 14z" fill="${c.ink}"/>` : `<path d="M34 10L66 38M66 10L34 38" stroke="${c.ink}" stroke-width="7" stroke-linecap="round"/>`),
-  out: (n = 1) => `<g transform="translate(-14 -30)">${cup(26)}</g>` + (n ? many(n, (i) => drop(n > 1 ? 74 + (i - (n - 1) / 2) * 24 : 82, n > 1 ? 80 : 74, n > 1 ? 0.76 : 1)) + arrow('M58 40Q78 36 80 46', 'M72 44h17l-8 10z') : `<path d="M64 60L92 88M92 60L64 88" stroke="${c.ink}" stroke-width="7" stroke-linecap="round"/>`),
-  up: () => `<path d="M4 92C40 90 52 60 66 34Q78 14 96 14V92Z" fill="${c.hill}" stroke="${c.ink}" stroke-width="6" stroke-linejoin="round"/>${ball(52, 46)}` + arrow('M18 58V26', 'M7 28h22L18 11z'),
-  down: () => `<path d="M10 92V14H26C38 40 54 82 96 84V92Z" fill="${c.hill}" stroke="${c.ink}" stroke-width="6" stroke-linejoin="round"/>${ball(52, 50)}` + arrow('M82 14V48', 'M71 46h22L82 63z'),
-  same: () => `<path d="M20 58V92M80 58V92" stroke="${c.ink}" stroke-width="8" stroke-linecap="round"/><rect x="6" y="44" width="88" height="16" rx="5" fill="${c.hill}" stroke="${c.ink}" stroke-width="6"/>${ball(50, 31)}`,
-  spill: () => `<ellipse cx="50" cy="90" rx="47" ry="8" fill="${c.water}" stroke="${c.ink}" stroke-width="4"/><path d="M27 38V82Q27 88 33 88H67Q73 88 73 82V38Z" fill="${c.water}" stroke="${c.ink}" stroke-width="6" stroke-linejoin="round"/><path d="M14 36Q14 14 50 14Q86 14 86 36V54Q86 62 80 62Q74 62 74 54V44Q74 38 68 38H62Q58 38 58 44Q58 52 52 52Q46 52 46 44Q46 38 40 38H32Q26 38 26 44V60Q26 68 20 68Q14 68 14 60Z" fill="${c.water}" stroke="${c.ink}" stroke-width="5" stroke-linejoin="round"/>`,
+  /** Rain that goes in: as many clouds as there are. */
+  in: (n = 1) => (n > 1 ? cloud(42, 38, 0.86, true) + cloud(104, 48, 0.86, true) : cloud(52, 41, 1, n > 0) + (n ? '' : cross(50, 78, 12))),
+  /** Water that goes out: as many open faucets as there are. */
+  out: (n = 1) => (n > 1 ? faucet(16, 52, 1, true, 1, 40) + faucet(82, 52, 1, true, 1, 40) : faucet(26, 58, 1, n > 0, 1.2, 28) + (n ? '' : cross(60, 86, 11))),
+  empty: () => at(4, 2, drum(0, undefined), 0.88),
+  spill: () => at(10, 12, drum(1), 0.8) + line('M20 16Q2 20 4 56V84M80 16Q98 20 96 56V84', 11) + line('M20 16Q2 20 4 56V84M80 16Q98 20 96 56V84', 5, c.water),
   guess: () => `<path d="M22 60C2 58 4 32 22 32C26 8 60 6 66 24C90 18 98 48 80 58C70 70 34 70 22 60Z" fill="${c.paper}" stroke="${c.ink}" stroke-width="6"/><circle cx="26" cy="80" r="7" fill="${c.paper}" stroke="${c.ink}" stroke-width="5"/><circle cx="12" cy="93" r="4" fill="${c.ink}"/><path d="M40 33Q42 22 52 23Q63 26 58 36Q50 40 50 47" fill="none" stroke="${c.ink}" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="58" r="4.5" fill="${c.ink}"/>`,
   talk: () => `<path d="M10 20Q10 10 20 10H80Q90 10 90 20V56Q90 66 80 66H46L26 88V66H20Q10 66 10 56Z" fill="${c.paper}" stroke="${c.ink}" stroke-width="6" stroke-linejoin="round"/><path d="M32 38L45 50L68 26" fill="none" stroke="#1f9a6d" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`,
-  cloud: () => `<path d="M22 76C-2 74 -2 40 22 38C24 10 58 4 66 26C94 18 108 74 78 76Z" fill="${c.paper}" stroke="${c.ink}" stroke-width="6" stroke-linejoin="round"/>` + drop(34, 88, 0.55) + drop(66, 88, 0.55),
+  cloud: () => cloud(52, 41, 1, true),
   cup: () => `<path d="M62 56H76Q90 56 90 68Q90 82 72 82" fill="none" stroke="${c.ink}" stroke-width="7"/><path d="M12 46L18 90Q19 95 24 95H60Q65 95 66 90L72 46Z" fill="${c.paper}"/><path d="M15 66L18 90Q19 95 24 95H60Q65 95 66 90L69 66Z" fill="${c.water}"/><path d="M12 46L18 90Q19 95 24 95H60Q65 95 66 90L72 46Z" fill="none" stroke="${c.ink}" stroke-width="6" stroke-linejoin="round"/><path d="M52 18L92 6" stroke="${c.ink}" stroke-width="8" stroke-linecap="round"/><ellipse cx="40" cy="21" rx="17" ry="9" transform="rotate(-16 40 21)" fill="${c.pop}" stroke="${c.ink}" stroke-width="5"/>` + drop(36, 40, 0.5),
-  faucet: () => `<path d="M10 50H56Q74 50 74 66V78H56V70Q56 66 50 66H10Z" fill="${c.pop}" stroke="${c.ink}" stroke-width="6" stroke-linejoin="round"/><path d="M32 50V34" stroke="${c.ink}" stroke-width="8"/><path d="${star(32, 22, 20, 9)}" fill="#ef3358" stroke="${c.ink}" stroke-width="4" stroke-linejoin="round"/>` + drop(65, 92, 0.6),
+  faucet: () => faucet(26, 58, 1, true, 1.2, 28),
 }
-/** The same in and out shapes without a drop, for cookies, ducks and other things. */
-export const goesIn = () => cup() + `<path d="M50 8v40" stroke="${c.ink}" stroke-width="8" stroke-linecap="round"/><path d="M36 46h28l-14 18z" fill="${c.ink}"/>`
-export const goesOut = () => `<g transform="translate(-14 -30)">${cup(26)}</g>` + arrow('M56 44Q80 42 82 66', 'M71 64h22l-11 15z')
+const bowl = `<path d="M22 46V84Q22 94 32 94H68Q78 94 78 84V46" fill="${c.paper}" stroke="${c.ink}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`
+/** "Goes in" and "goes out" for anything at all, without a number. */
+export const goesIn = () => bowl + arrow(50, 36, 90, IN, 1.15)
+export const goesOut = () => bowl + arrow(60, 38, -45, OUT, 0.98)
 export type Shape = keyof typeof shape
-export const svg = (inner: string, box = '0 0 100 100') => `<svg viewBox="${box}" aria-hidden="true">${inner}</svg>`
-export const pic = (s: Shape, n?: number) => svg(s === 'in' || s === 'out' ? shape[s](n) : shape[s]())
-const mid = `<path d="M8 50h20" stroke="${c.ink}" stroke-width="7" stroke-linecap="round"/><path d="M24 36l22 14l-22 14z" fill="${c.ink}"/>`
+export const pic = (s: Shape, n?: number) => (s === 'in' || s === 'out' ? svg(shape[s](n), (n ?? 1) > 1 ? '0 0 146 100' : '0 0 100 100') : svg(shape[s]()))
+const mid = svg(arrow(36, 50, 0, '#ffd95e', 1.05), '0 0 72 100')
 
 /** "What makes it go this way?" */
-export const whyPic = (w: Way) => pic('guess') + svg(mid, '0 0 50 100') + pic(w)
+export const whyPic = (w: Way) => pic('guess') + mid + amount(w)
+/** One of her ways, from its key "rain-left-right": the clouds, the open faucets, and the water that stays the same. */
+export const wayPic = (key: string) => { const [rain = 0, left = 0, right = 0] = key.split('-').map(Number); return flows(rain, left, right) + mid + amount('same') }
+/** What she knows now, as three small picture sentences. */
+export const knowPic: Record<Way, string> = { up: flows(2, 1, 0) + mid + amount('up'), same: flows(1, 1, 0) + mid + amount('same'), down: flows(1, 1, 1) + mid + amount('down') }
+/** The bath that never stops. */
+export const bathPic = () => svg(faucet(20, 60, 1, true, 1.2, 26) + at(112, 52, `<g class="always">${carabao()}</g>`, 0.24), '0 0 156 100')
 
-/** One of her ways, from its key "rain-left-right". It also shows who gets the water, so no two ways look alike. */
-export const wayPic = (key: string) => {
-  const [rain = 0, left = 0, right = 0] = key.split('-').map(Number)
-  const to = (who: string) => svg(shape.out(1) + who, '0 0 150 100')
-  return pic('in', rain) + (left ? to(at(118, 46, carabao(), 0.19)) : '') + (right ? to(at(117, 48, flower(), 0.27)) : '') + (left + right ? '' : pic('out', 0)) + svg(mid, '0 0 50 100') + pic('same')
+/** Who brings the things: the oven bakes, the hen lays, the crab finds. */
+const FROM: Record<string, () => string> = { cookies: () => at(50, 54, oven(false), 0.42), jeepney: () => at(50, 52, shed(), 0.4), shells: () => at(50, 56, crab(), 0.5), eggs: () => at(50, 52, hen(), 0.54), toys: () => at(50, 56, frog(), 0.62) }
+/** "The oven gives three" or "you take one": who, an arrow, and the things to count. */
+export const countPic = (story: string, n: number, way: 'in' | 'out', costume: Costume = 'raincoat', photo?: string, box = '0 0 376 100') => {
+  const things = many(n, (i) => at(206 + i * 62, 50, item[story]!(), 1.12))
+  return way === 'in' ? svg(FROM[story]!() + arrow(134, 50, 0, IN, 0.95) + things, box) : svg(at(50, 110, bust(costume, photo), 0.6) + arrow(134, 50, 180, OUT, 0.95) + things, box)
 }
+/** Both rows start at the same place, so she can compare them. */
+export const pairCard = (story: string, f: { in: number; out: number }, costume?: Costume, photo?: string) => countPic(story, f.in, 'in', costume, photo) + countPic(story, f.out, 'out', costume, photo)
+const jar = (story: string, n: number) => at(210, 4, BOXES[story]! + inside(story, n), 0.82)
+/** "The oven bakes, cookies go in" and "you eat some, cookies go out", as two small picture stories. */
+export const storyPic = (story: string, way: 'in' | 'out', costume: Costume = 'raincoat', photo?: string) => way === 'in' ? svg(FROM[story]!() + arrow(152, 50, 0, IN, 1.1) + jar(story, 6), '0 0 316 100')
+  : svg(at(-206, 0, jar(story, 4)) + arrow(160, 50, 0, OUT, 1.1) + at(250, 110, bust(costume, photo), 0.6), '0 0 306 100')
+export const boxPic = (story: string) => svg(at(-206, 0, jar(story, 5)), '0 0 108 100')
+/** "It works just like the water": the cloud is the oven, the faucet is you. */
+export const likePic = (story: string, costume: Costume = 'raincoat', photo?: string): [string, string] => [pic('in') + svg(sign('same', 34, 50), '0 0 68 100') + svg(FROM[story]!()), pic('out') + svg(sign('same', 34, 50), '0 0 68 100') + svg(at(50, 110, bust(costume, photo), 0.6))]
+/** Who needs the water. */
+export const whoPic = (who: string) => who === 'cara' ? bathPic() : who === 'flor' ? svg(faucet(20, 60, 1, true, 1.2, 26) + at(108, 50, `<g class="always">${flower()}</g>`, 0.38), '0 0 156 100') : waterPic(who === 'drum' ? 0.6 : 0.08)
+/** The drum with this much water. */
+export const waterPic = (v: number) => svg(at(4, 3, drum(v), 0.88))
+
+/** A paper sign that hangs in the scene, next to who brings the things or who takes them. */
+export const cueSign = (story: string, n: number, way: 'in' | 'out') => P('M-150 -56H150V56H-150Z', 'mango') + P('M-137 -43H137V43H-137Z', '#fffdf2', 4) + arrow(104, 0, 0, way === 'in' ? IN : OUT, 1) + many(n, (i) => at(-106 + i * 66, 0, item[story]!(), 1.05))

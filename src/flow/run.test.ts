@@ -3,8 +3,8 @@ import { begin, random, step } from '../engine/sim'
 import { ch3b } from '../levels/ch3b'
 import { stories } from '../levels/stories'
 import { wayOf, type Flows, type Way } from '../levels/types'
-import { askWhy, freshStory } from './plan'
-import { answered, grade, move, planOf, question, start, STEPS, type Run } from './run'
+import { askWhy, freshStory, HAVE, PAIRS, WAYS } from './plan'
+import { answered, grade, move, PARTS, planOf, question, start, STEPS, type Run } from './run'
 
 type Chooser = (run: Run, open: number[], r: () => number) => number
 function play(seed: number, choose: Chooser) {
@@ -124,4 +124,16 @@ describe('the level data is true', () => {
   it('never uses the before-and-after check stories', () => {
     expect(JSON.stringify([stories, ch3b])).not.toMatch(/pond|canteen|fish/i)
   })
+})
+
+describe('the box in every story tells the truth', () => {
+  it('never holds more than it can show, and never less than none', () => {
+    for (const from of [...Object.values(HAVE), ...Object.values(stories).map((s) => s.start)]) for (const w of WAYS) for (const f of PAIRS[w]) {
+      let n = from
+      for (let round = 0; round < 2; round++) { n += f.in; expect(n, JSON.stringify([from, f])).toBeLessThanOrEqual(12); n -= f.out; expect(n, JSON.stringify([from, f])).toBeGreaterThanOrEqual(0) }
+      expect(wayOf({ in: n, out: from })).toBe(w)
+    }
+  })
+  it('"we need more" starts with few, and "too many" starts with many', () => { expect(HAVE.up).toBeLessThan(HAVE.same); expect(HAVE.same).toBeLessThan(HAVE.down) })
+  it('every step has its light', () => { expect(PARTS.flat()).toEqual([...STEPS]) })
 })

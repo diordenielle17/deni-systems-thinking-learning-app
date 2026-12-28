@@ -1,8 +1,10 @@
 import type { Flows, Level } from '../levels/types'
 import { askWhy, makePlan, type Plan } from './plan'
 
-export const STEPS = ['why', 'look', 'guess0', 'guess1', 'try', 'see', 'tell', 'reason', 'place', 'happen', 'change', 'know', 'yours', 'home'] as const
+export const STEPS = ['why', 'look', 'guess0', 'guess1', 'try', 'see', 'tell', 'reason', 'lesson', 'place', 'happen', 'change', 'know', 'yours', 'home'] as const
 export type Step = (typeof STEPS)[number]
+/** The five parts of a play, for the lights that show how far she is. */
+export const PARTS: Step[][] = [['why', 'look'], ['guess0', 'guess1'], ['try', 'see', 'tell', 'reason', 'lesson'], ['place', 'happen', 'change', 'know'], ['yours', 'home']]
 export const QUESTIONS: Step[] = ['guess0', 'guess1', 'reason', 'happen', 'change']
 
 export type Grade = 'alone' | 'help' | 'notyet'

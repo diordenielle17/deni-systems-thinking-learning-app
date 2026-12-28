@@ -69,12 +69,21 @@ export class Game {
     }
     expect(await this.step()).not.toBe('try')
   }
+  line = () => this.page.locator('.say span').last().innerText({ timeout: 3000 })
+  /** Waits until this line is on the screen: Kislap says what is there first, and the question or goal comes last. */
+  async untilLine(want: string | RegExp) {
+    for (let i = 0; i < 120; i++) { const l = await this.line().catch(() => ''); if (typeof want === 'string' ? l === want : want.test(l)) return l; await this.go(250) }
+    throw new Error(`"${await this.line()}" is still there, wanted ${want}`)
+  }
+  /** The question of this step, once Kislap has said it. */
+  async asked() { await this.until('ask'); return this.untilLine(/^(What will|Which picture|.*Which one)/) }
   /** Plays one step. `misses` wrong cards come first. */
   async playStep(misses = 0) {
     const s = await this.step()
     if (s === 'try') return this.tryIt()
+    if (s === 'look' && (await this.until('play', 'done')) === 'play') await this.touch('left')
     if (s === 'tell') { await this.until('tell'); await this.touch('go'); for (let i = 0; i < 30 && (await this.step()) === 'tell'; i++) await this.go(300); return expect(await this.step(), 'after the thank-you the next question comes').toBe('reason') }
-    if (s === 'yours') { await this.until('play'); await this.go(2500); await this.touch('go'); await this.go(3000); return this.touch('go') }
+    if (s === 'yours') { await this.until('play'); await this.untilLine('Find 3 ways to keep it the same.'); await this.touch('go'); await this.go(3000); return this.touch('go') }
     const q = question(ch3b, (await this.run())!)
     if (q) {
       await this.until('ask', 'done')

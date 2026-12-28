@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { camera, type Focus } from '../art/camera'
+import { camera, NONE, type Edge, type Focus } from '../art/camera'
+import { kislap } from '../art/friends'
 import { lagoon, leaves } from '../art/scenes'
 import { note, wake } from './sound'
 import { again } from './voice'
@@ -44,13 +45,19 @@ export function useSize(ref: RefObject<HTMLElement | null>) {
   }, [ref])
   return s
 }
-/** Room for the cards: at the side when the phone lies down, at the bottom when it stands up. */
-export const room = (w: number, h: number, wants: boolean) => { const tall = h > w * 0.95; return { tall, side: wants && !tall ? Math.min(330, Math.max(190, w * 0.27)) : 0, bottom: wants && tall ? Math.min(230, h * 0.26) : 0 } }
+/** Shares out the screen. Buttons, words and cards get their own strips, so nothing ever lies on the picture.
+ *  Lying down: a column on the left, the words below, cards or buttons on the right. Upright: everything above and below. */
+export function room(w: number, h: number, wants: boolean, play = false) {
+  const tall = h > w * 0.95, low = h < 330, side = wants && !tall ? Math.min(330, Math.max(190, w * 0.27)) : 0, bottom = wants && tall ? Math.min(230, h * 0.26) : 0
+  const words = low ? 64 : h < 500 ? 74 : 118
+  const edge: Edge = tall ? { l: 0, r: 0, t: play ? 186 : 92, b: bottom + 118 + Math.min(118, h * 0.13) } : { l: low ? 104 : 114, r: side || (low ? 104 : 118), t: 4, b: words }
+  return { tall, side, bottom, edge }
+}
 
-export function Stage({ scene, focus, cards = false, night, hits, onHit, svgRef, raft = true, calm = false }: { scene: string; focus: Focus; cards?: boolean; night: number; hits?: [string, string, number, number, number, number][]; onHit?: (id: HitId) => void; svgRef: RefObject<SVGSVGElement | null>; raft?: boolean; calm?: boolean }) {
+export function Stage({ scene, focus, edge = NONE, night, hits, onHit, svgRef, raft = true, calm = false }: { scene: string; focus: Focus; edge?: Edge; night: number; hits?: [string, string, number, number, number, number][]; onHit?: (id: HitId) => void; svgRef: RefObject<SVGSVGElement | null>; raft?: boolean; calm?: boolean }) {
   const box = useRef<HTMLDivElement>(null)
-  const { w, h } = useSize(box), r = room(w, h, cards)
-  const view = camera(focus, w, h, r.side, r.bottom).box
+  const { w, h } = useSize(box)
+  const view = camera(focus, w, h, edge).box
   const back = useMemo(() => ({ __html: lagoon(raft) }), [raft])
   const inner = useMemo(() => ({ __html: scene }), [scene])
   const front = useMemo(() => ({ __html: leaves }), [])
@@ -79,4 +86,8 @@ export const icon = {
   book: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 28Q32 14 10 20V78Q32 72 50 86Q68 72 90 78V20Q68 14 50 28ZV86" fill="none" stroke="currentColor" stroke-width="9" stroke-linejoin="round"/></svg>',
   phone: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M18 42A36 36 0 0 1 42 16" fill="none" stroke="#ef3358" stroke-width="6" stroke-linecap="round"/><path d="M8 40H28L17 54Z" fill="#ef3358"/><g class="turning"><rect x="33" y="20" width="34" height="60" rx="7" fill="#35b8c4" stroke="#1d1030" stroke-width="5"/><circle cx="50" cy="72" r="3" fill="#1d1030"/></g></svg>',
 }
+/** Kislap sits in the corner and says the words. Touch Kislap to hear them again. */
+export const Kislap = ({ on }: { on: () => void }) => <Tap id="hear" label="Hear it again" className="round quiet hear" on={on}><Art html={`<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(48 50) scale(.66)">${kislap()}</g></svg>`} /><Art className="ear" html={icon.ear} /></Tap>
+/** Kislap waves from the corner: "look here". */
+export function wave() { const e = document.querySelector('[data-id=hear]'); e?.classList.remove('call'); void e?.getBoundingClientRect(); e?.classList.add('call') }
 export const Mark = ({ kind }: { kind: 'right' | 'notyet' }) => <Art className={`mark ${kind}`} html={kind === 'right' ? icon.check : icon.again} />

@@ -20,11 +20,14 @@ export interface Plan {
 }
 
 /** Small numbers she can see at a glance. Both sides always move, so "something goes in" never means "up". */
-const PAIRS: Record<Way, Flows[]> = {
+export const PAIRS: Record<Way, Flows[]> = {
   up: [{ in: 2, out: 1 }, { in: 3, out: 1 }, { in: 3, out: 2 }],
   same: [{ in: 1, out: 1 }, { in: 2, out: 2 }, { in: 3, out: 3 }],
   down: [{ in: 1, out: 2 }, { in: 1, out: 3 }, { in: 2, out: 3 }],
 }
+
+/** How full the jar is when she must change it: few when more are needed, many when there are too many. */
+export const HAVE: Record<Way, number> = { up: 4, same: 5, down: 7 }
 
 export function ask(flows: Flows, r: () => number): Question {
   const choices = mix(WAYS, r)

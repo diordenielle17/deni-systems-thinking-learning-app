@@ -1,6 +1,6 @@
 // Lantern lagoon: thin paper on bamboo frames, lit from inside. See STYLE.md.
 export const INK = '#1d1030'
-export const CARD = { ink: '#0f2f38', water: '#35b8c4', hill: '#86cf74', pop: '#ff9e2c', paper: '#fffdf2' }
+export const CARD = { ink: '#0f2f38', water: '#35b8c4', hill: '#86cf74', pop: '#ff9e2c', paper: '#fffdf2', in: '#35c98d', out: '#ff8a1f' }
 const TONES = {
   hide: ['#d9c8ff', '#7f63c4'], hideDark: ['#a78be0', '#573f9a'], horn: ['#fff6dc', '#f2c98a'], petal: ['#ffb3a1', '#ef3358'], heart: ['#fff7c9', '#ffc23d'],
   duck: ['#fffbd0', '#ffc52e'], coat: ['#fff2a8', '#ff9f1f'], boot: ['#ff9d8a', '#d92c50'], red: ['#ffb08f', '#e2314f'], jade: ['#c6ffe1', '#22a07c'], mango: ['#fff3b4', '#ffa726'],

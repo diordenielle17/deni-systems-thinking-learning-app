@@ -4,8 +4,8 @@ import type { Flows, Level } from '../levels/types'
 import type { Frame } from '../flow/replay'
 import { DRUM, slot, waterY } from '../art/scenes'
 import { item } from '../art/friends'
-import { goesIn, goesOut } from '../art/words'
-import { at, INK, many, P } from '../art/paint'
+import { cueSign } from '../art/words'
+import { at, many } from '../art/paint'
 import { flowing, LINK, note, press } from './sound'
 
 export const calmMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches } catch { return false } }
@@ -25,24 +25,13 @@ const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2)
 
 abstract class World {
   protected parts = new Map<string, SVGElement>()
-  protected line: number[] = []
   constructor(protected el: SVGSVGElement) {
     el.querySelectorAll<SVGElement>('[data-p]').forEach((e) => this.parts.set(e.dataset.p!, e))
-    this.home(true)
   }
   protected p(n: string) { return this.parts.get(n)! }
   on(c: string, v: boolean) { this.el.classList.toggle(c, v) }
   /** Restarts a short movement such as a hop or a wiggle. */
   play(part: string, c: 'hop' | 'wiggle' | 'pulse' | 'wave') { const e = this.parts.get(part); if (!e) return; e.classList.remove('hop', 'wiggle', 'pulse', 'wave'); void e.getBoundingClientRect(); e.classList.add(c) }
-  call() { const e = this.p('kbtn').firstElementChild!; e.classList.remove('call'); void e.getBoundingClientRect(); e.classList.add('call') }
-  home(now = false) { const k = this.p('kislap'); k.style.transition = now ? 'none' : 'transform .7s ease-in-out'; k.style.transform = `translate(${DRUM.home[0]}px,${DRUM.home[1]}px)` }
-  goTo(x: number, y: number) { const k = this.p('kislap'); k.style.transition = 'transform .7s ease-in-out'; k.style.transform = `translate(${x}px,${y}px)` }
-  setLine(v: number[], spread = 60) {
-    this.line = v
-    const b = DRUM.board, xy = (y: number, i: number) => [b.x + (i * b.w) / (spread - 1), b.y + b.h * (1 - y)] as const
-    this.p('line').setAttribute('d', v.map((y, i) => { const [a, c] = xy(y, i); return `${i ? 'L' : 'M'}${a.toFixed(1)} ${c.toFixed(1)}` }).join(''))
-    const [x, y] = xy(v.at(-1) ?? 0.5, Math.max(0, v.length - 1)); this.p('dot').setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`)
-  }
   abstract destroy(): void
 }
 
@@ -55,12 +44,20 @@ export class DrumWorld extends World {
   private inked = 0
   private dead = false
   private calm = calmMotion()
+  private line: number[] = []
   constructor(el: SVGSVGElement, private level: Level) {
     super(el)
     this.state = begin(level.system, { rain: 1, left: 0, right: 0 })
     this.setLine([this.water]); this.paint()
     const loop = (t: number) => { if (this.dead) return; this.frame(t); this.raf = requestAnimationFrame(loop) }
     this.raf = requestAnimationFrame(loop)
+  }
+  /** Her own picture line: the way the duck went. */
+  setLine(v: number[], spread = 60) {
+    this.line = v
+    const b = DRUM.board, xy = (y: number, i: number) => [b.x + (i * b.w) / (spread - 1), b.y + b.h * (1 - y)] as const
+    this.p('line').setAttribute('d', v.map((y, i) => { const [a, c] = xy(y, i); return `${i ? 'L' : 'M'}${a.toFixed(1)} ${c.toFixed(1)}` }).join(''))
+    const [x, y] = xy(v.at(-1) ?? 0.5, Math.max(0, v.length - 1)); this.p('dot').setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`)
   }
   get water() { return this.state.stocks.drum! }
   get flows(): Flows { const c = this.state.controls; return { in: c.rain!, out: c.left! + c.right! } }
@@ -95,24 +92,26 @@ export class DrumWorld extends World {
   star(v: number | null) { this.on('hasStar', v !== null); if (v !== null) this.p('star').setAttribute('transform', `translate(0 ${(waterY(v) - 22).toFixed(1)})`) }
   hold(q: number) { const r = 2 * Math.PI * 62, e = this.p('hold'); e.style.strokeDasharray = `${r}`; e.style.strokeDashoffset = `${r * (1 - q)}`; e.style.opacity = q > 0.01 ? '1' : '0' }
   point(side: 'left' | 'right' | null) { for (const s of ['left', 'right'] as const) this.p(`point-${s}`).classList.toggle('on', s === side) }
-  /** Kislap flies along every link that is working. Each link plays one note. */
-  async trail(signal?: AbortSignal) {
-    this.clearTrail(); this.on('show', true)
+  /** Kislap flies along every link that is working, or only what goes in or out. Each link plays one note. */
+  async trail(signal?: AbortSignal, only?: 'in' | 'out') {
+    if (only !== 'out') this.clearTrail()
+    this.on('show', true)
     const c = this.state.controls, wet = this.water > 0.002 || c.rain! > 0
-    const links = ([['t-rain1', c.rain! > 0, 'drum'], ['t-rain2', c.rain! > 1, 'drum'], ['t-left', c.left! > 0 && wet, 'cara'], ['t-right', c.right! > 0 && wet, 'flor']] as const).filter((l) => l[1])
-    let i = 0
+    const links = ([['t-rain1', c.rain! > 0, 'drum'], ['t-rain2', c.rain! > 1, 'drum'], ['t-left', c.left! > 0 && wet, 'cara'], ['t-right', c.right! > 0 && wet, 'flor']] as const).filter((l) => l[1] && (!only || (only === 'in') === (l[2] === 'drum')))
+    let i = only === 'out' ? this.flows.in : 0
+    if (links.length) this.on('flying', true)
     for (const [id, , end] of links) {
       if (signal?.aborted) return
-      const g = this.p(id), ps = [...g.querySelectorAll('path')], len = ps[0]!.getTotalLength(), k = this.p('kislap')
+      const g = this.p(id), ps = [...g.querySelectorAll<SVGPathElement>('g:first-child>path')], len = ps[0]!.getTotalLength(), k = this.p('kislap')
       k.style.transition = 'none'
       ps.forEach((x) => { x.style.strokeDasharray = `${len}`; x.style.strokeDashoffset = `${len}` }); g.classList.add('on')
       await tween(800, (q) => { const e = ease(q), a = ps[0]!.getPointAtLength(len * e); ps.forEach((x) => { x.style.strokeDashoffset = `${len * (1 - e)}` }); k.style.transform = `translate(${a.x}px,${a.y - 20}px)` }, signal)
       if (signal?.aborted) return
-      note(LINK[i++]!, 0, 1, 0.16); this.play(end, 'pulse')
+      g.classList.add('there'); note(LINK[i++]!, 0, 1, 0.16); this.play(end, 'pulse')
     }
-    this.home()
+    this.on('flying', false)
   }
-  clearTrail() { this.el.querySelectorAll('.trail.on').forEach((e) => e.classList.remove('on')); this.on('show', false) }
+  clearTrail() { this.el.querySelectorAll('.trail').forEach((e) => e.classList.remove('on', 'there')); this.on('show', false); this.on('flying', false) }
   private sixty(f: Frame[]) { return Array.from({ length: 60 }, (_, i) => f[Math.round((i / 59) * (f.length - 1))]!) }
   private frameAt(f: Frame) {
     const c = this.state.controls
@@ -130,33 +129,36 @@ export class DrumWorld extends World {
   destroy() { this.dead = true; cancelAnimationFrame(this.raf); flowing(0) }
 }
 
-const CUE = { in: [614, 206], out: [936, 206] } as const
+const CUE = { in: [398, 450], out: [1206, 352] } as const, FROM = [430, 560] as const, TO = [1206, 530] as const
 export class StoryWorld extends World {
   count = 0
   private flows: Flows = { in: 1, out: 1 }
   constructor(el: SVGSVGElement, private id: string) { super(el) }
   private art() { return item[this.id]!() }
-  fill(n: number) { this.count = n; this.p('things').innerHTML = many(n, (i) => at(...slot(i), this.art())); this.setLine([n / 10], 3) }
+  fill(n: number) { this.count = n; this.redraw() }
+  /** Two signs: how many come from the one who brings them, and how many she takes. */
   cue(f: Flows | null) {
     if (f) this.flows = f
-    const card = (n: number, word: string) => `<path d="M-70 -58L-58 -150M70 -58L58 -150" stroke="${INK}" stroke-width="5"/>` + P('M-124 -62H124V62H-124Z', 'mango') + P('M-111 -50H111V50H-111Z', 'capiz', 4) + `<g transform="translate(-106 -36) scale(.72)">${word}</g>` + many(n, (i) => at(-10 + i * 42, 0, this.art(), 0.7))
-    this.p('cue-in').innerHTML = f ? at(...CUE.in, card(f.in, goesIn())) : ''
-    this.p('cue-out').innerHTML = f ? at(...CUE.out, card(f.out, goesOut())) : ''
+    this.p('cue-in').innerHTML = f ? at(...CUE.in, cueSign(this.id, f.in, 'in'), 0.92) : ''
+    this.p('cue-out').innerHTML = f ? at(...CUE.out, cueSign(this.id, f.out, 'out'), 0.92) : ''
   }
-  private async fly(from: readonly [number, number], to: readonly [number, number], signal?: AbortSignal) {
+  private async fly(from: readonly [number, number], to: readonly [number, number], ms: number, signal?: AbortSignal) {
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.innerHTML = this.art(); this.p('flying').append(g)
-    await tween(480, (q) => { const e = ease(q); g.setAttribute('transform', `translate(${(from[0] + (to[0] - from[0]) * e).toFixed(1)} ${(from[1] + (to[1] - from[1]) * e - Math.sin(e * Math.PI) * 130).toFixed(1)})`) }, signal)
+    await tween(ms, (q) => { const e = ease(q); g.setAttribute('transform', `translate(${(from[0] + (to[0] - from[0]) * e).toFixed(1)} ${(from[1] + (to[1] - from[1]) * e - Math.sin(e * Math.PI) * 130).toFixed(1)})`) }, signal)
     g.remove()
   }
+  /** One thing comes in. */
+  async bring(signal?: AbortSignal, ms = 480) { this.play('source', 'hop'); await this.fly(FROM, slot(this.count), ms, signal); if (signal?.aborted) return; press(); this.count++; this.redraw() }
+  /** One thing goes out, to her. */
+  async take(signal?: AbortSignal, ms = 480) { if (!this.count) return; const s = slot(this.count - 1); this.count--; this.redraw(); await this.fly(s, TO, ms, signal); if (signal?.aborted) return; note(370, 0, 0.2, 0.08); this.play('kid', 'hop') }
   /** Each round, some things go in and then some go out. */
   async run(rounds: number, signal?: AbortSignal) {
-    const path = [this.count / 10]
+    const ms = Math.min(480, 2100 / (this.flows.in + this.flows.out)) // many things move a little faster, so she never waits long
     for (let r = 0; r < rounds; r++) {
-      for (let i = 0; i < this.flows.in; i++) { if (signal?.aborted) return; if (!i) this.play('source', 'hop'); await this.fly([430, 560], slot(this.count), signal); if (signal?.aborted) return; press(); this.count++; this.redraw() }
-      for (let i = 0; i < this.flows.out && this.count > 0; i++) { if (signal?.aborted) return; const s = slot(this.count - 1); this.count--; this.redraw(); await this.fly(s, [1190, 600], signal); if (signal?.aborted) return; note(370, 0, 0.2, 0.08); if (!i) this.play('kid', 'hop') }
-      const a = path.at(-1)!, b = this.count / 10
-      await tween(260, (q) => this.setLine([...path, a + (b - a) * q], rounds + 1), signal)
-      path.push(b)
+      for (let i = 0; i < this.flows.in && !signal?.aborted; i++) await this.bring(signal, ms)
+      for (let i = 0; i < this.flows.out && !signal?.aborted; i++) await this.take(signal, ms)
+      if (signal?.aborted) return
+      await tween(260, () => { /* a breath between the rounds */ }, signal)
     }
   }
   private redraw() { this.p('things').innerHTML = many(this.count, (i) => at(...slot(i), this.art())) }

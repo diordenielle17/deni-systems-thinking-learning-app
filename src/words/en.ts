@@ -11,22 +11,34 @@ export const en = {
   sleeping: 'This one is still sleeping.',
   night: 'The island is sleeping. Good night!',
   replay: 'Play it again, or go on?',
+  /** What she sees in the scene, said before every question: why there is water, and where it goes. */
+  rain: ['No rain. No water goes in.', 'One cloud rains. Water goes in.', 'Two clouds rain. Lots of water goes in.'],
+  faucets: ['The faucets are closed. No water goes out.', 'One faucet is open. Water goes out.', 'Two faucets are open. Lots goes out.'],
   guess: 'What will the water do?',
   count: 'How many in? How many out?',
   notYet: 'Not yet. Look!',
-  star: 'Help the duck reach the star!',
-  still: 'Make the duck stay still!',
+  /** Why she plays with the faucets, and then what she should do. */
+  need: { up: 'The water is low. We need more!', same: 'This is just right. Keep it here!', down: 'Too much water! It may spill.' } satisfies Record<Way, string>,
+  task: { up: 'Bring the duck up to the star!', same: 'Make the duck stay still!', down: 'Bring the duck down to the star!' } satisfies Record<Way, string>,
+  how: 'Open or close the faucets!',
   faucet: 'Touch a faucet.',
   cloud: 'Touch the cloud too!',
   spills: 'Too much! It spills.',
   empty: 'Empty! No more water.',
   didIt: 'You did it!',
   look: 'Look what you did!',
-  tell: 'Why did that happen? Tell us!',
+  went: { up: 'The duck went up!', same: 'The duck stayed!', down: 'The duck went down!' } satisfies Record<Way, string>,
+  tell: { up: 'Why did the water go up? Tell us!', same: 'Why did it stay the same? Tell us!', down: 'Why did the water go down? Tell us!' } satisfies Record<Way, string>,
   thanks: 'Thank you for telling me!',
   why: 'Which picture shows why?',
-  goal: { up: 'Make it go up. Which one?', same: 'Keep it the same. Which one?', down: 'Make it go down. Which one?' } satisfies Record<Way, string>,
-  know: { up: 'More in. Up! Stretch up tall!', same: 'The same. Stand on one foot!', down: 'More out. Down! Go down low!' } satisfies Record<Way, string>,
+  yes: 'Yes! That is why!',
+  lesson: 'Always ask: what goes in? What goes out?',
+  like: 'It works just like the water!',
+  /** One, two or three things. */
+  countIn: ['One goes in.', 'Two go in.', 'Three go in.'],
+  countOut: ['One goes out.', 'Two go out.', 'Three go out.'],
+  know: { up: 'More in? Stretch up tall!', same: 'The same? Stand on one foot!', down: 'More out? Go down low!' } satisfies Record<Way, string>,
+  free: 'Rain goes in. Do not let it spill!',
   yours: 'Find 3 ways to keep it the same.',
   newWay: 'That is a new way!',
   oldWay: 'You know this one. Try a new way!',
@@ -39,5 +51,12 @@ export const en = {
   noBook: 'Your ideas will live here.',
 }
 export const happen = (things: string) => `What will happen to the ${things}?`
-const END: Record<Way, string> = { up: 'Up!', same: 'Same!', down: 'Down!' }
+export const want = (things: string, w: Way) => (w === 'up' ? `We need more ${things}! Which one helps?` : w === 'down' ? `Too many ${things}! Which one helps?` : `Keep the ${things} the same. Which one?`)
+const END: Record<Way, string> = { up: 'It goes up!', same: 'It stays the same!', down: 'It goes down!' }
 export const reason = (f: Flows, w: Way) => `${N[f.in]} in, ${N[f.out]!.toLowerCase()} out. ${END[w]}`
+/** Small print beside the question, for the grown-up who listens. She never hears it, and it never gives the answer. */
+export const besideHer = {
+  title: 'For the grown-up',
+  tell: 'Let her tell you why. Listen for two things: what went in, and what went out.',
+  lesson: 'This is the idea she is learning: how much there is depends on what goes in and what goes out. It is the same for water, rice and money.',
+}

@@ -103,3 +103,14 @@ Nothing stopped play. 1 confusing and 6 small problems were left. No reviewer ha
 - Fixed, each with a test in `tests/design.spec.ts`: a fast double touch on "Erase" wiped a player; the sound button touched the first picture on a phone; buttons did not keep clear of a phone's camera hole; hints kept blinking when the device asks for less motion.
 - The new voice left long gaps between short sentences, so one step was 10.5 s of only watching. The voice maker now shortens gaps to 0.35 s.
 - Left on purpose: pinch zoom is off, so her fingers cannot zoom the game by accident.
+
+### Easier to understand (28 Dec 2026)
+The grown-up played it and said: hard to understand; buttons and the words cover the picture; the app should explain what happened after she explains, and what we are trying to teach; the pictures are hard to read; the cookie part makes no sense; say why the rain is there.
+- Nothing lies on the picture any more. It gets its own free room at every screen size, and a test checks it at every step.
+- Every step first says what is there and why: "This is our water drum. Carabao needs water for a bath." In the first look she now opens a faucet herself. Before, she only watched.
+- New step "lesson", after she explains and picks the reason: the app shows it again slowly (what went in, what went out, what the water did), then says the one idea: "Always ask: what goes in? What goes out?". It comes after the reason question, so it does not give the answer away.
+- New places: we see who brings the things and who takes them (the oven bakes, you eat), one in and one out, before any question. The signs show as many things as the words say.
+- Picture words are redrawn as real things, and thick arrows replace the thin loops. The star lanterns beside the drum are gone, because they looked like the faucets.
+- The reason cards show the faucets she really used.
+- Found while testing: after the reminder question the three answer cards were squeezed too small, because the go button stands below them. Now only the right one stays.
+- Never tried: a real A54 or tablet, a real camera photo, a real child.

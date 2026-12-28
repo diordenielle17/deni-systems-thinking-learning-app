@@ -16,11 +16,15 @@ export const ch3b: Level = {
   },
   phrase: { up: 'More goes in than out. Up!', same: 'Same in, same out. It stays the same!', down: 'More goes out than in. Down!' },
   why: [
-    { line: 'Carabao wants a bath.', who: 'cara' },
-    { line: 'Flower wants water.', who: 'flor' },
-    { line: 'No water, no bath! Help me watch.', who: 'drum' },
+    { line: 'This is our water drum.', who: 'drum' },
+    { line: 'Carabao needs water for a bath.', who: 'cara' },
+    { line: 'Flower needs water to drink.', who: 'flor' },
+    { line: 'Oh no! It is almost empty.', who: 'duckIn' },
   ],
-  look: [{ line: 'Rain goes in.', shape: 'in' }, { line: 'Water goes out.', shape: 'out' }],
+  look: {
+    rain: 'Rain! Water goes in the drum.', duck: 'The duck goes up with the water.', faucet: 'The rain stops. Touch the faucet!',
+    bath: 'Water goes out. Carabao gets a bath!', drink: 'Water goes out. Flower gets a drink!', down: 'The duck goes down with the water.', job: 'Our job: keep water in the drum!',
+  },
   guesses: {
     up: [{ in: 1, out: 0 }, { in: 2, out: 1 }],
     same: [{ in: 1, out: 1 }, { in: 2, out: 2 }],
