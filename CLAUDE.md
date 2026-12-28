@@ -13,4 +13,4 @@ Rules most often broken
 - Ask before changing what she learns, the child phrases, the approved art, privacy, or publishing anything.
 - Keep the engine (`src/engine`), level data (`src/levels`) and art (`src/art`) apart.
 
-`npm run voice` makes the sound for every new or changed line. `npm run check` runs everything. `npm run check:quick` runs before each commit. STYLE.md holds the look, TESTING.md the checklist for a real phone.
+`npm run voice` makes the sound for every new or changed line. `npm run check` runs everything. `npm run check:quick` runs before each commit. `npm run map` makes a map of the code (Graphify, offline); before changing something shared, `npm run map -- affected <name>` shows what depends on it. STYLE.md holds the look, TESTING.md the checklist for a real phone.

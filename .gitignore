@@ -5,3 +5,4 @@ playwright-report
 .playwright-mcp
 shots
 *.log
+graphify-out/

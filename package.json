@@ -13,6 +13,7 @@
     "e2e": "playwright test",
     "privacy": "node scripts/privacy.mjs",
     "check:quick": "node scripts/check.mjs quick",
+    "map": "node scripts/map.mjs",
     "voice": "node scripts/voice.mjs",
     "check": "node scripts/check.mjs full",
     "prepare": "git config core.hooksPath .githooks || true"

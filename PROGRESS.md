@@ -25,6 +25,7 @@ Two places on the island can be played: the water drum and Goat hill (28 Dec 202
 - Suggested and not yet approved: a gymnast costume; a selfie once a day instead of at every login.
 
 ## Tools
+- Graphify (28 Dec 2026, the grown-up asked for it): `npm run map` (scripts/map.mjs), the free version, fixed at 0.9.128. It reads only the code, gets no keys, needs `uv`, and its output is not in git. Not part of the app or of the checks. The plugin with the same name in the Claude catalog works through their server and needs an account; it is not used. The map finds who uses what; the tests still decide whether a change is right.
 - Frontend Design plugin: works. Playwright plugin: works (opened a page, tapped, read the console).
 
 ## Files

@@ -77,7 +77,7 @@ export function LevelBar({ level, stops, player, island, onJump }: { level: AnyL
     press(); leaveBehind(); go()
   }
   useBack(() => (open ? close() : leave()))
-  const awake = shut && !shut.all ? 'awake' : ''
+  const awake = shut && !shut.all && !open ? 'awake' : ''
   return <>
     <Nav id="leave" label={home ? 'Back to the island' : 'Back to the players'} art={icon.back} word={sign.back} className={awake} on={() => leave()} />
     <Nav id="menu" label="Menu" art={icon.menu} word={sign.menu} className={`second ${awake}`} on={() => { press(); show({ menu: true }) }} />
