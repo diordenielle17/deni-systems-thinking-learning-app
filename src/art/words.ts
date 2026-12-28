@@ -65,7 +65,7 @@ const bowl = `<path d="M22 46V84Q22 94 32 94H68Q78 94 78 84V46" fill="${c.paper}
 export const goesIn = (n = 1) => bowl + (n > 1 ? arrow(29, 36, 90, IN, 0.95) + arrow(71, 36, 90, IN, 0.95) : n ? arrow(50, 36, 90, IN, 1.15) : '')
 export const goesOut = (n = 1) => bowl + (n > 1 ? arrow(30, 38, -135, OUT, 0.9) + arrow(70, 38, -45, OUT, 0.9) : n ? arrow(60, 38, -45, OUT, 0.98) : '')
 /** How much goes in and how much goes out: one arrow for each cloud and each open faucet, as in the scene. */
-export const moves = (f: { in: number; out: number }) => svg(goesIn(f.in), '4 0 92 100') + svg(goesOut(f.out), '4 0 92 100')
+export const moves = (f: { in: number; out: number }) => svg(goesIn(f.in) + at(90, 0, goesOut(f.out)), '4 0 188 100').replace('<svg', '<svg class="inout"')
 export type Shape = keyof typeof shape
 export const pic = (s: Shape, n?: number) => (s === 'in' || s === 'out' ? svg(shape[s](n), (n ?? 1) > 1 ? '0 0 146 100' : '0 0 100 100') : svg(shape[s]()))
 const mid = svg(arrow(36, 50, 0, '#ffd95e', 1.05), '0 0 72 100')

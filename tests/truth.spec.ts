@@ -4,6 +4,7 @@ import { ch3b } from '../src/levels/ch3b'
 import { planOf, STEPS, type Run, type Step } from '../src/flow/run'
 import { wayOf } from '../src/levels/types'
 import { goesIn, goesOut, svg } from '../src/art/words'
+import { CARD } from '../src/art/paint'
 import voiceLines from '../voice/en/lines.json' with { type: 'json' }
 import { expect, look, NOW, player, runAt, save, test, type Game, noBuiltInVoice } from './kit'
 
@@ -63,7 +64,7 @@ test('every way in the idea book has its own picture', async ({ game }) => {
 })
 test('Find 3 ways invites her, shows the cloud, and keeps its goal', async ({ game }) => { await enter(game, 'yours'); await game.until('play'); const goal = 'Find 3 ways to keep it the same.'; await listen(game); await game.go(30_000); expect((await heard(game)).join()).toContain('cloud'); await game.go(6000); expect(await line(game)).toBe(goal); await game.touch('left'); await game.go(9000); expect(await line(game)).toBe(goal) })
 test('a new friend is always in sight and in reach', async ({ game }) => { await enter(game, 'yours'); await game.until('play'); await game.go(3000); for (let i = 0; i < 8; i++) { await game.touch('friends'); await game.touch(`add-${['frog', 'ducks', 'parol', 'boat', 'crab'][i % 5]}`); await game.go(400); const top = await game.page.evaluate((n) => { const b = document.querySelector(`[data-id="sticker-${n}"]`)!.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, say = document.querySelector('.say>div')?.getBoundingClientRect(); const art = document.querySelector(`[data-id="sticker-${n}"] .always`)!.getBoundingClientRect(), area = document.querySelector('.say>div')!.getBoundingClientRect(), hid = Math.max(0, Math.min(art.right, area.right) - Math.max(art.left, area.left)) * Math.max(0, Math.min(art.bottom, area.bottom) - Math.max(art.top, area.top)); if (hid > art.width * art.height * 0.05) return ['words hide part of the friend', false]; return [document.elementFromPoint(x, y)?.closest('[data-id]')?.getAttribute('data-id'), !!say && x > say.left && x < say.right && y > say.top && y < say.bottom] }, i); expect(top).toEqual([`sticker-${i}`, false]) } await game.touch('rain') })
-test('what she knows: each picture says more in, same, more out', async ({ game }) => { await enter(game, 'know'); await game.until('done'); expect(await game.page.locator('.word').evaluateAll((l) => l.map((e) => e.querySelectorAll('svg').length))).toEqual([4, 4, 4]) })
+test('what she knows: each picture says more in, same, more out', async ({ game }) => { await enter(game, 'know'); await game.until('done'); expect(await game.page.locator('.word').evaluateAll((l) => l.map((e) => e.querySelectorAll('svg').length))).toEqual([4, 4, 4]); const n = (col: string) => game.page.locator('.word').evaluateAll((l, c) => l.map((e) => e.querySelectorAll(`path[fill="${c}"]`).length), col); expect([await n(CARD.in), await n(CARD.out)], 'green arrows in, orange arrows out').toEqual([[2, 1, 1], [1, 1, 2]]) })
 test('old signs are gone before the next question', async ({ game }) => { await enter(game, 'happen'); await game.playStep(); await game.until('ask'); expect(await game.step()).toBe('change'); expect(await game.page.locator('[data-p=cue-in]').innerHTML()).toBe('') })
 
 test('hear it again repeats the whole line and never skips ahead', async ({ game }) => {

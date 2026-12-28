@@ -69,6 +69,7 @@ test('every picture word is whole, in every costume and every place', async ({ p
   for (const w of W) { add(`amount ${w}`, words.amount(w)); add(`why ${w}`, words.whyPic(w)); add(`know ${w}`, words.knowPic[w]) }
   for (const r of [0, 1, 2]) for (const l of [0, 1]) for (const q of [0, 1]) { add(`flows ${r}${l}${q}`, words.flows(r, l, q)); add(`way ${r}${l}${q}`, words.wayPic(`${r}-${l}-${q}`)) }
   for (const k of Object.keys(words.shape) as (keyof typeof words.shape)[]) for (const n of [0, 1, 2]) add(`${k} ${n}`, words.pic(k, n))
+  for (const i of [0, 1, 2]) for (const o of [0, 1, 2]) add(`moves ${i} ${o}`, words.moves({ in: i, out: o }))
   add('goes in', words.svg(words.goesIn())); add('goes out', words.svg(words.goesOut())); add('bath', words.bathPic()); for (const w of ['cara', 'flor', 'drum']) add(`who ${w}`, words.whoPic(w))
   for (const id of ch3b.stories) {
     add(`box ${id}`, words.boxPic(id)); for (const w of W) add(`amount ${w} ${id}`, words.amount(w, id))
