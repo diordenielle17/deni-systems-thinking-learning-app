@@ -22,7 +22,13 @@ Approved by the parent on 27 Dec 2026 (direction B). The island is made of glowi
 **Sound** Notes and water are made in the browser, soft triangle notes, no files. Water gets louder when more water moves.
 **Voice** Built into the app, one small file per line in `voice/en`, made by `npm run voice`: Qwen3-TTS (free, Apache 2.0). Chosen by the grown-up on 28 Dec 2026: "voice A", a warm young mother reading a picture book at bedtime. `voice/kislap.flac` is the sample that every line follows, computer-made from the words in `voice/kislap.json`. If the voice does not load, the device's own voice reads. Local words are written the way they sound in `scripts/voice.py` (ka-ra-BAO). No real person's recording is ever kept in the project.
 
-**Layout** Nothing may lie on the picture: no button, word, card or light on the drum, the water, the animals, the jar or her (`tests/clear.spec.ts` checks this at seven sizes). Lying down: the left column holds the way home, five small progress lights and Kislap; the words are one strip along the bottom; buttons or cards stand in the right column. Upright: the picture on top, words and cards below. The picture takes the room that is left (`room()` in `src/app/ui.tsx`).
+**Layout** (rebuilt 28 Dec 2026: the grown-up wants both ways up, and everything on the screen) Nothing may lie on the picture, and nothing of it may leave the screen: `tests/clear.spec.ts` measures the real drawings at 13 sizes, from a tablet to a phone with the browser's own bars. One measured box is shared out in one place (`src/app/room.ts`); no size comes from anywhere else. Lying down: a column on the left with the way home, five small lights and Kislap; the words in one strip along the bottom; buttons or cards on the right. Upright: home, lights and Kislap in one line at the top, then the words, the picture, and buttons or cards at the bottom, near her hands.
+
+**Three stages** Every scene is arranged for a wide, a middle and a tall space (`src/art/places.ts`). The app takes the one that shows the scene biggest. When the phone turns, the same characters move to their new places, so the water never starts again. In the tall one the drum or jar has its own raft above, and the others stand on a second raft below.
+
+**Air** Characters and shapes never touch. The space between any two of them is at least one hundredth of the screen's short side. She may stand on the drum, and the faucets grow out of it; nothing else shares a place. Boats and star lanterns are only on the screens without a lesson.
+
+**Turning the phone** Both ways are equal. Upright, a sign of 22 px sits in the top line, outside the picture. It asks nothing and never stops the game.
 
 **Kislap is the "hear it again" button** in the bottom left corner, with a small sound sign. The words come out of Kislap. There is only one Kislap on the screen: the corner fades while Kislap flies in the picture.
 

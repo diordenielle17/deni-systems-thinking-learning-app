@@ -1,6 +1,5 @@
 // Log in, clothes and face: the quiet screens before she plays.
 import { useEffect, useRef, useState } from 'react'
-import { ALL } from '../art/camera'
 import { flower, duck, carabao, kid } from '../art/friends'
 import { at } from '../art/paint'
 import { boat } from '../art/friends'
@@ -8,7 +7,8 @@ import { svg } from '../art/words'
 import { COSTUMES, PICS, type Costume, type PicId, type Player, type Save } from '../app/save'
 import { cameraAllowed, openPicture, square, type Placed } from '../app/photo'
 import { press } from '../app/sound'
-import { Art, hearAgain, icon, Kislap, Stage, Tap } from '../app/ui'
+import { useRoom } from '../app/guard'
+import { Art, hearAgain, icon, Kislap, shape as frame, Stage, Tap } from '../app/ui'
 import { say } from '../app/voice'
 import { en } from '../words/en'
 
@@ -23,22 +23,23 @@ export function useLine(line: string, speak = true) {
   useEffect(() => { if (!speak) return; const a = new AbortController(); void say(line, a.signal); return () => a.abort() }, [line, speak])
 }
 export const Hear = ({ line }: { line: string }) => <Kislap on={() => hearAgain(line)} />
-const Back = ({ children, calm }: { children: React.ReactNode; calm?: boolean }) => { const r = useRef<SVGSVGElement>(null); return <div className="app"><Stage scene={nothing} focus={ALL} night={0} svgRef={r} raft={false} calm={!!calm} />{children}</div> }
+export const ALL = { x: 210, y: 70, w: 1180, h: 745 }
+const Back = ({ children, calm, name = '' }: { children: React.ReactNode; calm?: boolean; name?: string }) => { const r = useRef<HTMLDivElement>(null), room = useRoom(r, { words: false }); return <div ref={r} {...frame(room, `start ${name}`)}><Stage scene={nothing} view={ALL} room={room} night={0} calm={!!calm} />{children}</div> }
 
 export function Login({ save, voice, greeting, onPick, onGrown }: { save: Save; voice: boolean | null; greeting: PicId | null; onPick: (p: PicId) => void; onGrown: () => void }) {
-  return <Back>
+  return <Back name="four">
     <h1 className="title">Kislap Island</h1>
     <div className="row">{PICS.map((id) => { const p = save.players[id]; return <Tap key={id} id={`pic-${id}`} label={id} className={`pick ${greeting === id ? 'hint' : greeting ? 'dim' : ''}`} on={() => onPick(id)}>
       <Art html={svg(PIC_ART[id]())} />{p?.costume && <Art className="mini" html={p.face ? `<img alt="" src="${p.face}">` : svg(at(50, 146, kid(p.costume), 0.98))} />}</Tap> })}</div>
     {voice === false && <p className="note">For grown-ups: this device has no English voice, so Kislap is silent. Please read the words aloud.</p>}
     <Hear line={en.hello} />
-    <div className="corner"><Tap id="grown" label="For grown-ups" className="gup" on={onGrown}>For grown-ups</Tap></div>
+    <div className="corner grown"><Tap id="grown" label="For grown-ups" className="gup" on={onGrown}>For <span className="txt">grown-ups</span></Tap></div>
   </Back>
 }
 
 export function Clothes({ player, onPick }: { player: Player; onPick: (c: Costume) => void }) {
   useLine(en.clothes)
-  return <Back calm><h1 className="title">{en.clothes}</h1>
+  return <Back calm name="four"><h1 className="title">{en.clothes}</h1>
     <div className="row">{COSTUMES.map((c) => <Tap key={c} id={`wear-${c}`} label={c} className="pick" on={() => { press(); onPick(c) }}><Art html={avatar(c, player.face)} /></Tap>)}</div><Hear line={en.clothes} /></Back>
 }
 
@@ -96,9 +97,9 @@ export function Face({ player, onDone }: { player: Player; onDone: (face: string
       <Tap id="camera" label="Take a photo" className="pick go" on={() => void open()}><Art html={icon.camera} /></Tap>
       {player.face && <Tap id="last-face" label="Use my last face" className="pick" on={() => { press(); onDone(player.face) }}><Art html={avatar(costume, player.face)} /></Tap>}
       <Tap id="no-photo" label="No photo" className="pick" on={() => { press(); onDone(undefined) }}><Art html={avatar(costume)} /></Tap></div>}
-    {mode === 'live' && <div className="row"><div className="face"><video ref={video} muted playsInline /></div><div className="col">
+    {mode === 'live' && <div className="row photo"><div className="face"><video ref={video} muted playsInline /></div><div className="col">
       <Tap id="snap" label="Take the photo" className="round go" on={snap}><Art html={icon.camera} /></Tap><Tap id="cancel" label="No photo" className="round quiet" on={() => { off(); setMode('choose') }}><Art html={icon.again} /></Tap></div></div>}
-    {mode === 'place' && <div className="row"><div className="col"><Tap id="plus" label="Bigger" className="round quiet" on={() => zoom(0.25)}><Art html={icon.plus} /></Tap><Tap id="minus" label="Smaller" className="round quiet" on={() => zoom(-0.25)}><Art html={icon.minus} /></Tap></div>
+    {mode === 'place' && <div className="row photo"><div className="col first"><Tap id="plus" label="Bigger" className="round quiet" on={() => zoom(0.25)}><Art html={icon.plus} /></Tap><Tap id="minus" label="Smaller" className="round quiet" on={() => zoom(-0.25)}><Art html={icon.minus} /></Tap></div>
       <div className="face" data-id="face" onPointerDown={(e) => { if (drag.current) return; drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, from: p }; e.currentTarget.setPointerCapture(e.pointerId) }}
         onPointerMove={(e) => { const d = drag.current; if (!d || d.id !== e.pointerId) return; const n = e.currentTarget.clientWidth; setP({ ...d.from, x: lim(d.from.x + (e.clientX - d.x) / n, d.from.zoom), y: lim(d.from.y + (e.clientY - d.y) / n, d.from.zoom) }) }}
         onPointerUp={() => { drag.current = null }} onPointerCancel={() => { drag.current = null }}><canvas ref={canvas} /></div>

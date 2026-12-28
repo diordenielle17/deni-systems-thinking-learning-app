@@ -85,7 +85,12 @@ export const countPic = (story: string, n: number, way: 'in' | 'out', costume: C
   return way === 'in' ? svg(FROM[story]!() + arrow(134, 50, 0, IN, 0.95) + things, box) : svg(at(50, 110, bust(costume, photo), 0.6) + arrow(134, 50, 180, OUT, 0.95) + things, box)
 }
 /** Both rows start at the same place, so she can compare them. */
-export const pairCard = (story: string, f: { in: number; out: number }, costume?: Costume, photo?: string) => countPic(story, f.in, 'in', costume, photo) + countPic(story, f.out, 'out', costume, photo)
+export const pairCard = (story: string, f: { in: number; out: number }, costume: Costume = 'raincoat', photo?: string, narrow = false) => {
+  if (!narrow) return countPic(story, f.in, 'in', costume, photo) + countPic(story, f.out, 'out', costume, photo)
+  // A narrow card: the same picture words, but the things stand below each other, so everything stays big enough to see.
+  const things = (n: number) => many(n, (i) => at(146, 50 + (i - (n - 1) / 2) * 33, item[story]!(), 0.56))
+  return svg(at(-4, 0, FROM[story]!()) + arrow(110, 50, 0, IN, 0.62) + things(f.in), '0 0 172 100') + svg(at(46, 110, bust(costume, photo), 0.6) + arrow(110, 50, 180, OUT, 0.62) + things(f.out), '0 0 172 100')
+}
 const jar = (story: string, n: number) => at(210, 4, BOXES[story]! + inside(story, n), 0.82)
 /** "The oven bakes, cookies go in" and "you eat some, cookies go out", as two small picture stories. */
 export const storyPic = (story: string, way: 'in' | 'out', costume: Costume = 'raincoat', photo?: string) => way === 'in' ? svg(FROM[story]!() + arrow(152, 50, 0, IN, 1.1) + jar(story, 6), '0 0 316 100')

@@ -99,12 +99,12 @@ export { expect }
 /** Looks at the screen as a careful art director: cut words, small or hidden buttons, buttons on top of each other. */
 export async function look(g: Game, where: string) {
   const bad = await g.page.evaluate(() => {
-    const out: string[] = [], W = innerWidth, H = innerHeight, small = H < 330 ? 86 : 96
+    const out: string[] = [], W = innerWidth, H = innerHeight, up = H > W, small = Math.min(H < 330 ? 86 : 96, up ? H * 0.165 - 1 : (H - 30) / 2 - 1)
     const all = [...document.querySelectorAll<HTMLElement>('.tap')].filter((e) => !e.closest('.sheet'))
     const cover = document.querySelector('.what'), taps = cover ? all.filter((e) => cover.contains(e)) : all
     const boxes = taps.map((e) => ({ id: e.dataset.id!, w: e.offsetWidth, h: e.offsetHeight, b: e.getBoundingClientRect(), card: e.classList.contains('card') }))
     for (const { id, b, w, h, card } of boxes) {
-      const need = id === 'grown' ? 44 : id === 'leave' ? 72 : small
+      const need = id === 'grown' ? 44 : id === 'leave' ? (small >= 86 ? 72 : 52) : small
       if (w < need || (h < need && !(card && h >= 84))) out.push(`${id} is small: ${w} x ${h}`)
       if (b.left < -1 || b.top < -1 || b.right > W + 1 || b.bottom > H + 1) out.push(`${id} leaves the screen`)
     }
@@ -124,6 +124,48 @@ export async function look(g: Game, where: string) {
     return [...new Set(out)]
   })
   expect(bad, where).toEqual([])
+}
+type Box = [left: number, top: number, right: number, bottom: number]
+const round = (b: Box[]): Box => [Math.min(...b.map((x) => x[0])), Math.min(...b.map((x) => x[1])), Math.max(...b.map((x) => x[2])), Math.max(...b.map((x) => x[3]))]
+/** Measures every character and shape along its real outline, without its glow. Each one is a list of its parts. */
+export const drawn = (g: Game) => g.page.evaluate(() => {
+  const play = document.querySelector<SVGSVGElement>('svg.play')!, out: Record<string, Box[]> = {}
+  // The outline of a shape never changes, so each one is walked along only once.
+  const known = ((window as unknown as { outlines?: Map<string, [number, number][]> }).outlines ??= new Map())
+  const outline = (e: SVGGeometryElement) => { const key = e.tagName + [...e.attributes].filter((a) => /^(d|c?x|c?y|r[xy]?|width|height)$/.test(a.name)).map((a) => a.name + a.value).join(); let o = known.get(key); if (!o) { const n = e.getTotalLength(); known.set(key, o = Array.from({ length: 25 }, (_, i) => { const p = e.getPointAtLength((n * i) / 24); return [p.x, p.y] as [number, number] })) } return o }
+  const hidden = new Map<Element, boolean>(), gone = (e: Element | null): boolean => { if (!e || e === play) return false; let h = hidden.get(e); if (h === undefined) hidden.set(e, h = +getComputedStyle(e).opacity < 0.05 || gone(e.parentElement)); return h }
+  const measure = (name: string, q: string) => {
+    for (const e of play.querySelectorAll<SVGGeometryElement>(['path', 'circle', 'ellipse', 'rect', 'image'].map((t) => `${q} ${t}`).join(','))) {
+      const fill = e.getAttribute('fill') ?? ''
+      if (fill.startsWith('url(#h-') || e.closest('clipPath,.point,.trail') || (name === 'her picture line' && (!fill || fill === 'none')) || gone(e)) continue // a glow, a hint, or the ropes of the sign
+      let b: Box
+      if (e.tagName === 'image') { const r = e.getBoundingClientRect(); b = [r.left, r.top, r.right, r.bottom] }
+      else { const m = e.getScreenCTM()!; b = [1e9, 1e9, -1e9, -1e9]; for (const [u, v] of outline(e)) { const x = m.a * u + m.c * v + m.e, y = m.b * u + m.d * v + m.f; b = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)] } }
+      (out[name] ??= []).push(b)
+    }
+  }
+  const tale = !!play.querySelector('[data-p=source]')
+  for (const [n, q] of Object.entries(tale ? { 'who brings them': '[data-p=source]', box: '[data-p=drum]', her: '[data-p=kid]', 'sign for in': '[data-p=cue-in]', 'sign for out': '[data-p=cue-out]' }
+    : { cloud: '[data-p=cloud-1]', 'second cloud': '[data-p=cloud-2]', her: '[data-p=kid]', drum: '[data-p=drum]', 'left star': '[data-p=wheel-left]', 'right star': '[data-p=wheel-right]', 'left faucet': '[data-p=faucet-left]', 'right faucet': '[data-p=faucet-right]', 'left water': '.streamL', 'right water': '.streamR', carabao: '[data-p=cara]', flower: '[data-p=flor]', 'her picture line': '.board' })) measure(n, q)
+  return out
+})
+/** Nothing may lie on the picture, and nothing of it may leave the screen. */
+export async function covered(g: Game) {
+  const parts = Object.fromEntries(Object.entries(await drawn(g)).map(([n, b]) => [n, round(b)]))
+  return g.page.evaluate((parts) => {
+    const out: string[] = [], things = [...document.querySelectorAll<HTMLElement>('.tap,.say>div,.beside,.dots i,.slot,.word,.turn svg')].filter((e) => getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden')
+    for (const [name, s] of Object.entries(parts)) {
+      if (s[0] < -1 || s[1] < -1 || s[2] > innerWidth + 1 || s[3] > innerHeight + 1) out.push(`${name} leaves the screen`)
+      for (const e of things) { const r = e.getBoundingClientRect(); if (Math.min(s[2], r.right) - Math.max(s[0], r.left) > 3 && Math.min(s[3], r.bottom) - Math.max(s[1], r.top) > 3) out.push(`${e.dataset.id ?? (e.className || 'the words')} covers: ${name}`) }
+    }
+    return [...new Set(out)]
+  }, parts)
+}
+/** Everyone has air around them. She may stand on the drum, the faucets grow out of it, and the water falls where it should. */
+export async function tight(g: Game, air: number) {
+  const s = Object.entries(await drawn(g)).filter(([n]) => !/faucet|water/.test(n)), out: string[] = []
+  s.forEach(([n, a], i) => s.slice(i + 1).forEach(([m, b]) => { if (n === 'her' && m === 'drum') return; const gap = Math.min(...a.flatMap((p) => b.map((q) => Math.max(q[0] - p[2], p[0] - q[2], q[1] - p[3], p[1] - q[3])))); if (gap < air) out.push(`${n} and ${m}: ${gap.toFixed(1)} px`) }))
+  return out
 }
 /** A phone on which the voice in the app did not load, so the phone's own voice (or none) must do. */
 export const noBuiltInVoice = (g: Game) => g.page.route('**/_voice-*.js', (r) => r.fulfill({ contentType: 'text/javascript', body: 'export default {}' }))

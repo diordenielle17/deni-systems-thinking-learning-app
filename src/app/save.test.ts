@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { empty, KEY, newPlayer, read, Store, VERSION } from './save'
+import { empty, KEY, keep, newPlayer, read, Store, VERSION } from './save'
 const box = (init: Record<string, string> = {}) => { const m = new Map(Object.entries(init)); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k), m } }
 describe('saving', () => {
   it('keeps players apart', () => {
@@ -34,6 +34,23 @@ describe('saving', () => {
   it('drops a half-finished game it does not understand, and keeps the rest', () => {
     const p = { ...newPlayer(1), done: ['3B'], run: { level: '3B', seed: 1, step: 'dance' } }
     const q = read(JSON.stringify({ ...empty(), players: { duck: p } })).save.players.duck!; expect(q.run).toBeUndefined(); expect(q.done).toEqual(['3B'])
+  })
+  it('leaves out damaged lines, keeps everything else, and keeps a copy without her photo', () => {
+    const good = { level: '3B', key: '1-1-0', own: true }, face = `data:image/jpeg;base64,${'A'.repeat(40)}`
+    const p = { ...newPlayer(1), plays: 4, face, hello: { audio: 'QUJD', ms: 900 }, ideas: [null, good, { level: 3 }], results: [null, { level: '3B', at: 5, grade: 'alone', story: 'eggs', seed: 4 }, 7], reminders: [null], done: ['3B', null], stories: [{}, 'eggs'], stickers: [null, { k: 'frog', x: 1, y: 2, c: 0 }, { k: 'frog', x: null, y: 2 }] }
+    const b = box({ [KEY]: JSON.stringify({ ...empty(), reports: [null, 3], players: { duck: p } }) }), s = new Store(b), q = s.data.players.duck!
+    expect(q.ideas).toEqual([good]); expect(q.results).toHaveLength(1); expect(q.results[0]!.first).toEqual({}); expect(q.reminders).toEqual([]); expect(q.done).toEqual(['3B']); expect(q.stories).toEqual(['eggs']); expect(q.stickers).toHaveLength(1)
+    expect(q.plays).toBe(4); expect(q.face).toBe(face); expect(s.data.reports).toEqual([]); expect(s.trouble).toBe('none')
+    const copy = b.m.get(`${KEY}.damaged`)!; expect(copy).toContain('1-1-0'); expect(copy).not.toContain('AAAA'); expect(copy).not.toContain('QUJD')
+  })
+  it('leaves out damaged parts of a half-finished game, so the question can still be asked', () => {
+    const run = (r: object) => read(JSON.stringify({ ...empty(), players: { duck: { ...newPlayer(1), run: { level: '3B', seed: 1, step: 'see', ...r } } } })).save.players.duck!.run!
+    expect(run({ did: 'x', trace: [0.5, null], open: [[1]], misses: 7, ways: [1, '1-1-0'], tried: ['a', 2] })).toEqual({ level: '3B', seed: 1, step: 'see', used: [], tried: [2], misses: {}, ways: ['1-1-0'] })
+    expect(run({ did: { in: 1, out: 2 }, trace: [0.5, 0.4], open: [[1, 0], [1, 1]] })).toMatchObject({ did: { in: 1, out: 2 }, trace: [0.5, 0.4], open: [[1, 0], [1, 1]] })
+  })
+  it('keeps the newest ten problems and the newest ten repairs apart', () => {
+    const one = (at: number, fixed?: boolean) => ({ at, version: 'x', level: '3B', step: 'try', actions: [], message: `${at}`, ...(fixed ? { fixed } : {}) })
+    const kept = keep([one(1), ...Array.from({ length: 30 }, (_, i) => one(10 + i, true))]); expect(kept.filter((r) => !r.fixed)).toHaveLength(1); expect(kept.filter((r) => r.fixed)).toHaveLength(10); expect(kept.at(-1)!.at).toBe(39)
   })
   it('erases everything, also the kept copies', () => {
     const b = box({ [KEY]: '{"broken' }), s = new Store(b); s.write((d) => { d.players.duck = newPlayer(1) }); s.erase()

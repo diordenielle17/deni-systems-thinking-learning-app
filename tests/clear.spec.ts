@@ -7,7 +7,7 @@ import { planOf, STEPS, type Run, type Step } from '../src/flow/run'
 import { wayOf } from '../src/levels/types'
 import { besideHer, en } from '../src/words/en'
 import * as words from '../src/art/words'
-import { expect, player, runAt, save, test, type Game } from './kit'
+import { covered, expect, look, player, runAt, save, test, tight, type Game } from './kit'
 
 const seedFor = (ok: (p: ReturnType<typeof planOf>) => boolean) => { for (let s = 1; s < 800; s++) if (ok(planOf(ch3b, { ...runAt('why', s) }))) return s; throw new Error('no seed') }
 const enter = async (g: Game, step: Step, seed = 77, more: Partial<Run> = {}) => { await g.open(save({ duck: player({ run: { ...runAt(step, seed), ...more } }) })); await g.login() }
@@ -15,28 +15,16 @@ const listen = (g: Game) => g.page.evaluate(() => { const w = window as unknown 
 const heard = (g: Game) => g.page.evaluate(() => (window as unknown as { lines: string[] }).lines)
 const signs = (g: Game) => g.page.evaluate(() => { const c = document.querySelector('svg.play')!.getAttribute('class') ?? '', n = (r: RegExp) => (r.test(c) ? 1 : 0); return { in: n(/rain1/) + n(/rain2/), out: n(/oL/) + n(/oR/) } })
 
-/** Everything she needs to see, in the painted world. Nothing may lie on top of it, and nothing of it may leave the screen. */
-const DRUM: Record<string, number[]> = { cloud: [585, 125, 140, 70], 'her in the drum scene': [885, 92, 98, 225], drum: [642, 268, 316, 340], 'left faucet': [552, 418, 100, 178], 'right faucet': [950, 418, 98, 178], 'left water': [545, 590, 40, 100], 'right water': [1020, 590, 40, 110], carabao: [262, 420, 300, 260], tub: [256, 690, 348, 104], flower: [1050, 520, 235, 176], pot: [996, 702, 248, 94] }
-const TALE: Record<string, number[]> = { 'who brings them': [295, 545, 205, 155], box: [640, 300, 320, 356], 'her in the story': [1130, 440, 152, 280] }, SIGNS = { 'sign for in': [264, 402, 268, 96], 'sign for out': [1072, 304, 268, 96] }
-const covered = (g: Game, parts: Record<string, number[]>) => g.page.evaluate((parts) => {
-  const m = document.querySelector<SVGSVGElement>('svg.play')!.getScreenCTM()!, out: string[] = []
-  const things = [...document.querySelectorAll<HTMLElement>('.tap,.say>div,.beside,.dots i,.slot,.word')].filter((e) => getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden')
-  for (const [name, [x, y, w, h]] of Object.entries(parts) as [string, number[]][]) {
-    const a = new DOMPoint(x, y).matrixTransform(m), b = new DOMPoint(x! + w!, y! + h!).matrixTransform(m)
-    if (a.x < -1 || a.y < -1 || b.x > innerWidth + 1 || b.y > innerHeight + 1) out.push(`${name} leaves the screen`)
-    for (const e of things) { const r = e.getBoundingClientRect(); if (Math.min(b.x, r.right) - Math.max(a.x, r.left) > 3 && Math.min(b.y, r.bottom) - Math.max(a.y, r.top) > 3) out.push(`${e.dataset.id ?? (e.className || 'the words')} covers: ${name}`) }
-  }
-  return [...new Set(out)]
-}, parts)
-
-const sizes = [[780, 360], [915, 412], [640, 320], [1024, 768], [1280, 800], [360, 780], [800, 1280]] as const
+// The last six are what is left of a phone's screen when the browser's own bars, or a page around the app, take a part.
+const sizes = [[780, 360], [915, 412], [640, 320], [1024, 768], [1280, 800], [360, 780], [800, 1280], [800, 240], [660, 200], [740, 280], [390, 600], [360, 500], [600, 620]] as const
 for (const [width, height] of sizes) test.describe(`${width} x ${height}`, () => {
   test.use({ viewport: { width, height } })
   for (const s of STEPS.filter((x) => x !== 'home' && x !== 'know')) test(`nothing lies on the picture: ${s}, ${width} x ${height}`, async ({ game }) => {
     await enter(game, s)
-    const tale = ['place', 'happen', 'change'].includes(s), check = async (when: string) => expect(await covered(game, tale ? { ...TALE, ...((await game.page.locator('[data-p=cue-in] path').count()) ? SIGNS : {}) } : DRUM), `${s}, ${when}`).toEqual([])
+    const check = async (when: string) => { expect(await covered(game), `${s}, ${when}`).toEqual([]); expect(await tight(game, Math.min(width, height) / 100), `air between everyone: ${s}, ${when}`).toEqual([]); await look(game, `${s}, ${when}`) }
     await game.go(700); await check('first line'); await game.go(2600); await check('second line'); await game.until('ask', 'done', 'tell', 'play'); await game.go(1500); await check('ready')
     if ((await game.phase()) === 'ask') { const right = (await import('../src/flow/run')).question(ch3b, (await game.run())!)!.right; await game.touch(`card-${(right + 1) % 3}`); await game.go(1500); await check('she sees what happens'); await game.until('ask'); await check('not yet'); await game.touch(`card-${right}`); await game.until('done'); await check('right') }
+    expect((await game.saved()).reports, 'it fits without a repair').toEqual([]); game.clean()
   })
 })
 

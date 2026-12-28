@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { camera, DRUM_VIEW, STORY_VIEW, type Edge } from '../art/camera'
+import { best, camera } from '../art/camera'
+import { DRUM_PLACES, drumHits, drumKeep, TALE_PLACES, type DrumPlace } from '../art/places'
 import { kislap } from '../art/friends'
 import { at } from '../art/paint'
-import { drumScene, HITS, STICKERS, storyScene } from '../art/scenes'
+import { drumScene, STICKERS, storyScene } from '../art/scenes'
 import { amount, bathPic, boxPic, countPic, flows, goesIn, goesOut, knowPic, likePic, pairCard, pic, shape, storyPic, svg, waterPic, wayPic, whoPic, whyPic } from '../art/words'
 import { DrumWorld, StoryWorld } from '../app/worlds'
-import type { HitId } from '../app/hits'
+import { repairs, useRoom, useStuck } from '../app/guard'
+import type { Room } from '../app/room'
 import type { Player, Sticker } from '../app/save'
 import { firefly, notYet, right as rightSound, press as pressSound, tune } from '../app/sound'
-import { Art, hearAgain, icon, Kislap, Mark, pokeSound, room, Stage, Tap, useSize, wave } from '../app/ui'
+import { Art, hearAgain, icon, Kislap, Mark, pokeSound, shape as frame, Stage, Tap, Turn, wave, type HitId, type Hits } from '../app/ui'
 import { greet, hush, say, settled, wait } from '../app/voice'
 import { stories } from '../levels/stories'
 import { wayOf, type Flows, type Level, type Way } from '../levels/types'
@@ -37,16 +39,19 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
   const isDrum = DRUM_STEPS.has(run.step)
   const costume = player.costume ?? 'raincoat'
   const scene = useMemo(() => (isDrum ? drumScene(costume, player.face) : storyScene(plan.story, costume, player.face)), [isDrum, plan.story, costume, player.face])
-  const size = useSize(box)
   const asks = question(level, run) !== null
   const beside = run.step === 'tell' ? besideHer.tell : run.step === 'lesson' ? besideHer.lesson : ''
-  const r = room(size.w, size.h, asks || !!beside, run.step === 'yours'), focus = isDrum ? DRUM_VIEW : STORY_VIEW
+  const r = useRoom(box, { cards: asks || !!beside, tools: run.step === 'yours' })
+  // Everyone stands where this shape of screen shows them biggest, with room between them.
+  const spot = best(DRUM_PLACES, r.w, r.h, r.edge), corner = best(TALE_PLACES, r.w, r.h, r.edge), here = isDrum ? spot : corner
 
   useLayoutEffect(() => {
     const e = art.current; if (!e) return
     if (isDrum) { const w = new DrumWorld(e, level); drum.current = w; tale.current = null; return () => w.destroy() }
     const w = new StoryWorld(e, plan.story); tale.current = w; drum.current = null; return () => w.destroy()
   }, [scene, isDrum, level, plan.story])
+  // The phone turned: everyone walks to their new place, and the water goes on.
+  useLayoutEffect(() => { drum.current?.arrange(spot); tale.current?.arrange(corner) }, [scene, isDrum, level, plan.story, spot, corner])
 
   const act = useCallback((m: Move) => { const n = move(level, now.current, m); if (n !== now.current) { now.current = n; onRun(n) } return n }, [level, onRun])
   /** Changes the screen only while this step is still open. */
@@ -337,16 +342,24 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
   // The picture of what she did shows the faucets that she really used.
   const mine = framesOf(run).at(-1)!, why = run.step === 'reason' ? askWhy(run.did ?? { in: 1, out: 1 }, run.seed) : null
   const cards: { html: string; kind: 'one' | 'stack'; label: string }[] = !asks ? [] : why ? why.choices.map((f, i) => ({ html: i === why.right ? flows(f.in, mine.l, mine.r) : flows(f.in, f.out > 0 ? 1 : 0, f.out > 1 ? 1 : 0), kind: 'one' as const, label: `${f.in} in, ${f.out} out` }))
-    : run.step === 'change' ? plan.change.choices.map((f) => ({ html: pairCard(plan.story, f, costume, player.face), kind: 'stack' as const, label: `${f.in} in, ${f.out} out` }))
+    : run.step === 'change' ? plan.change.choices.map((f) => ({ html: pairCard(plan.story, f, costume, player.face, r.tall || r.low), kind: 'stack' as const, label: `${f.in} in, ${f.out} out` }))
       : (run.step === 'happen' ? plan.happen : plan.guesses[run.step === 'guess0' ? 0 : 1]!).choices.map((w: Way) => ({ html: amount(w, isDrum ? 'drum' : plan.story), kind: 'one' as const, label: w }))
   const rightCard = question(level, run)?.right
-  const part = PARTS.findIndex((p) => p.includes(run.step)), e = r.edge
-  return <div ref={box} className={`app level ${r.tall ? 'tall' : ''} ${ui.phase === 'ask' ? 'asking' : ui.phase === 'done' ? 'done' : ''}`} data-step={run.step} data-phase={ui.phase} style={{ '--side': `${r.side}px`, '--bottom': `${r.bottom}px`, '--l': `${e.l}px`, '--r': `${e.r}px`, '--b': `${e.b}px` } as React.CSSProperties}>
-    <Stage scene={scene} focus={focus} edge={e} night={night} svgRef={art} calm={(QUIET.has(run.step) && ui.phase !== 'show') || run.step === 'see'}
-      hits={isDrum ? HITS : [['kid', 'You', 1090, 420, 230, 330]]} onHit={onHit} />
-    {run.step === 'yours' && <Stickers view={size} edge={e} list={player.stickers} change={onStickers} />}
+  const part = PARTS.findIndex((p) => p.includes(run.step))
+  const hits = useMemo(() => { const k = camera(here.view, r.w, r.h, r.edge).scale; return isDrum ? drumHits(spot, k) : [['kid', 'You', corner.kid[0] - 80, corner.kid[1] - 226, 160, 240]] as Hits }, [here, spot, corner, isDrum, r.w, r.h, r.edge.l, r.edge.r, r.edge.t, r.edge.b]) // eslint-disable-line react-hooks/exhaustive-deps -- the four edges stand for the edge
+  // She can only watch now. If that never ends, this step starts again. If it happens once more, the map opens, and her place is kept.
+  const [stuck, setStuck] = useState('')
+  useStuck(ui.phase === 'show' || ui.phase === 'watch', `${key}|${ui.line}|${ui.shapes.length}|${ui.mark}`, () => {
+    repairs.tell(`nothing moved on (${run.step})`)
+    if (stuck === run.step) return onLeave()
+    setStuck(run.step); setTurn(turn + 1)
+  })
+  return <div ref={box} {...frame(r, `level ${ui.phase === 'ask' ? 'asking' : ui.phase === 'done' ? 'done' : ''}`)} data-step={run.step} data-phase={ui.phase} data-place={here.name}>
+    <Stage scene={scene} view={here.view} room={r} rafts={here.rafts} night={night} svgRef={art} calm={(QUIET.has(run.step) && ui.phase !== 'show') || run.step === 'see'} hits={hits} onHit={onHit} />
+    {run.step === 'yours' && <Stickers room={r} place={spot} list={player.stickers} change={onStickers} />}
     <Tap id="leave" label="Back to the island" className="round quiet leave" on={() => { hush(); log('leave'); onLeave() }}><Art html={icon.home} /></Tap>
     {run.step !== 'yours' && <div className="dots" aria-hidden="true">{PARTS.map((p, i) => <i key={p[0]} className={i <= part ? 'on' : ''} />)}</div>}
+    {r.tall && <Turn />}
     <Kislap on={() => hearAgain(ui.line, stop.current?.signal)} />
     {beside && <aside className="beside"><b>{besideHer.title}</b>{beside}</aside>}
     {ui.line && <div className="say" style={tray ? { visibility: 'hidden' } : undefined}><div>{ui.pics && <Art className="pics" html={ui.pics} />}<span>{ui.line}</span></div></div>}
@@ -354,8 +367,8 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
     {asks && <div className="cards">{cards.map((c, i) => {
       // A card looks the same, right or not yet, until the scene has played.
       const now = run.tried.at(-1) === i && ui.phase === 'show', missed = run.tried.includes(i) && i !== rightCard && !(now && !ui.mark), off = missed || (ui.phase === 'done' && i !== rightCard)
-      // Lying down, only the right card stays, with the go button below it.
-      if (!r.tall && ui.phase === 'done' && i !== rightCard) return null
+      // Only the right card stays, with the go button beside it or below it.
+      if (ui.phase === 'done' && i !== rightCard) return null
       return <Tap key={`${run.step}${i}`} id={`card-${i}`} label={c.label} disabled={ui.phase !== 'ask' || missed} on={() => void answer(i)}
         className={`card ${c.kind} ${off ? 'off' : ''} ${now ? 'picked' : ''} ${ui.hint && i === rightCard ? 'hint' : ''}`}>
         <Art html={c.html} />{ui.mark === 'right' && i === rightCard && <Mark kind="right" />}{missed && ui.phase !== 'done' && <Mark kind="notyet" />}</Tap>
@@ -365,24 +378,19 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
       <div className="tools"><Tap id="what" label="What if?" className="round quiet" on={() => { setTray(false); setWhat(true) }}><Art html={pic('guess')} /></Tap>
         <Tap id="friends" label="Add friends" className="round quiet" on={() => setTray(!tray)}><Art html={svg(at(50, 56, STICKERS.frog!(), 0.6))} /></Tap>
         <Tap id="go" label="I am done" className="round go" on={() => { setTray(false); if (telling) return next(); chatter((s) => speak(en.story, s, svg(shape.talk()))) }}><Art html={telling ? svg(shape.talk()) : icon.go} /></Tap></div>
-      {tray && <div className="tray">{Object.entries(STICKERS).map(([k, f]) => <Tap key={k} id={`add-${k}`} label={`Add ${k}`} on={() => { if (player.stickers.length < 8) { pressSound(); onStickers([...player.stickers, { k, ...freeSpot(box.current!, player.stickers, e), c: 0 }]) } setTray(false) }}><Art html={svg(at(50, 54, f(), 0.52))} /></Tap>)}</div>}
+      {tray && <div className="tray">{Object.entries(STICKERS).map(([k, f]) => <Tap key={k} id={`add-${k}`} label={`Add ${k}`} on={() => { if (player.stickers.length < 8) { pressSound(); onStickers([...player.stickers, { k, ...freeSpot(box.current!, player.stickers, r, spot), c: 0 }]) } setTray(false) }}><Art html={svg(at(50, 54, f(), 0.52))} /></Tap>)}</div>}
       {what && <div className="what" onPointerUp={(e) => { if (e.target === e.currentTarget) setWhat(false) }}>{level.whatIfs.map((w) => <Tap key={w.id} id={`if-${w.id}`} label={w.line} on={() => whatIf(w)}><Art html={w.id === 'dry' ? pic('in', 0) : w.id === 'wet' ? pic('in', 2) : bathPic()} /><span className="txt">{w.line}</span></Tap>)}</div>}
     </>}
     {ui.phase === 'tell' && <div className="acts"><Tap id="go" label="I said it" className="round go" on={() => void thank()}><Art html={svg(shape.talk())} /></Tap></div>}
     {ui.phase === 'done' && run.step !== 'yours' && <div className="acts">
       {run.step === 'see' && <Tap id="again" label="Watch again" className="round quiet" on={() => setTurn(turn + 1)}><Art html={icon.again} /></Tap>}
       <Tap id="go" label="Go on" className="round go" on={next}><Art html={icon.go} /></Tap></div>}
-    <Art className="turn" html={icon.phone} />
   </div>
 }
 
 type Box = [number, number, number, number]
-/** Places a new friend must never hide: the faucets, the cloud, the drum, her, and the two faces. */
-const KEEP: Box[] = [[500, 400, 220, 190], [880, 400, 220, 190], [540, 70, 340, 210], [640, 250, 320, 400], [865, 70, 140, 260], [250, 470, 360, 330], [1040, 370, 215, 220],
-  // The water that runs out of each faucet, with room for half a friend beside it.
-  [560, 590, 80, 170], [964, 590, 150, 170]]
 const inside = (x: number, y: number, [bx, by, w, h]: Box, m = 0) => x > bx - m && x < bx + w + m && y > by - m && y < by + h + m
-const seenBox = (W: number, H: number, e: Edge): Box => { const { box, scale: k } = camera(DRUM_VIEW, W, H, e), [x, y, w, h] = box.split(' ').map(Number) as Box; return [x + e.l / k + 40, y + e.t / k + 40, w - (e.l + e.r) / k - 80, h - (e.t + e.b) / k - 60] }
+const seenBox = ({ w: W, h: H, edge: e }: Room, p: DrumPlace): Box => { const { box, scale: k } = camera(p.view, W, H, e), [x, y, w, h] = box.split(' ').map(Number) as Box; return [x + e.l / k + 40, y + e.t / k + 40, w - (e.l + e.r) / k - 80, h - (e.t + e.b) / k - 60] }
 const hold = (p: { x: number; y: number }, [x, y, w, h]: Box) => ({ x: Math.min(x + w, Math.max(x, p.x)), y: Math.min(y + h, Math.max(y, p.y)) })
 /** Buttons, words and firefly slots: a friend must never hide under one of these. */
 const wallsOf = (root: Element) => [...root.querySelectorAll('.tap,.say,.slots')].filter((e) => !e.closest('.tray')).map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height] as Box })
@@ -392,32 +400,38 @@ function clear(root: Element, x: number, y: number): [number, number] {
   for (let r = 0; r < Math.max(W, H); r += 8) for (let i = 0; i < (r ? 24 : 1); i++) { const a = x + r * Math.cos((i * Math.PI) / 12), b = y + r * Math.sin((i * Math.PI) / 12); if (free(a, b)) return [a, b] }
   return [x, y]
 }
+/** Friends keep their place. Only when the phone turned and one would hide something, it steps aside. */
+const settle = (list: Sticker[], view: Box, place: DrumPlace) => { const keep = drumKeep(place), ok = (p: { x: number; y: number }) => !keep.some((b) => inside(p.x, p.y, b)); return list.map((s) => {
+  const p = hold(s, view); if (s.place === place.name || ok(p)) return p
+  for (let d = 20; d < 900; d += 20) for (let i = 0; i < 24; i++) { const q = { x: p.x + d * Math.cos((i * Math.PI) / 12), y: p.y + d * Math.sin((i * Math.PI) / 12) }; if (inside(q.x, q.y, view) && ok(q)) return q }
+  return p
+}) }
 /** Where a new friend appears: in sight, never under a button or the words, near the water, and apart from the others. */
-function freeSpot(root: HTMLElement, list: Sticker[], edge: Edge) {
-  const m = root.querySelector<SVGSVGElement>('svg.play')?.getScreenCTM()?.inverse(), W = root.clientWidth, H = root.clientHeight, view = seenBox(W, H, edge)
-  const walls = wallsOf(root), others = list.map((s) => hold(s, view))
+function freeSpot(root: HTMLElement, list: Sticker[], r: Room, place: DrumPlace) {
+  const m = root.querySelector<SVGSVGElement>('svg.play')?.getScreenCTM()?.inverse(), W = root.clientWidth, H = root.clientHeight, view = seenBox(r, place), keep = drumKeep(place)
+  const walls = wallsOf(root), others = settle(list, view, place)
   let best = { x: 800, y: 690 }, top = -Infinity
   // First with room for its whole body, and only if there is none, for its middle.
   if (m) for (const gap of [72 / m.a, 20]) { if (top > -Infinity) break; for (let y = 34; y < H - 30; y += 12) for (let x = 34; x < W - 30; x += 12) {
     if (walls.some((b) => inside(x, y, b, gap))) continue
-    const p = new DOMPoint(x, y).matrixTransform(m); if (!inside(p.x, p.y, view) || KEEP.some((b) => inside(p.x, p.y, b, 20))) continue
+    const p = new DOMPoint(x, y).matrixTransform(m); if (!inside(p.x, p.y, view) || keep.some((b) => inside(p.x, p.y, b, 20))) continue
     const room = Math.min(150, ...others.map((o) => Math.hypot(o.x - p.x, o.y - p.y))), score = room * 10 - Math.abs(p.x - 800) * 0.2 - Math.abs(p.y - 700)
     if (score > top) { top = score; best = { x: Math.round(p.x), y: Math.round(p.y) } }
   } }
   return best
 }
 /** Friends she places on her lagoon. Drag one, or touch it and then touch where it should go. Each touch changes its colour. */
-function Stickers({ view, edge, list, change }: { view: { w: number; h: number }; edge: Edge; list: Sticker[]; change: (s: Sticker[]) => void }) {
+function Stickers({ room: r, place, list, change }: { room: Room; place: DrumPlace; list: Sticker[]; change: (s: Sticker[]) => void }) {
   const ref = useRef<SVGSVGElement>(null), grab = useRef<{ i: number; id: number; moved: boolean; sx: number; sy: number } | null>(null)
   const [live, setLive] = useState<{ i: number; x: number; y: number } | null>(null), [sel, setSel] = useState<number | null>(null)
-  const { box } = camera(DRUM_VIEW, view.w, view.h, edge), sight = seenBox(view.w, view.h, edge)
+  const { box } = camera(place.view, r.w, r.h, r.edge), sight = seenBox(r, place), shown = settle(list, sight, place)
   const spot = (e: React.PointerEvent, drop = false) => { const m = ref.current?.getScreenCTM(), root = ref.current?.closest('.level'); if (!m || !root) return { x: 800, y: 700 }; const [x, y] = drop ? clear(root, e.clientX, e.clientY) : [e.clientX, e.clientY], q = new DOMPoint(x, y).matrixTransform(m.inverse()); return hold(q, sight) }
   return <svg ref={ref} viewBox={box} className="hits stickers" style={{ pointerEvents: 'none' }}>
-    {sel !== null && <rect x="-500" y="560" width="2700" height="600" fill="#fff" fillOpacity="0" style={{ pointerEvents: 'all' }} onPointerUp={(e) => { const q = spot(e, true), i = sel; setSel(null); change(list.map((s, j) => (j === i ? { ...s, ...q } : s))) }} />}
-    {list.map((s, i) => { const p = live?.i === i ? live : hold(s, sight); return <g key={i} data-id={`sticker-${i}`} className="sticker" transform={`translate(${p.x} ${p.y})`} style={{ pointerEvents: 'all', filter: s.c ? `hue-rotate(${s.c * 60}deg)` : undefined }}
+    {sel !== null && <rect x="-500" y="560" width="2700" height="600" fill="#fff" fillOpacity="0" style={{ pointerEvents: 'all' }} onPointerUp={(e) => { const q = spot(e, true), i = sel; setSel(null); change(list.map((s, j) => (j === i ? { ...s, ...q, place: place.name } : s))) }} />}
+    {list.map((s, i) => { const p = live?.i === i ? live : shown[i]!; return <g key={i} data-id={`sticker-${i}`} className="sticker" transform={`translate(${p.x} ${p.y})`} style={{ pointerEvents: 'all', filter: s.c ? `hue-rotate(${s.c * 60}deg)` : undefined }}
       onPointerDown={(e) => { if (grab.current) return; grab.current = { i, id: e.pointerId, moved: false, sx: e.clientX, sy: e.clientY }; e.currentTarget.setPointerCapture(e.pointerId) }}
       onPointerMove={(e) => { const g = grab.current; if (!g || g.id !== e.pointerId) return; if (g.moved || Math.hypot(e.clientX - g.sx, e.clientY - g.sy) > 14) { g.moved = true; setLive({ i, ...spot(e) }) } }}
-      onPointerUp={(e) => { const g = grab.current; if (!g || g.id !== e.pointerId) return; grab.current = null; if (g.moved) { const q = spot(e, true); setLive(null); change(list.map((x, j) => (j === i ? { ...x, ...q } : x))) } else { pressSound(); setSel(i); change(list.map((x, j) => (j === i ? { ...x, c: (x.c + 1) % 6 } : x))) } }}
+      onPointerUp={(e) => { const g = grab.current; if (!g || g.id !== e.pointerId) return; grab.current = null; if (g.moved) { const q = spot(e, true); setLive(null); change(list.map((x, j) => (j === i ? { ...x, ...q, place: place.name } : x))) } else { pressSound(); setSel(i); change(list.map((x, j) => (j === i ? { ...x, c: (x.c + 1) % 6 } : x))) } }}
       onPointerCancel={() => { grab.current = null; setLive(null) }}>
       {sel === i && <circle r="86" fill="none" stroke="#fff6c2" strokeWidth="8" strokeDasharray="16 12" />}<circle r="96" fill="#fff" fillOpacity="0" /><g className="always" dangerouslySetInnerHTML={{ __html: STICKERS[s.k]?.() ?? '' }} /></g> })}
   </svg>

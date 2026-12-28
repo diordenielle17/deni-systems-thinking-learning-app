@@ -1,6 +1,7 @@
 import { STEPS, type Grade, type Run } from '../flow/run'
 // Everything stays on this device. There is no server and no network call anywhere in the app.
 export const VERSION = 2
+export const VERSION_NAME = '0.3.0'
 export const KEY = 'kislap'
 export type PicId = 'gumamela' | 'duck' | 'carabao' | 'bangka'
 export const PICS: PicId[] = ['gumamela', 'duck', 'carabao', 'bangka']
@@ -10,8 +11,8 @@ export const COSTUMES: Costume[] = ['raincoat', 'farmer', 'firefly', 'frog']
 export interface Idea { level: string; key: string; own: boolean }
 export interface Result { level: string; at: number; grade: Grade; first: Record<string, boolean>; story: string; seed?: number }
 export interface Reminder { at: number; level: string; right: boolean; story: string }
-/** Things she placed on her own lagoon. `c` is the colour step. */
-export interface Sticker { k: string; x: number; y: number; c: number }
+/** Things she placed on her own lagoon. `c` is the colour step, `place` the shape of screen on which she put it there. */
+export interface Sticker { k: string; x: number; y: number; c: number; place?: string }
 export interface Hello { audio: string; ms: number }
 export interface Player {
   costume?: Costume
@@ -29,13 +30,29 @@ export interface Player {
   stories: string[]
   stickers: Sticker[]
 }
-export interface Report { at: number; version: string; level: string; step: string; actions: string[]; message: string }
+export interface Report { at: number; version: string; level: string; step: string; actions: string[]; message: string; /** The app repaired this by itself. */ fixed?: boolean }
+/** The newest ten problems, and the newest ten that the app repaired by itself. */
+export const keep = (r: Report[]): Report[] => { const last = (f: boolean) => r.filter((x) => !!x?.fixed === f).slice(-10); return [...last(false), ...last(true)] }
 export interface Save { v: number; sound: boolean; players: Partial<Record<PicId, Player>>; reports: Report[] }
 
 export const newPlayer = (now: number): Player => ({ lastSeen: now, plays: 0, done: [], ideas: [], results: [], reminders: [], stories: [], stickers: [] })
 export const empty = (): Save => ({ v: VERSION, sound: true, players: {}, reports: [] })
 
-const list = <T,>(x: unknown): T[] => (Array.isArray(x) ? (x as T[]) : [])
+let lost = 0
+const list = <T,>(x: unknown, ok: (v: unknown) => boolean = () => true): T[] => { if (!Array.isArray(x)) return []; const good = (x as T[]).filter(ok); lost += x.length - good.length; return good }
+/** A copy for repair never holds her photo or the sound of her name. */
+const bare = (raw: string) => raw.replace(/data:image[^"]*/g, '').replace(/"audio"\s*:\s*"[^"]*"?/g, '"audio":""')
+// One damaged line in a save must never break the app: it is left out, and everything else stays.
+const text = (x: unknown): x is string => typeof x === 'string', num = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x), thing = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x)
+const flows = (x: unknown): x is Run['did'] => thing(x) && num(x.in) && num(x.out)
+function game(x: unknown): Run | undefined {
+  if (!thing(x) || !num(x.seed) || !STEPS.includes(x.step as Run['step']) || x.step === 'home') return undefined
+  const r = x as unknown as Run, run: Run = { level: text(r.level) ? r.level : '3B', seed: r.seed, step: r.step, used: list(r.used, text), tried: list(r.tried, num), misses: thing(r.misses) ? r.misses : {}, ways: list(r.ways, text) }
+  if (flows(r.did)) run.did = r.did!
+  if (Array.isArray(r.trace) && r.trace.length && r.trace.every(num)) run.trace = r.trace
+  if (Array.isArray(r.open) && r.open.every((o) => Array.isArray(o) && o.length === 2 && o.every(num))) run.open = r.open
+  return run
+}
 export const isFace = (x: unknown): x is string => typeof x === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x) && x.length < 200_000
 
 export const isHello = (x: unknown): x is Hello => { const h = x as Hello | null; return !!h && typeof h === 'object' && typeof h.audio === 'string' && h.audio.length < 400_000 && /^[A-Za-z0-9+/=]+$/.test(h.audio) && typeof h.ms === 'number' && h.ms >= 200 && h.ms <= 4000 }
@@ -46,7 +63,7 @@ export function read(raw: string | null): { save: Save; trouble: boolean } {
   try {
     const d = JSON.parse(raw) as Partial<Save> | null
     if (!d || typeof d !== 'object') throw new Error('shape')
-    const save: Save = { ...empty(), sound: d.sound !== false, reports: list<Report>(d.reports).slice(-10) }
+    const save: Save = { ...empty(), sound: d.sound !== false, reports: keep(list<Report>(d.reports, thing)) }
     for (const id of PICS) {
       const p = d.players?.[id] as (Partial<Player> & { ways?: string[] }) | undefined
       if (!p || typeof p !== 'object') continue
@@ -54,11 +71,12 @@ export function read(raw: string | null): { save: Save; trouble: boolean } {
       if (p.costume && COSTUMES.includes(p.costume)) q.costume = p.costume
       if (isFace(p.face)) q.face = p.face
       if (isHello(p.hello)) q.hello = { audio: p.hello.audio, ms: p.hello.ms }
-      if (p.run && typeof p.run === 'object' && typeof p.run.seed === 'number' && STEPS.includes(p.run.step) && p.run.step !== 'home') q.run = { ...p.run, used: list(p.run.used), tried: list(p.run.tried), misses: p.run.misses ?? {}, ways: list(p.run.ways) }
+      const run = game(p.run); if (run) q.run = run
       q.plays = Number(p.plays) || 0
-      q.done = list(p.done); q.results = list(p.results); q.reminders = list(p.reminders); q.stories = list(p.stories); q.stickers = list<Sticker>(p.stickers).slice(0, 8)
+      q.done = list(p.done, text); q.stories = list(p.stories, text); q.reminders = list<Reminder>(p.reminders, thing)
+      q.results = list<Result>(p.results, thing).map((r) => ({ ...r, first: thing(r.first) ? r.first : {} })); q.stickers = list<Sticker>(p.stickers, (s) => thing(s) && text(s.k) && num(s.x) && num(s.y)).map((s) => ({ ...s, c: num(s.c) ? s.c : 0 })).slice(0, 8)
       // Version 1 kept ideas as a plain list of ways.
-      q.ideas = Array.isArray(p.ideas) ? p.ideas : list<string>(p.ways).map((key) => ({ level: '3B', key, own: true }))
+      q.ideas = Array.isArray(p.ideas) ? list<Idea>(p.ideas, (i) => thing(i) && text(i.level) && text(i.key)) : list<string>(p.ways, text).map((key) => ({ level: '3B', key, own: true }))
       save.players[id] = q
     }
     return { save, trouble: false }
@@ -73,9 +91,11 @@ export class Store {
     let raw: string | null = null
     try { raw = box ? box.getItem(KEY) : null } catch { this.box = null }
     if (!this.box) this.trouble = 'blocked'
+    lost = 0
     const r = read(raw)
+    if (lost && !r.trouble) try { this.box?.setItem(`${KEY}.damaged`, bare(raw!)) } catch { /* keep going */ }
     this.data = r.save
-    if (r.trouble) { this.trouble = 'damaged'; try { this.box?.setItem(`${KEY}.damaged`, raw!) } catch { /* keep going */ } }
+    if (r.trouble) { this.trouble = 'damaged'; try { this.box?.setItem(`${KEY}.damaged`, bare(raw!)) } catch { /* keep going */ } }
     let v = 0
     try { v = raw ? Number((JSON.parse(raw) as Save).v) || 0 : 0 } catch { /* already handled */ }
     if (raw && v > VERSION) try { this.box?.setItem(`${KEY}.newer`, raw) } catch { /* keep going */ }
@@ -92,7 +112,11 @@ export class Store {
     for (const k of [KEY, `${KEY}.damaged`, `${KEY}.newer`]) try { this.box?.removeItem(k) } catch { /* keep going */ }
   }
 }
+/** The very last way out: play without the save. It stays on the device untouched, for the next time the app opens. */
+let aside = false
+export const setAside = () => { aside = true }
 export function openStore(): Store {
+  if (aside) return new Store(null)
   let box: Storage | null = null
   try { box = window.localStorage; box.setItem(`${KEY}.test`, '1'); box.removeItem(`${KEY}.test`) } catch { try { box = window.localStorage; box.getItem(KEY) } catch { box = null } }
   try { void navigator.storage?.persist?.().catch(() => false) } catch { /* optional */ }

@@ -5,7 +5,7 @@ Rules most often broken
 - Stop after each build step and wait for a yes.
 - Lines for her: 8 words or fewer, one idea, "touch" and never "tap", "faucet". Every line lives in `src/words`.
 - Show first, mark second. Never a red X, points, streaks, timers or "wrong".
-- Everything must work from the pictures alone, with the sound off.
+- Everything must work from the pictures alone, with the sound off, with the phone upright and lying down.
 - When she thinks, decoration stops.
 - Touch areas at least 96 px. No double touch, long press or pinch.
 - Her photo, progress and voice stay on the device: never in code, logs, reports or tests. Use drawn faces in tests.

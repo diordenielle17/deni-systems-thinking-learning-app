@@ -40,6 +40,7 @@ export function Grown({ save, trouble, voice, level, version, current, onSound, 
     if (h === 'bad') return setSaid('This file could not be played. Please choose another sound file.')
     onHello(who, h); setSaid('Saved on this device. Touch "Play it" to hear it.')
   }
+  const fixed = save.reports.filter((r) => r.fixed)
   const copy = async () => {
     const text = JSON.stringify({ app: version, reports: save.reports }, null, 1)
     try { await navigator.clipboard.writeText(text); setReport('Copied. Paste it to me in our chat.') } catch { setReport(text) }
@@ -60,7 +61,8 @@ export function Grown({ save, trouble, voice, level, version, current, onSound, 
       <h2>{level.home.title}: 5 minutes, together</h2><ol>{level.home.steps.map((s) => <li key={s}>{s}</li>)}</ol>
       <h2>Ways she found</h2>{p.ideas.length ? <div className="ideas" style={{ padding: 0, justifyContent: 'flex-start' }}>{p.ideas.map((i) => <div key={i.level + i.key} className="idea"><Art html={wayPic(i.key)} />{i.key === level.secret && <span>Secret way</span>}{!i.own && <span>From a "What if" card</span>}</div>)}</div> : <p>None yet.</p>}</>}
     <h2>This device</h2><p>{SAVING[trouble]}</p><p>{voice === false ? 'There is no English voice on this device. Please read the words aloud for her.' : 'Kislap can speak on this device.'}</p>
-    <p><button type="button" onClick={() => onSound(!save.sound)}>{save.sound ? 'Turn sound off' : 'Turn sound on'}</button><button type="button" onClick={() => void copy()}>Copy problem report ({save.reports.length})</button></p>{report && <p style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{report}</p>}
+    <p><button type="button" onClick={() => onSound(!save.sound)}>{save.sound ? 'Turn sound off' : 'Turn sound on'}</button><button type="button" onClick={() => void copy()}>Copy problem report ({save.reports.length})</button></p>
+    <p data-id="repairs">{fixed.length ? `The app repaired itself ${fixed.length === 1 ? 'once' : `${fixed.length} times`}. The last time: ${fixed.at(-1)!.message}. Nothing was lost. If you see this often, please copy the problem report and paste it in our chat.` : 'The app checks itself while she plays. It has not had to repair anything.'}</p>{report && <p style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{report}</p>}
     <h2>Erase</h2><p>Erasing a player also deletes their photo and the sound of their name. This cannot be undone.</p>
     <p>{played.map((x) => <button key={x} type="button" className="risk" data-id={sure === x ? 'keep' : `erase-${x}`} onClick={() => setSure(sure === x ? null : x)}>{sure === x ? `Keep ${NAMES[x]}` : `Erase ${NAMES[x]}`}</button>)}
       <button type="button" className="risk" data-id={sure === 'all' ? 'keep' : 'erase-all'} onClick={() => setSure(sure === 'all' ? null : 'all')}>{sure === 'all' ? 'Keep everything' : 'Erase everything'}</button></p>

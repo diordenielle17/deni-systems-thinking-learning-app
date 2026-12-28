@@ -2,7 +2,8 @@
 import { begin, step, type State } from '../engine/sim'
 import type { Flows, Level } from '../levels/types'
 import type { Frame } from '../flow/replay'
-import { DRUM, slot, waterY } from '../art/scenes'
+import { DRUM, lines, slot, spots, waterY } from '../art/scenes'
+import { TALE_PLACES, type DrumPlace, type TalePlace } from '../art/places'
 import { item } from '../art/friends'
 import { cueSign } from '../art/words'
 import { at, many } from '../art/paint'
@@ -29,6 +30,7 @@ abstract class World {
     el.querySelectorAll<SVGElement>('[data-p]').forEach((e) => this.parts.set(e.dataset.p!, e))
   }
   protected p(n: string) { return this.parts.get(n)! }
+  protected spot(n: string, t: string) { this.el.querySelector(`[data-g="${n}"]`)?.setAttribute('transform', t) }
   on(c: string, v: boolean) { this.el.classList.toggle(c, v) }
   /** Restarts a short movement such as a hop or a wiggle. */
   play(part: string, c: 'hop' | 'wiggle' | 'pulse' | 'wave') { const e = this.parts.get(part); if (!e) return; e.classList.remove('hop', 'wiggle', 'pulse', 'wave'); void e.getBoundingClientRect(); e.classList.add(c) }
@@ -51,6 +53,20 @@ export class DrumWorld extends World {
     this.setLine([this.water]); this.paint()
     const loop = (t: number) => { if (this.dead) return; this.frame(t); this.raf = requestAnimationFrame(loop) }
     this.raf = requestAnimationFrame(loop)
+  }
+  /** The phone turned: everyone walks to their place for this shape of screen. The water and the game go on. */
+  arrange(p: DrumPlace) {
+    for (const [n, t] of Object.entries(spots(p))) this.spot(n, t)
+    const l = lines(p)
+    for (const n of ['left', 'right']) { this.p(`pipe-${n}`).setAttribute('d', l.pipe); this.p(`mouth-${n}`).setAttribute('d', l.mouth) }
+    for (const n of ['streamL', 'streamR'] as const) this.el.querySelectorAll(`.${n} path`).forEach((e) => e.setAttribute('d', l[n]))
+    for (const n of ['rain-1', 'rain-2'] as const) this.p(n).setAttribute('transform', `translate(${l[n]} 0)`)
+    for (const n of ['t-rain1', 't-rain2', 't-left', 't-right'] as const) {
+      const g = this.p(n), [x, y, deg] = l[n].tip
+      g.querySelectorAll<SVGPathElement>('g:first-child>path').forEach((e) => { e.setAttribute('d', l[n].d); if (g.classList.contains('there')) { e.style.strokeDasharray = ''; e.style.strokeDashoffset = '' } })
+      g.querySelector('.tip')!.setAttribute('transform', `translate(${x} ${y}) rotate(${deg})`)
+    }
+    this.el.dataset.place = p.name
   }
   /** Her own picture line: the way the duck went. */
   setLine(v: number[], spread = 60) {
@@ -129,18 +145,27 @@ export class DrumWorld extends World {
   destroy() { this.dead = true; cancelAnimationFrame(this.raf); flowing(0) }
 }
 
-const CUE = { in: [398, 450], out: [1206, 352] } as const, FROM = [430, 560] as const, TO = [1206, 530] as const
 export class StoryWorld extends World {
   count = 0
   private flows: Flows = { in: 1, out: 1 }
+  private cued = false
+  private place: TalePlace = TALE_PLACES[0]!
   constructor(el: SVGSVGElement, private id: string) { super(el) }
   private art() { return item[this.id]!() }
   fill(n: number) { this.count = n; this.redraw() }
+  /** The phone turned: the box stays, and the others walk to their place for this shape of screen. */
+  arrange(p: TalePlace) {
+    this.place = p; const [x, y, s] = p.kid
+    this.spot('source', `translate(${p.source[0]} ${p.source[1]})`); this.spot('kid', `translate(${x} ${y}) scale(${s})`)
+    if (this.cued) this.cue(this.flows)
+    this.el.dataset.place = p.name
+  }
   /** Two signs: how many come from the one who brings them, and how many she takes. */
   cue(f: Flows | null) {
-    if (f) this.flows = f
-    this.p('cue-in').innerHTML = f ? at(...CUE.in, cueSign(this.id, f.in, 'in'), 0.92) : ''
-    this.p('cue-out').innerHTML = f ? at(...CUE.out, cueSign(this.id, f.out, 'out'), 0.92) : ''
+    this.cued = !!f; if (f) this.flows = f
+    const p = this.place
+    this.p('cue-in').innerHTML = f ? at(...p.signIn, cueSign(this.id, f.in, 'in'), p.sign) : ''
+    this.p('cue-out').innerHTML = f ? at(...p.signOut, cueSign(this.id, f.out, 'out'), p.sign) : ''
   }
   private async fly(from: readonly [number, number], to: readonly [number, number], ms: number, signal?: AbortSignal) {
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.innerHTML = this.art(); this.p('flying').append(g)
@@ -148,9 +173,9 @@ export class StoryWorld extends World {
     g.remove()
   }
   /** One thing comes in. */
-  async bring(signal?: AbortSignal, ms = 480) { this.play('source', 'hop'); await this.fly(FROM, slot(this.count), ms, signal); if (signal?.aborted) return; press(); this.count++; this.redraw() }
+  async bring(signal?: AbortSignal, ms = 480) { this.play('source', 'hop'); await this.fly([430 + this.place.source[0], 560 + this.place.source[1]], slot(this.count), ms, signal); if (signal?.aborted) return; press(); this.count++; this.redraw() }
   /** One thing goes out, to her. */
-  async take(signal?: AbortSignal, ms = 480) { if (!this.count) return; const s = slot(this.count - 1); this.count--; this.redraw(); await this.fly(s, TO, ms, signal); if (signal?.aborted) return; note(370, 0, 0.2, 0.08); this.play('kid', 'hop') }
+  async take(signal?: AbortSignal, ms = 480) { if (!this.count) return; const s = slot(this.count - 1); this.count--; this.redraw(); await this.fly(s, [this.place.kid[0], this.place.kid[1] - 112], ms, signal); if (signal?.aborted) return; note(370, 0, 0.2, 0.08); this.play('kid', 'hop') }
   /** Each round, some things go in and then some go out. */
   async run(rounds: number, signal?: AbortSignal) {
     const ms = Math.min(480, 2100 / (this.flows.in + this.flows.out)) // many things move a little faster, so she never waits long

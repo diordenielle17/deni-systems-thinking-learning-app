@@ -8,12 +8,12 @@ import { EndScreen, IdeaBook, IslandMap, ReminderScreen } from '../screens/Islan
 import { Grown } from '../screens/Grown'
 import { LevelScreen } from '../screens/Level'
 import { Clothes, Face, Login } from '../screens/Start'
-import { empty, newPlayer, openStore, type PicId, type Player } from './save'
+import { empty, keep, newPlayer, openStore, VERSION_NAME, type PicId, type Player } from './save'
 import { setSound, sleep, wake } from './sound'
 import { offerUpdate } from './update'
 import { greet, hush, voiceReady } from './voice'
+import { repairs, watchSeen } from './guard'
 
-export const VERSION_NAME = '0.2.0'
 const level = ch3b
 type Screen = 'login' | 'clothes' | 'face' | 'remind' | 'map' | 'level' | 'end' | 'book' | 'grown'
 const seedNow = () => Math.random()
@@ -34,6 +34,9 @@ export function App() {
   const from = useRef<Screen>('login'), began = useRef(0), actions = useRef<string[]>([])
   const player = who ? store.data.players[who] : undefined
 
+  // The very first screen breaks again and again: then the rescue around the app takes over.
+  const stops = useRef(0), [fatal, setFatal] = useState<Error | null>(null); if (fatal) throw fatal
+
   const log = useCallback((s: string) => { actions.current = [...actions.current, s].slice(-20) }, [])
   const change = useCallback((id: PicId, f: (p: Player) => Player) => {
     store.write((d) => { d.players[id] = { ...f(d.players[id] ?? newPlayer(Date.now())), lastSeen: Date.now() } }); redraw((n) => n + 1)
@@ -50,17 +53,24 @@ export function App() {
     return () => { document.removeEventListener('visibilitychange', f); document.removeEventListener('contextmenu', no); document.removeEventListener('dragstart', no) }
   }, [who])
 
+  // What the guards repaired by themselves, for the grown-up's page. The newest ten.
+  useEffect(() => {
+    watchSeen()
+    repairs.tell = (message) => store.write((d) => { d.reports = keep([...d.reports, { at: Date.now(), version: VERSION_NAME, level: level.id, step: 'guard', actions: [], message, fixed: true }]) })
+  }, [store])
+
   // If something breaks, Kislap takes her back to the island. She never sees an error.
   const broke = useCallback((e: unknown) => {
     const step = (who && store.data.players[who]?.run?.step) || screen
     const message = String(e instanceof Error ? e.message : e).replace(/data:[^\s"')]+/g, '[picture]').slice(0, 200)
-    const again = store.data.reports.filter((r) => r.step === step && Date.now() - r.at < 10 * 60_000).length > 0
+    const again = store.data.reports.filter((r) => !r.fixed && r.step === step && Date.now() - r.at < 10 * 60_000).length > 0
     store.write((d) => {
-      d.reports = [...d.reports, { at: Date.now(), version: VERSION_NAME, level: level.id, step, actions: actions.current, message }].slice(-10)
+      d.reports = keep([...d.reports, { at: Date.now(), version: VERSION_NAME, level: level.id, step, actions: actions.current, message }])
       // The same place broke twice: start that level fresh so she is never stuck. Ideas and results stay.
       const p = who && d.players[who]; if (again && p) delete p.run
     })
-    hush(); setScreen(who && screen !== 'map' ? 'map' : 'login'); setBreaks((n) => n + 1)
+    if (!who && ++stops.current > 2) return setFatal(e instanceof Error ? e : new Error(message))
+    hush(); if (screen === 'map') setWho(null); setScreen(who && screen !== 'map' ? 'map' : 'login'); setBreaks((n) => n + 1)
   }, [screen, store, who])
   useEffect(() => {
     const f = (e: ErrorEvent) => { if (e.message?.includes('ResizeObserver')) return; broke(e.error ?? e.message) }, g = (e: PromiseRejectionEvent) => broke(e.reason)
@@ -73,7 +83,7 @@ export function App() {
     if (greeting) return
     wake(); const hello = store.data.players[id]?.hello
     if (hello) { setGreeting(id); await greet(hello); setGreeting(null) }
-    log(`login ${id}`); began.current = Date.now(); setLate(false); setWho(id)
+    log(`login ${id}`); stops.current = 0; began.current = Date.now(); setLate(false); setWho(id)
     const p = store.data.players[id] ?? newPlayer(Date.now()), b = comeBack(p, Date.now())
     setAsk(b.kind === 'ask' ? { seed: Math.floor(seedNow() * 2 ** 31), long: b.long } : null)
     change(id, (x) => { const rest = { ...x }; if (b.kind === 'restart') delete rest.run; return rest })

@@ -1,0 +1,25 @@
+// Shares out the screen. Every size on it comes from here, from one measured box, so nothing can disagree about the space.
+// Lying down: a column on the left, the words below, cards or buttons on the right.
+// Upright: Kislap and the words above, the picture in the middle, cards or buttons below.
+import type { Edge } from '../art/camera'
+
+export interface Want { cards?: boolean; tools?: boolean; words?: boolean }
+export interface Room { w: number; h: number; fit: number; tall: boolean; low: boolean; edge: Edge; css: Record<string, string> }
+const cl = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+
+/** `fit` is 1. The screen guard makes it smaller when something still does not fit. */
+export function room(w: number, h: number, want: Want = {}, fit = 1): Room {
+  const tall = h > w * 0.9 || (w < 480 && h > w * 0.7), low = !tall && h < 300, talks = want.words !== false
+  const px = (o: Record<string, number>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [`--${k}`, `${Math.round(v * 100) / 100}px`]))
+  const done = (edge: Edge, o: Record<string, number>): Room => ({ w, h, fit, tall, low, edge, css: { '--fit': `${fit}`, ...px({ cw: w / 100, ch: h / 100, l: edge.l, r: edge.r, t: edge.t, b: edge.b, ...o }) } })
+  if (tall) {
+    // A finger needs 96 px. Only a very short screen gets less.
+    const btn = cl(h * 0.165, 60, 96) * fit, home = Math.min(72, btn * 0.75), bar = btn + 14, say = talks ? cl(h * 0.1, 58, 120) * Math.min(1, fit + 0.1) : 0
+    const zone = want.cards ? cl(h * 0.24, 110, 250) * fit : btn + 20
+    return done({ l: 0, r: 0, t: bar + say + 6, b: zone + 4 }, { btn, home, bar, say, side: w, title: cl(h * 0.09, 40, 90) })
+  }
+  const btn = cl((h - 30) / 2, 56, 96) * fit, home = Math.min(72, btn * 0.75, Math.max(48, h - btn - 60)), l = btn + 18, say = talks ? cl(h * 0.2, 54, 118) * Math.min(1, fit + 0.1) : 0
+  // Three cards stand below each other. When the screen is too low for that, they stand side by side.
+  const card = cl(w * 0.135, 86, 126) * fit, side = want.cards ? (low ? 3 * card + 34 : cl(w * 0.27, 190, 330)) : want.tools && low ? 2 * btn + 32 : btn + 22
+  return done({ l, r: side, t: 4, b: say }, { btn, home, say, side, card, bar: 0, title: cl(h * 0.15, 34, 96) })
+}

@@ -1,10 +1,13 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { camera, NONE, type Edge, type Focus } from '../art/camera'
+import { useCallback, useMemo, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import { camera, type Focus } from '../art/camera'
+import type { Who } from '../art/places'
 import { kislap } from '../art/friends'
 import { lagoon, leaves } from '../art/scenes'
 import { note, wake } from './sound'
 import { again } from './voice'
-import type { HitId } from './hits'
+import type { Room } from './room'
+
+export type HitId = Who
 
 export const Art = ({ html, className }: { html: string; className?: string }) => <span className={className} dangerouslySetInnerHTML={{ __html: html }} />
 
@@ -36,38 +39,21 @@ function Hit({ id, label, box, on }: { id: string; label: string; box: number[];
   return <g className="hit" data-id={id} role="button" tabIndex={0} aria-label={label} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); on(id as HitId) } }} {...press}><rect x={x} y={y} width={w} height={h} rx="40" /></g>
 }
 
-export function useSize(ref: RefObject<HTMLElement | null>) {
-  const [s, set] = useState({ w: 780, h: 360 })
-  useLayoutEffect(() => {
-    const e = ref.current; if (!e) return
-    const read = () => set((o) => { const w = e.clientWidth || o.w, h = e.clientHeight || o.h; return o.w === w && o.h === h ? o : { w, h } })
-    read(); const ro = new ResizeObserver(read); ro.observe(e); return () => ro.disconnect()
-  }, [ref])
-  return s
-}
-/** Shares out the screen. Buttons, words and cards get their own strips, so nothing ever lies on the picture.
- *  Lying down: a column on the left, the words below, cards or buttons on the right. Upright: everything above and below. */
-export function room(w: number, h: number, wants: boolean, play = false) {
-  const tall = h > w * 0.95, low = h < 330, side = wants && !tall ? Math.min(330, Math.max(190, w * 0.27)) : 0, bottom = wants && tall ? Math.min(230, h * 0.26) : 0
-  const words = low ? 64 : h < 500 ? 74 : 118
-  const edge: Edge = tall ? { l: 0, r: 0, t: play ? 186 : 92, b: bottom + 118 + Math.min(118, h * 0.13) } : { l: low ? 104 : 114, r: side || (low ? 104 : 118), t: 4, b: words }
-  return { tall, side, bottom, edge }
-}
-
-export function Stage({ scene, focus, edge = NONE, night, hits, onHit, svgRef, raft = true, calm = false }: { scene: string; focus: Focus; edge?: Edge; night: number; hits?: [string, string, number, number, number, number][]; onHit?: (id: HitId) => void; svgRef: RefObject<SVGSVGElement | null>; raft?: boolean; calm?: boolean }) {
-  const box = useRef<HTMLDivElement>(null)
-  const { w, h } = useSize(box)
-  const view = camera(focus, w, h, edge).box
-  const back = useMemo(() => ({ __html: lagoon(raft) }), [raft])
+/** The class and sizes that every screen takes from its room. */
+export const shape = (r: Room, extra = '') => ({ className: `app ${r.tall ? 'tall' : 'flat'}${r.low ? ' low' : ''} ${extra}`, style: r.css as CSSProperties })
+export type Hits = [string, string, number, number, number, number][]
+export function Stage({ scene, view, room, night, rafts, hits, onHit, svgRef, calm = false }: { scene: string; view: Focus; room: Room; night: number; rafts?: readonly (readonly [number, number, number])[]; hits?: Hits; onHit?: (id: HitId) => void; svgRef?: RefObject<SVGSVGElement | null>; calm?: boolean }) {
+  const { box } = camera(view, room.w, room.h, room.edge)
+  const back = useMemo(() => ({ __html: lagoon(rafts, view.x - 60, view.x + view.w + 60) }), [rafts, view])
   const inner = useMemo(() => ({ __html: scene }), [scene])
   const front = useMemo(() => ({ __html: leaves }), [])
   const hit = useCallback((id: HitId) => onHit?.(id), [onHit])
-  return <div ref={box} className={`stage${calm ? ' calm' : ''}`} style={{ '--night': night } as React.CSSProperties}>
-    <svg viewBox={view} aria-hidden="true" dangerouslySetInnerHTML={back} />
+  return <div className={`stage${calm ? ' calm' : ''}`} style={{ '--night': night } as CSSProperties}>
+    <svg viewBox={box} aria-hidden="true" dangerouslySetInnerHTML={back} />
     <div className="veil" />
-    <svg ref={svgRef} viewBox={view} className="play" aria-hidden="true" dangerouslySetInnerHTML={inner} />
+    <svg ref={svgRef} viewBox={box} className="play" aria-hidden="true" dangerouslySetInnerHTML={inner} />
     <svg className="leaf l" viewBox="0 0 330 330" aria-hidden="true" dangerouslySetInnerHTML={front} /><svg className="leaf r" viewBox="0 0 330 330" aria-hidden="true" dangerouslySetInnerHTML={front} />
-    {hits && <svg viewBox={view} className="hits">{hits.map(([id, label, ...b]) => <Hit key={id} id={id} label={label} box={b} on={hit} />)}</svg>}
+    {hits && <svg viewBox={box} className="hits">{hits.map(([id, label, ...b]) => <Hit key={id} id={id} label={label} box={b} on={hit} />)}</svg>}
   </div>
 }
 export const pokeNote: Partial<Record<HitId, number>> = { duck: 880, cara: 196, flor: 698, kid: 587 }
@@ -84,8 +70,10 @@ export const icon = {
   camera: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M12 32H32L40 20H60L68 32H88V80H12Z" fill="none" stroke="currentColor" stroke-width="9" stroke-linejoin="round"/><circle cx="50" cy="55" r="15" fill="none" stroke="currentColor" stroke-width="9"/></svg>',
   people: '<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor"><circle cx="34" cy="34" r="16"/><path d="M8 84Q8 54 34 54Q60 54 60 84Z"/><circle cx="70" cy="40" r="12"/><path d="M66 84Q66 66 60 58Q92 50 92 84Z"/></g></svg>',
   book: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 28Q32 14 10 20V78Q32 72 50 86Q68 72 90 78V20Q68 14 50 28ZV86" fill="none" stroke="currentColor" stroke-width="9" stroke-linejoin="round"/></svg>',
-  phone: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M18 42A36 36 0 0 1 42 16" fill="none" stroke="#ef3358" stroke-width="6" stroke-linecap="round"/><path d="M8 40H28L17 54Z" fill="#ef3358"/><g class="turning"><rect x="33" y="20" width="34" height="60" rx="7" fill="#35b8c4" stroke="#1d1030" stroke-width="5"/><circle cx="50" cy="72" r="3" fill="#1d1030"/></g></svg>',
+  phone: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 44A38 38 0 0 1 40 12" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><path d="M4 40H26L14 56Z" fill="currentColor"/><rect x="36" y="24" width="38" height="64" rx="8" fill="none" stroke="currentColor" stroke-width="8"/></svg>',
 }
+/** A small sign in the top bar of an upright phone: she may turn it if she likes. Both ways work. */
+export const Turn = () => <Art className="turn" html={icon.phone} />
 /** Kislap sits in the corner and says the words. Touch Kislap to hear them again. */
 export const Kislap = ({ on }: { on: () => void }) => <Tap id="hear" label="Hear it again" className="round quiet hear" on={on}><Art html={`<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(48 50) scale(.66)">${kislap()}</g></svg>`} /><Art className="ear" html={icon.ear} /></Tap>
 /** Kislap waves from the corner: "look here". */

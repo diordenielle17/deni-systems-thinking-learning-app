@@ -10,5 +10,6 @@ export default defineConfig({
     { name: 'a54', use: size(780, 360) },
     { name: 'small', use: size(640, 320), testMatch: /play|wild|truth/ },
     { name: 'tab', use: size(1280, 800), testMatch: /play|wild|truth/ },
+    { name: 'up', use: size(390, 700), testMatch: /play|wild|truth/ },
   ],
 })
