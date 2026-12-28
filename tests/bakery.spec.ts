@@ -6,7 +6,8 @@ import * as crew from '../src/art/crew'
 import { en } from '../src/words/en'
 import { covered, expect, look, NOW, player, save, test, tight } from './kit'
 import { PLAY } from './hill-kit'
-import { enter, right } from './bakery-kit'
+import { solves } from '../src/flow/team'
+import { enter, right, seedFor } from './bakery-kit'
 
 // The same 13 screens as the other places: phones, tablets, and what is left when the browser's own bars take a part.
 const sizes = [[780, 360], [915, 412], [640, 320], [1024, 768], [1280, 800], [360, 780], [800, 1280], [800, 240], [660, 200], [740, 280], [390, 600], [360, 500], [600, 620]] as const
@@ -24,6 +25,10 @@ for (const [width, height] of sizes) test.describe(`${width} x ${height}`, () =>
   test(`what she knows, the map, the list and the idea book fit: ${width} x ${height}`, async ({ game }) => {
     await enter(game, 'know', 77, {}, { ideas: ch1.parts.concat('wood').map((key) => ({ level: '1', key, own: true })) }); await game.go(900); await look(game, 'know, first'); await game.until('done'); await look(game, 'know')
     await game.leave(); await look(game, 'map'); await game.touch('levels'); await look(game, 'levels'); await game.touch('stay'); await game.touch('book'); await look(game, 'book'); expect(await game.page.locator('.idea:not(.none)').count()).toBeGreaterThanOrEqual(3); game.clean()
+  })
+  for (const id of ch1.parts) test(`why it stopped fits, also when she took the ${id}: ${width} x ${height}`, async ({ game }) => {
+    await enter(game, 'lesson', seedFor((p) => solves(ch1, p.mission).includes(id)), { took: id }); await game.go(600); expect(await game.line()).toBe(ch1.was[id]); await look(game, 'why'); expect(await covered(game)).toEqual([]); await game.until('done'); await look(game, 'what it teaches')
+    expect((await game.saved()).reports, 'it fits without a repair').toEqual([]); game.clean()
   })
   test(`she comes back, and the question fits: ${width} x ${height}`, async ({ game }) => {
     await game.open(save({ duck: player({ done: ['3B', '4', '1'], stories: ch1.stories.filter((x) => x !== 'show'), lastSeen: NOW - 9 * 86400_000, results: [{ level: '1', at: NOW - 9 * 86400_000, grade: 'alone', first: {}, story: 'ride', seed: 4 }] }) })); await game.login(); await game.touch('no-photo')

@@ -3,7 +3,7 @@ import { pic } from './words'
 import type { Costume } from '../app/save'
 import type { Moment } from '../levels/types'
 import type { Focus } from './camera'
-import { at, CARD, halo, INK as k, many, P, star } from './paint'
+import { at, CARD, halo, INK as k, many, P, query, star } from './paint'
 import { boat, carabao, crab, duck, frog, item, kid, kislap } from './friends'
 import { gate, hillPic, sun } from './hill'
 import { link, way, type Line, type Pt } from './scenes'
@@ -79,6 +79,6 @@ export const ringScene = (story: string, start: Moment, costume: Costume, photo?
 /** Touch areas on the lanterns. In a row they are smaller, so they grow to a finger's size, but never over each other. */
 export const ringHits = (p: RingPlace, scale: number): [string, string, number, number, number, number][] => { const w = Math.min(p.row[0] - 4, LANTERN.w * p.row[2]), h = Math.max(LANTERN.h * p.row[2], 104 / scale); return [0, 1, 2, 3].map((i) => [`l${i}`, `Lantern ${i + 1}`, 800 + (i - 1.5) * p.row[0] - w / 2, 480 + p.row[1] - h / 2, w, h]) }
 /** What stands on an arrow that does not work: the closed gate, or an empty place that waits for a thing. */
-export const stopper = (what: 'gate' | 'gap' | string) => (what === 'gate' ? at(0, 48, gate('shut'), 0.58) : `<g transform="scale(.86)"><circle r="62" fill="#0b2f33" stroke="#fff6c2" stroke-width="7" stroke-dasharray="16 12"/>${what === 'gap' ? `<text y="24" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="70" fill="#ffd95e">?</text>` : at(0, 0, fitted(what), 0.6)}</g>`)
+export const stopper = (what: 'gate' | 'gap' | string) => (what === 'gate' ? at(0, 48, gate('shut'), 0.58) : `<g transform="scale(.86)"><circle r="62" fill="#0b2f33" stroke="#fff6c2" stroke-width="7" stroke-dasharray="16 12"/>${what === 'gap' ? `${query(1.2, '#ffd95e')}` : at(0, 0, fitted(what), 0.6)}</g>`)
 /** The picture word for "it goes back to the start": four dots and four arrows. */
 export const ringWord = (cut = false) => `<svg class="around" viewBox="0 0 120 100" aria-hidden="true">${[[24, 22], [96, 22], [96, 78], [24, 78]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="13" fill="${i ? '#ffd23f' : '#35c98d'}" stroke="${CARD.ink}" stroke-width="5"/>`).join('')}${[[60, 22, 0], [96, 50, 90], [60, 78, 180], [24, 50, 270]].map(([x, y, a], i) => (cut && i === 3 ? line('M14 40L34 60M34 40L14 60', 7, CARD.ink) : `<path transform="translate(${x} ${y}) rotate(${a}) scale(${i % 2 ? 0.44 : 0.72})" d="M-26 -9H2V-23L28 0L2 23V9H-26Z" fill="#ff9e2c" stroke="${CARD.ink}" stroke-width="6" stroke-linejoin="round"/>`)).join('')}</svg>`

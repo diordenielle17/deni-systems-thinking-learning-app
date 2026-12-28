@@ -4,7 +4,7 @@ import type { Costume } from '../app/save'
 import type { Focus } from './camera'
 import { carabao, crab, duck, flower, frog, hen, kid, kislap, parolSmall } from './friends'
 import { sun } from './hill'
-import { at, CARD, halo, INK as k, many, P, star } from './paint'
+import { at, CARD, halo, INK as k, many, P, query, star } from './paint'
 import { no } from './bakery'
 import { ball, bucket, drop, EYES, fitted, floor, foam, FRAME, glass, LANTERN, shine, wave } from './ring'
 import { link, way, type Line, type Pt } from './scenes'
@@ -112,7 +112,7 @@ export const HELP: Record<string, Draw> = {
 /** One lantern picture of a story, 280 wide and 200 high around 0, 0: something that happens there, or a thing on a plain ground. */
 export const crewArt = (story: string, id: string, costume: Costume = 'raincoat', photo?: string) => CREWS[story]?.[id]?.(costume, photo) ?? `${sky('#e6f4ee')}${HELP[id]!(costume, photo)}`
 const RING = `<circle r="62" fill="none" stroke="#fff6c2" stroke-width="7" stroke-dasharray="16 12"/>`
-const GAP = `<circle r="62" fill="#0b2f33"/><text y="24" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="70" fill="#ffd95e">?</text>${RING}`
+const GAP = `<circle r="62" fill="#0b2f33"/>${query(1.2, '#ffd95e')}${RING}`
 const card = (inner: string) => `<svg viewBox="-146 -106 292 212" aria-hidden="true"><g clip-path="url(#pic280)">${inner}</g><rect x="-140" y="-100" width="280" height="200" rx="24" fill="none" stroke="${k}" stroke-width="7"/></svg>`
 /** The same picture on a card or beside the words. */
 export const crewPic = (story: string, id: string, costume: Costume = 'raincoat', photo?: string) => card(crewArt(story, id, costume, photo))
@@ -122,7 +122,7 @@ const OUT = '<rect x="-140" y="-100" width="280" height="200" fill="#0b2f33" opa
 /** The light of this lantern is out: it has stopped. */
 export const crewDark = (story: string, id: string, costume: Costume = 'raincoat', photo?: string, lack = false) => card(stillArt(story, id, costume, photo, lack) + OUT)
 /** "What will stop too?": a lantern whose light is out, and nobody knows yet which one. */
-export const crewStops = card(`<rect x="-140" y="-100" width="280" height="200" fill="#1b4650"/><text y="46" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="130" fill="#fff6c2">?</text>`)
+export const crewStops = card(`<rect x="-140" y="-100" width="280" height="200" fill="#1b4650"/>${query(2.2, '#fff6c2')}`)
 /** "What is missing?": the same empty place as between the lanterns. */
 export const crewGap = `<svg viewBox="-70 -70 140 140" aria-hidden="true">${GAP}</svg>`
 

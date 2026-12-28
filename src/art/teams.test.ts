@@ -2,8 +2,8 @@
 import { describe, expect, it } from 'vitest'
 import { ch1 } from '../levels/ch1'
 import { crews } from '../levels/crews'
-import { ARROWS, arrowLine, BAKERY_PLACES, bakeryHits, DISC, partArt, PARTS, SIZE, type PartId } from './bakery'
-import { CREW_PLACES, CREW_SIZE, crewArt, crewHits, crewLine, crewScene, crewSign } from './crew'
+import { ARROWS, arrowLine, BAKERY_PLACES, bakeryHits, DISC, partArt, PARTS, SIZE, stopsPic, type PartId } from './bakery'
+import { CREW_PLACES, CREW_SIZE, crewArt, crewGap, crewHits, crewLine, crewScene, crewSign, crewStops } from './crew'
 import { LANTERN } from './ring'
 import { ARROW } from './scenes'
 
@@ -11,6 +11,7 @@ type Pt = readonly [number, number]
 const steps = ([a, b]: readonly Pt[]) => Array.from({ length: 41 }, (_, j): Pt => [a![0] + ((b![0] - a![0]) * j) / 40, a![1] + ((b![1] - a![1]) * j) / 40])
 const long = ([a, b]: readonly Pt[]) => Math.hypot(b![0] - a![0], b![1] - a![1])
 
+it('no letter or sign is typed in a picture: Kislap reads only the words', () => { for (const h of [stopsPic, crewStops, crewGap, crewSign('ride', 'gap'), ...Object.values(crews).map((c) => crewScene(c.id, [...c.chain, ...c.free].map((m) => m.id), 'raincoat'))]) expect(h).not.toContain('<text') })
 it('there is an arrow for everything a thing needs, and no other', () => { expect(ARROWS.map(([a, b]) => `${b}<${a}`).sort()).toEqual(Object.entries(ch1.web).flatMap(([id, needs]) => needs.map((n) => `${id}<${n}`)).sort()) })
 describe.each(BAKERY_PLACES.map((p) => [p.name, p] as const))('the bakery: %s', (_, p) => {
   it('the arrows are straight, long enough to read, and touch no picture and no other arrow', () => {

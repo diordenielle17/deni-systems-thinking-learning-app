@@ -210,6 +210,7 @@ html,body,#root{height:100%;margin:0;overflow:hidden;background:var(--deep);colo
 .pad{display:grid;grid-template-columns:repeat(5,60px);gap:8px;margin-top:10px}.pad button{margin:0;padding:0}
 .rescue{display:grid;place-items:center}
 /* A narrow phone lying down: beside the slots there is room for the picture of what happens, not for the small circle too. */
+@media (max-width:700px){.flat:not(.low) .say>div:has(.chain){padding:4px 10px;gap:8px}}
 @media (max-width:700px){.say .pics:has(.chain:nth-child(3)) svg:nth-child(2):nth-last-child(3){display:none}.say .pics:has(svg:nth-child(5)) svg:not(.chain){height:min(calc((var(--say) - 24px)*.52),60px)}}
 @media (orientation:landscape) and (max-width:700px){.flat:not(.low):has(>.slots) .say .pics:has(svg:nth-child(2)) .around{display:none}}
 @media (prefers-reduced-motion:reduce){.bob,.wing,.go,.point.on,.pick.hint,.card.hint,.stop.done.fresh>span{animation:none}.flow,.splash{animation-duration:2.4s}}

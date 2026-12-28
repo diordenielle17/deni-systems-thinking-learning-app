@@ -3,7 +3,7 @@
 import type { Costume } from '../app/save'
 import type { Focus } from './camera'
 import { carabao, hen, item, kid, kislap, oven, parolSmall } from './friends'
-import { at, CARD, halo, INK as k, many, P } from './paint'
+import { at, CARD, halo, INK as k, many, P, query } from './paint'
 import { link, way, type Line, type Pt } from './scenes'
 
 const line = (d: string, w = 6, c = k) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`
@@ -32,12 +32,12 @@ const paper = (lit: boolean) => `<path d="${round(DISC)}" fill="${lit ? 'url(#g-
 /** The dark cross of "no rain": this is not there. */
 export const no = `<path d="M34 34L76 76M76 34L34 76" stroke="#fffdf2" stroke-width="30" stroke-linecap="round"/><path d="M34 34L76 76M76 34L34 76" stroke="${CARD.ink}" stroke-width="15" stroke-linecap="round"/>`
 /** A covered lantern: who is it? */
-const lid = `<path d="${round(DISC)}" fill="url(#g-ube)" stroke="${k}" stroke-width="6"/><path d="${round(DISC - 11)}" fill="none" stroke="${k}" stroke-width="3" opacity=".5"/><text y="33" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="96" fill="#fff6c2" stroke="${k}" stroke-width="9" paint-order="stroke" stroke-linejoin="round">?</text>`
+const lid = `<path d="${round(DISC)}" fill="url(#g-ube)" stroke="${k}" stroke-width="6"/><path d="${round(DISC - 11)}" fill="none" stroke="${k}" stroke-width="3" opacity=".5"/>${query(1.6, '#fff6c2', 5)}`
 const small = (s: string) => `<svg viewBox="-104 -104 208 208" aria-hidden="true">${s}</svg>`
 /** On a card or beside the words: a part that works, one that has stopped, and one that is not there. */
 export const partPic = (id: string) => small(paper(true) + partArt(id))
 export const stoppedPic = (id: string) => small(paper(false) + partArt(id, false))
-const ASK = `<text y="36" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="104" fill="#fff6c2">?</text>`
+const ASK = `${query(1.75, '#fff6c2')}`
 /** "What will stop too?": a lantern whose light is out, and nobody knows yet which one. */
 export const stopsPic = small(paper(false) + ASK)
 const missing = (id: string) => dots + `<g opacity=".55">${partArt(id)}</g>` + no

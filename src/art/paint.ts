@@ -17,6 +17,8 @@ export const star = (cx: number, cy: number, R: number, r: number, n = 5, rot = 
   for (let i = 0; i < n * 2; i++) { const a = ((rot + (i * 180) / n) * Math.PI) / 180, q = i % 2 ? r : R; s += `${i ? 'L' : 'M'}${(cx + q * Math.cos(a)).toFixed(1)} ${(cy + q * Math.sin(a)).toFixed(1)}` }
   return `${s}Z`
 }
+/** A question mark, drawn around the middle. Never typed: a typed one is read together with the words, and depends on the font. */
+export const query = (size: number, color: string, edge = 0) => { const one = (c: string, more: number) => `<path d="M40 33Q42 22 52 23Q63 26 58 36Q50 40 50 47" fill="none" stroke="${c}" stroke-width="${7.5 + more}" stroke-linecap="round"/><circle cx="50" cy="60" r="${4.8 + more / 2}" fill="${c}"/>`; return `<g transform="scale(${size}) translate(-50.5 -42)">${edge ? one(INK, edge) : ''}${one(color, 0)}</g>` }
 export const at = (x: number, y: number, s: string, k = 1, extra = '') => `<g transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}${extra}">${s}</g>`
 export const many = (n: number, f: (i: number) => string) => Array.from({ length: n }, (_, i) => f(i)).join('')
 /** Shared colours, drawn once for the whole app. */
