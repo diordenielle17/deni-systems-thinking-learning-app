@@ -215,3 +215,7 @@ The second place. The design is in `docs/superpowers/specs/2026-12-28-goat-hill-
 - The check mark covered Goat. Goat on the far hill and the cloud did not answer a touch. A "What if" card did nothing while a day passed. An idea from a card counted as her own after 20 seconds. Wings on cards moved while she thinks. On an upright phone the goat's island ran over the edge of the map.
 - "Let the grass grow. Close the gate!" was not true, because the grass grows with an open gate too. Now: "Can we keep Goat out? Close the gate!"
 - Left as it is, on purpose: the picture word for "find 3 ways to stop the circle" is the four dots with an X. She has met it three times by then.
+- Final check of this version (9b9b56c): 132 engine, word and save tests pass. Of 1,333 browser tests (four screen shapes, with 1,000 random touches on every step of both places) 1,331 passed in the full run. The other two were one test at two sizes that used the numbers of a later play; it was corrected and passes at all four sizes. 60 frames per second in both places with the processor slowed 4 times. Two whole plays of Goat hill in real time, upright and lying down, inside a page like the private one: no problems. The private page has this version.
+- Never tried: a real A54 or tablet, a real camera photo, a real child.
+
+Next: the grown-up plays Goat hill. Wait for a yes, then build the Bakery ("No hen, no eggs, so no cookies.").
