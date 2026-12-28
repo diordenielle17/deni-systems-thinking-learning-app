@@ -171,6 +171,7 @@ Superpowers works in this project. A separate reviewer looked for ways she could
 The grown-up asked for the Unreal Engine plugin and Blender MCP. Both need the program open on a computer, and none was connected, so neither was added.
 - Unreal: advised against. Unreal 5 has no built-in way to make a web app.
 - Blender itself runs in the cloud session without MCP (the official `bpy` package). One sample picture was made and shown. Nothing of it is in the project.
-- Open question to the grown-up: keep the drawn art in the lessons, and use Blender only for special pictures (icon, "You did it!") after she has played?
+- Decided by the grown-up (yes, 28 Dec 2026): the lessons keep the drawn art. Blender is only for special pictures (icon, "You did it!"), and only after she has played. Show each picture to the grown-up before it goes into the app.
+- To get Blender in a cloud session: `pip install --only-binary=:all: bpy==5.3.1` in a separate folder, never in this project.
 
 Next: the grown-up plays one round and goes back a level, then step 3 (she plays, the grown-up watches). No new levels before that and a yes.
