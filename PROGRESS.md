@@ -234,4 +234,6 @@ A child-style review found 15 points; none stopped the play. `tests/child6.spec.
 - Found by the full run after that: on Goat hill the sentence for the secret way hung 7 px over the edge at the A54's own size (`hill.spec.ts` now says every way at 13 sizes). A narrow phone lying down leaves out the small circle picture there. Back, Menu and the level bar always answer, also right after a sheet closed.
 - Left as it is, on purpose: the streams disappear at "Why did it stay the same?", because they would show the answer. "No photo" deletes her last photo at once (privacy). Clothes, photo, name or ideas opened from the menu bring her back to the start of the same step, not to the same second.
 
+Checks on 0.6.0 (28 Dec 2026): 143 unit tests; 1,317 screen tests, one failure (Back lying on a reopened level list), fixed; then the 343 tests that use menus or random touches again on the final build, all passed; both games played at normal speed inside the strict page frame, upright and lying down, no problems. The private page was updated with it and may now ask for the camera. Never tried here: a real A54, a real tablet, a real camera.
+
 Next: the grown-up and the child try 0.6.0. Wait for a yes, then build the Bakery ("No hen, no eggs, so no cookies.").
