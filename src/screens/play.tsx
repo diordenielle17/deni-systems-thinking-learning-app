@@ -12,7 +12,7 @@ import type { Room } from '../app/room'
 import type { Player, Sticker } from '../app/save'
 import { press as pressSound } from '../app/sound'
 import { Art, hearAgain, icon, Kislap, Mark, shape as frame, Stage, Tap, Turn, useReady, wave, type HitId, type Hits } from '../app/ui'
-import { greet, hush, say, settled } from '../app/voice'
+import { call, hush, say, settled } from '../app/voice'
 import type { AnyLevel } from '../levels/types'
 import { move, stops, type Move, type Run } from '../flow/run'
 import { besideHer, en } from '../words/en'
@@ -37,8 +37,8 @@ export function usePlay({ level, player, run, onRun, onLeave, log }: Pick<LevelP
   const shower = useCallback((sig: AbortSignal) => (p: Partial<Ui>) => { if (!sig.aborted) setUi((u) => ({ ...u, ...p })) }, [])
   const speak = useCallback(async (line: string, sig: AbortSignal, pics = '') => { await settled(); if (sig.aborted) return; shower(sig)({ line, pics }); await say(line, sig) }, [shower])
   /** Her name and then the praise, for the big moments only. Never while a question waits: calling her would break her thinking. */
-  const [hello] = useState(player.hello)
-  const cheer = useCallback(async (line: string, sig: AbortSignal, pics = '') => { await settled(); if (sig.aborted) return; shower(sig)({ line, pics }); if (hello) await greet(hello, sig); await speak(line, sig, pics) }, [hello, shower, speak])
+  const [me] = useState(player)
+  const cheer = useCallback(async (line: string, sig: AbortSignal, pics = '') => { await settled(); if (sig.aborted) return; shower(sig)({ line, pics }); await call(me, sig); await speak(line, sig, pics) }, [me, shower, speak])
   /** Small talk that anything newer may stop: hints, praise, and then the question or the goal again. */
   const chatter = useCallback((f: (sig: AbortSignal) => Promise<unknown>) => {
     const sig = stop.current?.signal; if (!sig || sig.aborted) return
@@ -81,7 +81,7 @@ export function PlayScreen({ box, art, room: r, here, scene, land, hits, calm, n
   return <div ref={box} {...frame(r, `level ${ui.phase === 'ask' ? 'asking' : ui.phase === 'done' ? 'done' : ''}`)} data-step={run.step} data-phase={ui.phase} data-place={here.name} data-level={level.id}>
     <Stage scene={scene} view={here.view} room={r} rafts={here.rafts} land={land} night={night} svgRef={art} calm={calm} hits={hits} onHit={onHit} />
     {over}
-    <LevelBar level={level} stops={stops(player.done.includes(level.id), run)} room={r} onJump={(to) => { hush(); log(`level ${to + 1}`); onJump(to) }} out={{ label: 'Back to the island', art: icon.home, line: en.toIsland, on: () => { hush(); log('leave'); onLeave() } }} />
+    <LevelBar level={level} stops={stops(player.done.includes(level.id), run)} player={player} onJump={(to) => { hush(); log(`level ${to + 1}`); onJump(to) }} island={() => { hush(); log('leave'); onLeave() }} />
     {r.tall && <Turn />}
     <Kislap on={() => hearAgain(ui.line, signal())} />
     {beside && <aside className="beside"><b>{besideHer.title}</b>{beside}</aside>}

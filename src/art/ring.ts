@@ -48,7 +48,7 @@ export const momentArt = (story: string, m: Moment, costume: Costume = 'raincoat
 /** The same picture on a card or beside the words. */
 export const momentPic = (story: string, m: Moment, costume: Costume = 'raincoat', photo?: string, shut = false) => `<svg viewBox="-146 -106 292 212" aria-hidden="true"><g clip-path="url(#pic280)">${momentArt(story, m, costume, photo, shut)}</g><rect x="-140" y="-100" width="280" height="200" rx="24" fill="none" stroke="${k}" stroke-width="7"/></svg>`
 /** A way to stop the circle: where it stands still, and what does it: the closed gate, no rain, or a lot of rain. */
-export const stopPic = (key: string) => momentPic('hill', Number(key) as Moment, 'raincoat', undefined, key === '1' || key === '3') + (key === '0' ? pic('in', 2) : key === '2' ? pic('in', 0) : '')
+export const stopPic = (key: string) => momentPic('hill', Number(key) as Moment, 'raincoat', undefined, key === '1' || key === '3') + (key === '0' ? pic('rain', 2) : key === '2' ? pic('rain', 0) : '')
 export const gatePic = (shut: boolean) => `<svg viewBox="-96 -184 192 192" aria-hidden="true">${gate(shut ? 'shut' : 'open')}</svg>`
 export const sunPic = `<svg viewBox="-92 -92 184 184" aria-hidden="true">${sun()}</svg>`
 

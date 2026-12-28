@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
-import { empty, KEY, keep, newPlayer, read, Store, VERSION } from './save'
+import { cleanName, empty, KEY, keep, LONGEST_NAME, newPlayer, read, Store, VERSION } from './save'
 const box = (init: Record<string, string> = {}) => { const m = new Map(Object.entries(init)); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k), m } }
 describe('saving', () => {
   it('keeps players apart', () => {
@@ -26,6 +26,11 @@ describe('saving', () => {
   it('refuses a face that is not a small picture', () => {
     const d = empty(); d.players.duck = { ...newPlayer(1), face: '"><script>' }
     expect(read(JSON.stringify(d)).save.players.duck?.face).toBeUndefined()
+  })
+  it('keeps a name, tidies it, and knows a player who was never asked', () => {
+    const d = empty(); d.players.duck = { ...newPlayer(1), name: '  Ana \n  Maria\u200b ' }; d.players.bangka = { ...newPlayer(1), name: 7 as unknown as string }; d.players.carabao = newPlayer(1); d.players.gumamela = { ...newPlayer(1), name: '' }
+    const { save } = read(JSON.stringify(d)); expect(save.players.duck?.name).toBe('Ana Maria'); expect(save.players.bangka?.name).toBeUndefined(); expect(save.players.carabao?.name).toBeUndefined(); expect(save.players.gumamela?.name, 'skipped is not the same as never asked').toBe('')
+    expect([...cleanName('ñ'.repeat(40))]).toHaveLength(LONGEST_NAME); expect(cleanName('Niña-Joy')).toBe('Niña-Joy')
   })
   it('keeps the sound of her name, and refuses anything that is not a short sound', () => {
     const get = (hello: unknown) => read(JSON.stringify({ ...empty(), players: { duck: { ...newPlayer(1), hello } } })).save.players.duck!.hello

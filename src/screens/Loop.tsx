@@ -36,7 +36,7 @@ export function LoopScreen(props: LevelProps<LoopLevel>) {
   const why = useMemo(() => askCause(plan.mission, run.seed), [plan.mission, run.seed])
   const asks = question(level, run) !== null
   const beside = run.step === 'tell' ? besideHer.loop.tell : run.step === 'lesson' ? besideHer.loop.lesson : ''
-  const r = useRoom(box, { cards: asks || !!beside, tools: run.step === 'yours' })
+  const r = useRoom(box, { cards: asks || !!beside, tools: run.step === 'yours', levels: true })
   const meadow = best(HILL_PLACES, r.w, r.h, r.edge), circle = best(RING_PLACES, r.w, r.h, r.edge), here = isHill ? meadow : circle
   const land = useMemo(() => (isHill ? hillLand(meadow) : ''), [isHill, meadow])
 
@@ -289,7 +289,7 @@ export function LoopScreen(props: LevelProps<LoopLevel>) {
   const joining = run.step === 'see' && ui.phase === 'play'
   return <PlayScreen {...{ box, art, room: r, here, scene, land, hits, night, talk, level, player, run, beside, cards, onHit, onJump, onLeave, log }} calm={QUIET.has(run.step) && ui.phase !== 'show'} right={question(level, run)?.right} onAnswer={(i) => void answer(i)} onThank={thank} replay={run.step === 'see'}
     over={joining && <Join room={r} place={circle} onStart={() => { touched.current++; pressSound() }} onJoin={() => { if (joined.current) return; touched.current++; log('join'); joined.current = true }} />}>
-    {run.step === 'yours' && <Playground {...{ level, talk, ways: run.ways, telling }} whatIf={(w) => void whatIf(w)} open={what} setOpen={setWhat} picture={(id) => (id === 'dry' ? pic('in', 0) : id === 'wet' ? pic('in', 2) : gatePic(true))} />}
+    {run.step === 'yours' && <Playground {...{ level, talk, ways: run.ways, telling }} whatIf={(w) => void whatIf(w)} open={what} setOpen={setWhat} picture={(id) => (id === 'dry' ? pic('rain', 0) : id === 'wet' ? pic('rain', 2) : gatePic(true))} />}
   </PlayScreen>
 }
 

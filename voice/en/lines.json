@@ -23,6 +23,24 @@
   "voice": "dea76126",
   "sha256": "3b4cfb10d7af0ebfc0a834d6098b35b32d33a164bdc00001b8ad7c997878b195"
  },
+ "The camera is sleeping. Pick a picture!": {
+  "file": "the-camera-is-sleeping-pick-a-picture.mp3",
+  "ms": 2382,
+  "voice": "dea76126",
+  "sha256": "c564b615224788811fe37b622bd26f17c12bcb04e58c99ec3763505f52e1cbaa"
+ },
+ "What is your name?": {
+  "file": "what-is-your-name.mp3",
+  "ms": 933,
+  "voice": "dea76126",
+  "sha256": "49ccddddbe67d7f8e93e750ca1317403ca2e980dee3749b95ddc56fe1c3e6e41"
+ },
+ "What do you want to do?": {
+  "file": "what-do-you-want-to-do.mp3",
+  "ms": 1139,
+  "voice": "dea76126",
+  "sha256": "8513423526d7092b793eb915523a3423ed92266b230baa06cd9382db31087e71"
+ },
  "Move your face. Then touch the check.": {
   "file": "move-your-face-then-touch-the-check.mp3",
   "ms": 2301,

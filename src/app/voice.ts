@@ -101,6 +101,18 @@ export async function greet(h: { audio: string; ms: number }, signal?: AbortSign
   hush(); if (signal?.aborted || !soundOn() || !playClip(h.audio)) return
   signal?.addEventListener('abort', stopClip, { once: true }); await wait(h.ms + 150, signal); signal?.removeEventListener('abort', stopClip)
 }
+/** Calls her by the name that was typed. Only a voice that lives on this device may say it, so her name never leaves it. */
+export async function callName(name: string, signal?: AbortSignal) {
+  if (held()) await free(signal)
+  hush(); const voice = soundOn() ? findVoice() : null; if (signal?.aborted || !voice) return
+  const quiet = () => { try { synth()?.cancel() } catch { /* fine */ } }, end = new AbortController(), stop = () => end.abort()
+  signal?.addEventListener('abort', stop, { once: true })
+  try { const u = new SpeechSynthesisUtterance(`${name}!`); u.voice = voice; u.lang = voice.lang; u.rate = 0.9; u.pitch = 1.15; u.onend = stop; u.onerror = stop; synth()!.speak(u) } catch { stop() }
+  // The clock ends it if the phone never says that it is done.
+  await wait(2600, end.signal); signal?.removeEventListener('abort', stop); if (!end.signal.aborted || signal?.aborted) quiet()
+}
+/** Her name, in the best way there is: the sound that a grown-up chose, or the voice of the phone. */
+export const call = (p: { hello?: { audio: string; ms: number }; name?: string }, signal?: AbortSignal) => (p.hello ? greet(p.hello, signal) : p.name ? callName(p.name, signal) : Promise.resolve())
 let extra: Promise<void> | null = null
 /** Done when a line she asked to hear again has ended. The story waits for this before its next line. */
 export const settled = async () => { while (extra) await extra }

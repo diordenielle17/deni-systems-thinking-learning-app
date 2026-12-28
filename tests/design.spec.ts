@@ -25,7 +25,7 @@ for (const [width, height] of [[780, 360], [740, 320], [667, 375], [844, 390], [
     all.forEach((p, i) => all.slice(i + 1).forEach((q) => { const gap = Math.max(Math.max(p.b.left, q.b.left) - Math.min(p.b.right, q.b.right), Math.max(p.b.top, q.b.top) - Math.min(p.b.bottom, q.b.bottom)); if (gap < 7.5) bad.push(`${p.id} and ${q.id}: ${Math.round(gap)} px`) }))
     return bad
   })
-  expect(await close(), 'log-in').toEqual([]); await game.touch('pic-carabao'); expect(await close(), 'clothes').toEqual([]); game.clean()
+  expect(await close(), 'log-in').toEqual([]); await game.touch('pic-carabao'); expect(await close(), 'name').toEqual([]); await game.touch('name-ok'); expect(await close(), 'clothes').toEqual([]); await game.touch('wear-frog'); expect(await close(), 'photo').toEqual([]); game.clean()
 })
 
 test('the camera hole of a phone never sits on a button', async ({ game }) => {

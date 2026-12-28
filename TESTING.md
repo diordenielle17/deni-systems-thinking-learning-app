@@ -3,8 +3,9 @@ Do this yourself, without her, before she plays. Write down what is not right.
 
 1. Open the app and touch Kislap in the corner. Does Kislap speak? Is there a note about a missing voice? If yes, read the words aloud for her.
 2. Play one question with the phone upright and one lying down, and turn it in the middle of the faucet game. Is everything on the screen both ways? Does the water stay as it was?
-3. Touch a picture, pick clothes, take a photo. Is your face inside the circle? Do plus and minus work? Is the camera light off afterwards?
-4. Touch the glowing drum. Does Kislap's voice sound clear and slow enough? Is the water sound soft?
+3. Open the link in Chrome, not in the Claude app: only Chrome may use the camera there. Touch a picture, type a name, pick clothes, touch Selfie and allow the camera. The page may start again once; then touch Selfie again. Is your face inside the circle? Do plus and minus work? Is the camera light off afterwards? Does Gallery open your pictures? Is the name under your picture the next time?
+   Touch Menu: try My clothes and My photo, and come back. Does the keyboard leave the name box in sight, upright and lying down?
+4. Touch the glowing drum. Ask her: how many go in? Does she count one stream for one cloud? Does Kislap's voice sound clear and slow enough? Is the water sound soft?
 5. Make a wrong guess on purpose. Does the drum show what happens first, and the orange arrow after?
 6. In the faucet game, touch both faucets quickly with your thumb. Does the water move at once?
 7. Lock the phone while Kislap is talking, for one minute. Unlock it. Does Kislap say the same sentence again?

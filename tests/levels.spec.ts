@@ -96,9 +96,9 @@ for (const how of ['the list is open', 'the phone is locked'] as const) test(`sh
 })
 for (const [width, height] of [[780, 360], [390, 700], [1280, 800], [800, 240]] as const) test.describe(`quick fingers, ${width} x ${height}`, () => {
   test.use({ viewport: { width, height } })
-  for (const id of height < 300 ? ['levels'] : ['levels', 'leave']) test(`two quick touches on ${id} count as one: ${width} x ${height}`, async ({ game }) => {
+  for (const id of ['levels', 'leave', 'menu']) test(`two quick touches on ${id} count as one: ${width} x ${height}`, async ({ game }) => {
     await enter(game, 'change'); await game.until('ask'); const b = (await game.page.locator(`[data-id=${id}]`).boundingBox())!, hit = () => game.page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2)
-    await hit(); await game.go(180); await hit(); await game.go(600); expect(await game.page.locator('.cover').evaluateAll((l) => l.map((e) => (e as HTMLElement).dataset.cover)), 'it stays open').toEqual([id === 'levels' ? 'list' : 'sure']); game.clean()
+    await hit(); await game.go(180); await hit(); await game.go(600); expect(await game.page.locator('.cover').evaluateAll((l) => l.map((e) => (e as HTMLElement).dataset.cover)), 'it stays open').toEqual([id === 'levels' ? 'list' : id === 'menu' ? 'menu' : 'sure']); game.clean()
   })
   for (const step of ['change', 'yours', 'see'] as const) test(`two quick touches on go on, or on no, do not touch the game below (${step}): ${width} x ${height}`, async ({ game }) => {
     await enter(game, step); await game.until('ask', 'play', 'done'); await game.go(600); const look = () => game.page.evaluate(() => [document.querySelector('svg.play')!.getAttribute('class'), document.querySelector('[data-step]')!.getAttribute('data-step'), document.querySelectorAll('.tray,.what,.cover').length]), run = await game.run(), was = await look()
@@ -142,7 +142,7 @@ for (const [width, height] of sizes) test.describe(`${width} x ${height}`, () =>
     await enter(game, 'change'); await game.until('ask'); await look(game, 'level'); expect(await covered(game)).toEqual([])
     const signs = await game.page.locator('.way .stop').evaluateAll((l) => l.map((e) => e.getBoundingClientRect().width)); expect(Math.min(...signs), 'big enough to see').toBeGreaterThanOrEqual(20)
     await game.touch('levels'); await look(game, 'list'); expect(await game.page.locator('.say').evaluate((e) => getComputedStyle(e).opacity), 'the old words do not shine through').toBe('0'); await game.touch('level-5'); await look(game, 'still sleeping'); await game.touch('level-2'); await look(game, 'question'); await game.touch('no')
-    await game.leave(); expect(await game.step()).toBe('map'); await look(game, 'map'); await game.touch('levels'); await look(game, 'list on the map'); if (!(await game.page.locator('.picks [data-id=leave]').count())) await game.touch('stay'); await game.touch('leave'); await look(game, 'change player'); await game.touch('yes'); expect(await game.has('pic-duck')).toBe(true)
+    await game.leave(); expect(await game.step()).toBe('map'); await look(game, 'map'); await game.touch('levels'); await look(game, 'list on the map'); await game.touch('stay'); await game.touch('leave'); await look(game, 'change player'); await game.touch('yes'); expect(await game.has('pic-duck')).toBe(true)
     expect((await game.saved()).reports, 'it fits without a repair').toEqual([]); game.clean()
   })
   test(`every way she finds has room for its words: ${width} x ${height}`, async ({ game }) => {

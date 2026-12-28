@@ -3,7 +3,7 @@
 Read BRIEF.md and this file at the start of every session.
 
 ## Where we are
-Two places on the island can be played: the water drum and Goat hill (28 Dec 2026). The grown-up said yes to building all places, one at a time, each with its own game and the same five levels: Goat hill, Bakery, Rain path, Seed garden, the whole island. After each one: test it, update the private page, stop and wait for a yes. These notes do not say that she has played yet. The newest changes are at the end of this file.
+Two places on the island can be played: the water drum and Goat hill (28 Dec 2026). The grown-up said yes to building all places, one at a time, each with its own game and the same five levels: Goat hill, Bakery, Rain path, Seed garden, the whole island. After each one: test it, update the private page, stop and wait for a yes. She has played: her first remark was about the rain (version 0.6.0, below). The newest changes are at the end of this file.
 
 ## Answers to the four questions (27 Dec 2026)
 1. Device: Samsung A54, held sideways, and "tabs" (taken to mean tablets; it also runs in a normal browser tab).
@@ -20,7 +20,7 @@ Two places on the island can be played: the water drum and Goat hill (28 Dec 202
 ## Open points
 - The GitHub repository is PUBLIC. The parent said on 27 Dec 2026 to push anyway. Never put her name, photo or voice in it.
 - sample-level.html was never attached.
-- A private Claude page cannot use the camera, microphone or offline mode, so the first test uses a drawn face.
+- The private page may use the camera when the page asks for it and it is open in Chrome. In the Claude app it cannot. No offline mode there.
 - The full flow may run longer than 10 minutes. Time it in step 2.
 - Suggested and not yet approved: a gymnast costume; a selfie once a day instead of at every login.
 
@@ -218,4 +218,12 @@ The second place. The design is in `docs/superpowers/specs/2026-12-28-goat-hill-
 - Final check of this version (9b9b56c): 132 engine, word and save tests pass. Of 1,333 browser tests (four screen shapes, with 1,000 random touches on every step of both places) 1,331 passed in the full run. The other two were one test at two sizes that used the numbers of a later play; it was corrected and passes at all four sizes. 60 frames per second in both places with the processor slowed 4 times. Two whole plays of Goat hill in real time, upright and lying down, inside a page like the private one: no problems. The private page has this version.
 - Never tried: a real A54 or tablet, a real camera photo, a real child.
 
-Next: the grown-up plays Goat hill. Wait for a yes, then build the Bakery ("No hen, no eggs, so no cookies.").
+## Back, Menu, name, selfie, and rain she can count (28 Dec 2026, version 0.6.0)
+The grown-up played on a real phone: "there's no back button and menu, there's no input of name of the player and there is no selfie option, the photo only takes from gallery." And the first remark of the child: she could not see a raining cloud as "1 in", while one or two faucets were clearly 1 or 2 out.
+- Back and Menu are on every screen (`LevelBar.tsx`, `Nav` and `Back` in `ui.tsx`). Before, the way out was one small house sign, on very low screens only inside the level list, and the clothes and photo screens had none.
+- A name can be typed (`AskName` in `Start.tsx`), once, by the grown-up, and changed in the menu or on the page for grown-ups. BRIEF.md says log-in is without typing: the picture still logs her in, and the name can be skipped. The grown-up asked for it. It stays on the device, is never in a report or in a copy kept for repair, and is only ever said by a voice that is on the device itself. Tests use made-up names.
+- Selfie and Gallery are two buttons. Cause of "only from gallery": the app first asked whether the page may use the camera, the private page says no until somebody has asked, and then the gallery opened instead. Now Selfie always asks for the camera. If it is refused she hears "The camera is sleeping. Pick a picture!", and a small note tells the grown-up to use Chrome. Allowing the camera starts the private page again; the app remembers for five minutes that she was at her photo.
+- Rain: one cloud, one stream, the same as one faucet (STYLE.md, "Rain you can count"). What she learns and the lines did not change. Goat hill keeps its drops.
+- The before-check with the fish pond story was meant for before her first play. These notes do not say whether it was done.
+
+Next: the grown-up and the child try 0.6.0. Wait for a yes, then build the Bakery ("No hen, no eggs, so no cookies.").

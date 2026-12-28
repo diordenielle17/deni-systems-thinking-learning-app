@@ -1,7 +1,8 @@
 // The arrows that explain: plain, straight, and never on top of something she has to see.
 import { describe, expect, it } from 'vitest'
 import { DRUM_PLACES, spouts, type DrumPlace } from './places'
-import { ARROW, arrowPoints, DRUM, waterY } from './scenes'
+import { ARROW, arrowPoints, DRUM, drumScene, lines, STREAMS, waterY } from './scenes'
+import { flows, pic } from './words'
 
 type Pt = readonly [number, number]
 const steps = (ps: readonly Pt[]) => ps.slice(1).flatMap((b, i) => { const a = ps[i]!; return Array.from({ length: 41 }, (_, j): Pt => [a[0] + ((b[0] - a[0]) * j) / 40, a[1] + ((b[1] - a[1]) * j) / 40]) })
@@ -34,4 +35,33 @@ describe.each(DRUM_PLACES.map((p) => [p.name, p] as const))('arrows when the scr
     for (const id of ['t-rain1', 't-rain2'] as const) expect(steps(ways[id]).filter((q) => inBox(q, duck, 6)), id).toEqual([])
   })
   it('every arrow shows more than its head', () => { for (const [id, [f, t]] of Object.entries(ways)) expect(Math.hypot(t[0] - f[0], t[1] - Math.max(f[1], id.includes('rain') ? 0 : 594)), id).toBeGreaterThan(ARROW.point * 1.5) })
+})
+
+// She said it herself: one open faucet is clearly "one out", but a raining cloud did not look like "one in".
+describe('one cloud is one in, as one faucet is one out', () => {
+  const scene = drumScene('raincoat')
+  const strokes = (start: string) => { const i = scene.indexOf(start); expect(i, start).toBeGreaterThan(0); return [...scene.slice(i, scene.indexOf('</g>', i)).matchAll(/<path[^>]*>/g)].map(([t]) => t.replace(/ d="[^"]*"/, '')) }
+  it('each cloud pours one stream, drawn just like the stream of a faucet', () => {
+    expect(strokes('class="streamL"')).toHaveLength(2)
+    for (const r of ['data-p="rain-1"', 'data-p="rain-2"', 'class="streamR"']) expect(strokes(r), r).toEqual(strokes('class="streamL"'))
+    expect(scene, 'no loose drops to count').not.toContain('class="drop"')
+  })
+  it.each(DRUM_PLACES.map((p) => [p.name, p] as const))('%s: it starts in its own cloud and ends in the water', (_, p) => {
+    const l = lines(p)
+    for (const [id, c] of [['rain-1', p.clouds[0]], ['rain-2', p.clouds[1]]] as const) {
+      const n = l[id].match(/-?[\d.]+/g)!.map(Number), end = l[id].match(/ (-?[\d.]+) (-?[\d.]+)V([\d.]+)$/)!
+      expect(Math.abs(n[0]! - c[0]), 'under its own cloud').toBeLessThan(62); expect(n[1]! - c[1], 'it comes out of the cloud').toBeLessThan(40)
+      expect(Number(end[1])).toBeGreaterThan(700); expect(Number(end[1])).toBeLessThan(900); expect(Number(end[3]), 'down to the bottom of the drum').toBeGreaterThan(560)
+    }
+  })
+  it('both streams fall clear of the duck and of the edge of the window', () => {
+    const half = 12, [l, r] = STREAMS; expect(l - half).toBeGreaterThanOrEqual(696); expect(r + half).toBeLessThanOrEqual(905)
+    expect(DRUM.duckX - 70 - (l + half), 'its tail').toBeGreaterThan(4); expect(r - half - (DRUM.duckX + 70), 'its beak').toBeGreaterThan(4)
+  })
+  it('the picture words count the same way', () => {
+    const count = (html: string, w: string) => html.split(w).length - 1
+    for (const n of [1, 2]) expect(count(pic('in', n), 'data-in'), `${n} in`).toBe(n)
+    expect(count(pic('in', 0), 'data-in')).toBe(0)
+    for (const n of [0, 1, 2]) expect(count(flows(n, 1, 1), 'data-in'), `${n} in, over the drum`).toBe(n)
+  })
 })

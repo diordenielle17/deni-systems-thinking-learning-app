@@ -2,7 +2,7 @@
 import { begin, step, type State } from '../engine/sim'
 import type { Flows, Level } from '../levels/types'
 import type { Frame } from '../flow/replay'
-import { blow, DRUM, lines, slot, spots, waterY } from '../art/scenes'
+import { DRUM, lines, slot, spots, waterY } from '../art/scenes'
 import { TALE_PLACES, type DrumPlace, type TalePlace } from '../art/places'
 import { item } from '../art/friends'
 import { cueSign } from '../art/words'
@@ -79,7 +79,7 @@ export class DrumWorld extends World {
     const l = lines(p)
     for (const n of ['left', 'right']) { this.p(`pipe-${n}`).setAttribute('d', l.pipe); this.p(`mouth-${n}`).setAttribute('d', l.mouth) }
     for (const n of ['streamL', 'streamR'] as const) this.el.querySelectorAll(`.${n} path`).forEach((e) => e.setAttribute('d', l[n]))
-    for (const n of ['rain-1', 'rain-2'] as const) { this.p(n).setAttribute('transform', `translate(${l[n]} 0)`); this.p(n).style.setProperty('--in', blow(l[n])) }
+    for (const n of ['rain-1', 'rain-2'] as const) this.p(n).querySelectorAll('path').forEach((e) => e.setAttribute('d', l[n]))
     for (const n of ['t-rain1', 't-rain2', 't-left', 't-right'] as const) this.bend(n, l[n])
     this.el.dataset.place = p.name
   }
@@ -136,7 +136,7 @@ export class DrumWorld extends World {
       if (signal?.aborted) return
       const g = this.p(id), k = this.p('kislap')
       k.style.transition = 'none'
-      // The arrow takes the place of the drops or the stream, so nothing lies on top of each other.
+      // The arrow takes the place of its stream, so nothing lies on top of each other.
       this.grow(id, 0); g.classList.add('on'); this.on(id, true)
       await tween(800, (q) => { const a = this.grow(id, ease(q)); k.style.transform = `translate(${a.x}px,${a.y - 20}px)` }, signal)
       if (signal?.aborted) return

@@ -26,7 +26,7 @@ for (const s of ['why', 'see', 'reason', 'happen', 'change', 'yours', 'know'] as
   await game.page.setViewportSize({ width: 360, height: 780 }); await game.open(save({ duck: player({ run: runAt(s) }) })); await look(game, 'login'); await game.login(); await game.go(3000); await look(game, s); await game.until('ask', 'done', 'play'); await look(game, `${s} ready`); await game.playStep(1); game.clean()
 })
 test('upright phone: clothes, face, map, end', async ({ game }) => {
-  await game.page.setViewportSize({ width: 360, height: 780 }); await game.open(); await game.login('bangka'); await look(game, 'clothes'); await game.touch('wear-farmer'); await look(game, 'face'); await game.touch('no-photo'); await look(game, 'map'); await game.touch('book'); await game.touch('leave'); game.clean()
+  await game.page.setViewportSize({ width: 360, height: 780 }); await game.open(); await game.login('bangka'); await look(game, 'name'); await game.touch('name-ok'); await look(game, 'clothes'); await game.touch('wear-farmer'); await look(game, 'face'); await game.touch('no-photo'); await look(game, 'map'); await game.touch('book'); await game.touch('leave'); game.clean()
 })
 test('two players take turns and never mix', async ({ game }) => {
   await game.open(save({ duck: player({ run: runAt('happen', 5) }), gumamela: player({ costume: 'frog', run: runAt('guess1', 9) }) }))

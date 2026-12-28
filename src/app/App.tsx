@@ -8,17 +8,22 @@ import { EndScreen, IdeaBook, IslandMap, ReminderScreen } from '../screens/Islan
 import { Grown } from '../screens/Grown'
 import { LevelScreen } from '../screens/Level'
 import { LoopScreen } from '../screens/Loop'
-import { Clothes, Face, Login } from '../screens/Start'
+import { AskName, Clothes, Face, Login } from '../screens/Start'
+import { Go, type Trip, type Ways } from './nav'
+import { asking } from './photo'
 import { empty, keep, KEY, newPlayer, openStore, VERSION_NAME, type PicId, type Player } from './save'
 import { rouse, setSound, sleep, wake } from './sound'
 import { offerUpdate } from './update'
-import { greet, hush, stand, voiceReady } from './voice'
+import { call, callName, hush, stand, voiceReady, wait } from './voice'
 import { repairs, watchSeen } from './guard'
 import { usePhoneBack } from './phoneBack'
 
-type Screen = 'login' | 'clothes' | 'face' | 'remind' | 'map' | 'level' | 'end' | 'book' | 'grown'
+type Screen = 'login' | 'name' | 'clothes' | 'face' | 'remind' | 'map' | 'level' | 'end' | 'book' | 'grown'
 const seedNow = () => Math.random()
 const LONG = 10 * 60_000, AWAY = 30 * 60_000
+
+/** The reminder: only for what she has learned, and only when she was away. */
+const questionFor = (p: Player) => { const b = comeBack(p, Date.now()); return b.kind === 'ask' ? { seed: Math.floor(seedNow() * 2 ** 31), long: b.long } : null }
 
 class Net extends Component<{ children: ReactNode; onBreak: (e: unknown) => void }, { broken: boolean }> {
   override state = { broken: false }
@@ -30,8 +35,12 @@ class Net extends Component<{ children: ReactNode; onBreak: (e: unknown) => void
 export function App() {
   const [store] = useState(openStore)
   const [, redraw] = useState(0)
-  const [screen, setScreen] = useState<Screen>('login'), [who, setWho] = useState<PicId | null>(null), [voice, setVoice] = useState<boolean | null>(null)
-  const [breaks, setBreaks] = useState(0), [ask, setAsk] = useState<{ seed: number; long: boolean } | null>(null), [late, setLate] = useState(false)
+  // The grown-up allowed the camera and the page started again: she is back at her photo.
+  const [photo] = useState(() => { const id = asking.who() as PicId | null; return id && store.data.players[id]?.costume ? id : null })
+  const [screen, setScreen] = useState<Screen>(photo ? 'face' : 'login'), [who, setWho] = useState<PicId | null>(photo), [voice, setVoice] = useState<boolean | null>(null)
+  const [breaks, setBreaks] = useState(0), [ask, setAsk] = useState(() => (photo ? questionFor(store.data.players[photo]!) : null)), [late, setLate] = useState(false)
+  /** `trip`: the menu opened this screen, and Back brings her to where she was. `fresh`: she is new here, and picks her clothes first. */
+  const [trip, setTrip] = useState<Screen | null>(null), [fresh, setFresh] = useState(false), next = useRef<Screen>('face'), answered = useRef(false)
   const from = useRef<Screen>('login'), began = useRef(0), actions = useRef<string[]>([])
   const player = who ? store.data.players[who] : undefined, level = whereIs(player)
 
@@ -62,7 +71,7 @@ export function App() {
       if (away > AWAY) { hush(); setWho(null); setScreen('login') }
       rouse(); go?.(); go = null
     }
-    const no = (e: Event) => e.preventDefault()
+    const no = (e: Event) => { if (!(e.target instanceof HTMLInputElement)) e.preventDefault() }
     document.addEventListener('visibilitychange', f); document.addEventListener('contextmenu', no); document.addEventListener('dragstart', no)
     return () => { document.removeEventListener('visibilitychange', f); document.removeEventListener('contextmenu', no); document.removeEventListener('dragstart', no); go?.() }
   }, [])
@@ -103,17 +112,22 @@ export function App() {
   // Her own picture glows while Kislap says her name. Then the next screen comes by itself.
   const pick = async (id: PicId) => {
     if (greeting) return
-    wake(); const hello = store.data.players[id]?.hello
-    if (hello) { setGreeting(id); await greet(hello); setGreeting(null) }
+    wake(); const old = store.data.players[id]
+    if (old?.hello || old?.name) { setGreeting(id); await Promise.all([call(old), wait(old.name ? 1400 : 0)]); setGreeting(null) }
     log(`login ${id}`); stops.current = 0; began.current = Date.now(); setLate(false); setWho(id)
     const p = store.data.players[id] ?? newPlayer(Date.now()), b = comeBack(p, Date.now())
-    setAsk(b.kind === 'ask' ? { seed: Math.floor(seedNow() * 2 ** 31), long: b.long } : null)
+    setAsk(b.kind === 'ask' ? questionFor(p) : null); setTrip(null); setFresh(b.kind === 'new'); answered.current = false
     change(id, (x) => (b.kind === 'restart' ? again(whereIs(x), x, seedNow) : x), false)
-    setScreen(b.kind === 'new' ? 'clothes' : b.kind === 'resume' ? 'level' : 'face')
+    next.current = b.kind === 'new' ? 'clothes' : b.kind === 'resume' ? 'level' : 'face'; setScreen(p.name === undefined ? 'name' : next.current)
   }
-  const afterFace = (face: string | undefined) => { edit((p) => { const rest = { ...p }; delete rest.face; return face ? { ...rest, face } : rest }, false); setScreen(ask ? 'remind' : 'map') }
+  const toLogin = () => { hush(); setWho(null); setScreen('login') }
+  /** The menu opens a screen on top of the island or a level. */
+  const go = (to: Trip) => { hush(); setTrip(screen); setScreen(to) }
+  const home = trip ?? 'map'
+  const onName = async (name: string) => { edit((p) => ({ ...p, name }), false); if (name) await Promise.all([callName(name), wait(1400)]); setScreen((s) => (s === 'name' ? trip ?? next.current : s)) }
+  const afterFace = (face: string | undefined) => { edit((p) => { const rest = { ...p }; delete rest.face; return face ? { ...rest, face } : rest }, false); setScreen(trip ?? (ask && !answered.current ? 'remind' : 'map')) }
   /** Into a place. Her unfinished play there goes on, and the one she leaves is kept. */
-  const play = (to: AnyLevel, fresh = false) => { edit((was) => { const p = visit(to, was); return fresh || !p.run ? again(to, p, seedNow) : p }); setScreen('level') }
+  const play = (to: AnyLevel, fresh = false) => { edit((was) => { const p = visit(to, was); return fresh || !p.run ? again(to, p, seedNow) : p }); setTrip(null); setScreen('level') }
   /** She picked a level on the bar and said yes. */
   const jump = (to: number) => { edit((p) => goTo(whereIs(p), p, to, seedNow)); setScreen('level') }
   const onRun = useCallback((run: Run) => {
@@ -128,19 +142,22 @@ export function App() {
   const night = player?.run ? Math.min(0.42, (STEPS.indexOf(player.run.step) / 13) * 0.42) : 0
   const view = () => {
     if (screen === 'grown') return <Grown save={store.data} trouble={store.trouble} voice={voice} version={VERSION_NAME} current={who} onClose={() => setScreen(player || from.current === 'login' ? from.current : 'login')}
-      onSound={(v) => { setSound(v); store.write((d) => { d.sound = v }); redraw((n) => n + 1) }} onHello={(id, hello) => change(id, (p) => { const rest = { ...p }; delete rest.hello; return hello ? { ...rest, hello } : rest }, false)} onErase={(id) => { store.forget(id); if (id === who) { setWho(null); from.current = 'login' } redraw((n) => n + 1) }}
+      onSound={(v) => sound(v)} onName={(id, name) => change(id, (p) => ({ ...p, name }), false)} onHello={(id, hello) => change(id, (p) => { const rest = { ...p }; delete rest.hello; return hello ? { ...rest, hello } : rest }, false)} onErase={(id) => { store.forget(id); if (id === who) { setWho(null); from.current = 'login' } redraw((n) => n + 1) }}
       onEraseAll={() => { store.erase(); setSound(empty().sound); setWho(null); from.current = 'login'; redraw((n) => n + 1) }} />
     if (!player || screen === 'login') return <Login save={store.data} voice={voice} greeting={greeting} onPick={(id) => void pick(id)} onGrown={grown} />
-    if (screen === 'clothes') return <Clothes player={player} onPick={(costume) => { const first = !player.costume; edit((p) => ({ ...p, costume })); setScreen(first ? 'face' : 'map') }} />
-    if (screen === 'face') return <Face player={player} onDone={afterFace} />
-    if (screen === 'remind' && question) return <ReminderScreen player={player} asks={question} long={!!ask?.long} onAnswer={(right) => edit((p) => ({ ...p, reminders: [...p.reminders, { at: Date.now(), level: question.level.id, right, story: question.story }].slice(-50), stories: [...p.stories, question.story].slice(-20) }))} onGo={() => setScreen(player.run ? 'level' : 'map')} onReplay={() => play(question.level, true)} />
+    if (screen === 'name') return <AskName player={player} onBack={() => (trip ? setScreen(trip) : toLogin())} onDone={onName} />
+    if (screen === 'clothes') return <Clothes player={player} onBack={() => setScreen(trip ?? 'name')} onPick={(costume) => { edit((p) => ({ ...p, costume })); setScreen(trip ?? 'face') }} />
+    if (screen === 'face' && who) return <Face player={player} who={who} onBack={() => (trip ? setScreen(trip) : fresh ? setScreen('clothes') : toLogin())} onDone={afterFace} />
+    if (screen === 'remind' && question) return <ReminderScreen player={player} asks={question} long={!!ask?.long} onBack={() => setScreen('face')} onAnswer={(right) => { answered.current = true; edit((p) => ({ ...p, reminders: [...p.reminders, { at: Date.now(), level: question.level.id, right, story: question.story }].slice(-50), stories: [...p.stories, question.story].slice(-20) })) }} onGo={() => setScreen(player.run ? 'level' : 'map')} onReplay={() => play(question.level, true)} />
     if (screen === 'level' && player.run) {
       const all = { player, run: player.run, night, onJump: jump, onRun, onIdea, onStickers, onLeave: () => setScreen('map'), log }
       return level.kind === 'loop' ? <LoopScreen key={player.run.seed} level={level} {...all} /> : <LevelScreen key={player.run.seed} level={level} {...all} />
     }
     if (screen === 'end') return <EndScreen level={level} player={player} late={late} onHome={() => setScreen('map')} onGrown={grown} />
-    if (screen === 'book') return <IdeaBook player={player} onClose={() => setScreen('map')} />
-    return <IslandMap level={level} onJump={jump} player={player} late={late} night={late ? 0.6 : night} onPlay={(to) => play(to)} onBook={() => setScreen('book')} onClothes={() => setScreen('clothes')} onLeave={() => { setWho(null); setScreen('login') }} onGrown={grown} />
+    if (screen === 'book') return <IdeaBook player={player} onClose={() => setScreen(home)} />
+    return <IslandMap level={level} onJump={jump} player={player} late={late} night={late ? 0.6 : night} onPlay={(to) => play(to)} onBook={() => go('book')} onClothes={() => go('clothes')} onGrown={grown} />
   }
-  return <><svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" dangerouslySetInnerHTML={{ __html: DEFS + FACE_CLIP }} /><Net key={`${breaks}-${screen}`} onBreak={broke}>{view()}</Net></>
+  const sound = (v: boolean) => { setSound(v); store.write((d) => { d.sound = v }); redraw((n) => n + 1) }
+  const ways: Ways = { sound: store.data.sound, onSound: () => sound(!store.data.sound), go, players: toLogin }
+  return <><svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" dangerouslySetInnerHTML={{ __html: DEFS + FACE_CLIP }} /><Go.Provider value={ways}><Net key={`${breaks}-${screen}`} onBreak={broke}>{view()}</Net></Go.Provider></>
 }

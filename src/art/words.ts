@@ -13,6 +13,10 @@ const drop = (x: number, y: number, k: number) => `<path transform="translate(${
 const arrow = (x: number, y: number, deg: number, col: string, k = 1) => `<path transform="translate(${x} ${y}) rotate(${deg}) scale(${k})" d="M-26 -9H2V-23L28 0L2 23V9H-26Z" fill="${col}" stroke="${c.ink}" stroke-width="${5 / k}" stroke-linejoin="round"/>`
 const cross = (x: number, y: number, r = 15) => line(`M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}`, 13, c.paper) + line(`M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}`, 7)
 const cloud = (x: number, y: number, k: number, wet: boolean) => at(x, y, `<path d="M-32 16C-54 14 -52 -16 -30 -17C-28 -42 6 -46 13 -25C38 -32 50 16 24 16Z" fill="${wet ? '#fff' : '#9fb0b5'}" stroke="${c.ink}" stroke-width="${5 / k}" stroke-linejoin="round"/>` + (wet ? drop(-22, 36, 0.72) + drop(2, 42, 0.72) + drop(24, 36, 0.72) : ''), k)
+/** Over the drum, one cloud gives one stream, just like one open faucet. The goat's hill keeps its raindrops. */
+const poured = (x: number, y: number, k: number, wet: boolean, run: number, t = 1) => at(x, y, wet ? `<g data-in="1">${line(`M0 8V${run}`, 15 * t)}${line(`M0 8V${run}`, 8 * t, c.water)}<path d="M0 ${16 * k + 5}V${run}" stroke="#eaffff" stroke-width="${3.4 * t}" stroke-dasharray="7 6"/></g>` : '') + cloud(x, y, k, false).replace(/#9fb0b5/, wet ? '#fff' : '#9fb0b5')
+/** What the clouds fill: a tub with water. The stream goes in behind its edge. Without the tub, a cloud on one stream looks like a tree. */
+const tub = (x: number, w: number, streams: string) => `<ellipse cx="${x + w / 2}" cy="75" rx="${w / 2 - 2}" ry="8" fill="${c.water}" stroke="${c.ink}" stroke-width="4"/>${streams}<path d="M${x} 75Q${x + w / 2} 91 ${x + w} 75L${x + w - 8} 96H${x + 8}Z" fill="${c.pop}" stroke="${c.ink}" stroke-width="5" stroke-linejoin="round"/>`
 /** A faucet that points left (s = -1) or right (s = 1). Open: the star is turned and water runs. */
 const faucet = (x: number, y: number, s: 1 | -1, open: boolean, k = 1, run = 34) => at(x, y, `<g transform="scale(${s} 1)">` + (open ? line(`M27 14V${run}`, 15) + line(`M27 14V${run}`, 8, c.water) : '') + `<path d="M-6 -9H20Q35 -9 35 6V16H19V7H-6Z" fill="${c.pop}" stroke="${c.ink}" stroke-width="${4.500 / k}" stroke-linejoin="round"/>${line('M10 -10V-20', 6)}<path d="${star(10, -30, 16, 7, 5, open ? -54 : -90)}" fill="${open ? '#ef3358' : '#b9868f'}" stroke="${c.ink}" stroke-width="${3.500 / k}" stroke-linejoin="round"/></g>`, k)
 
@@ -44,12 +48,14 @@ const inside = (story: string, n: number) => `<rect x="15" y="32" width="90" hei
 export const amount = (w: Way, story = 'drum') => (story === 'drum' ? svg(at(8, 6, drum(LEVEL[w], 0.5)), '0 0 116 122') : svg(at(4, 4, BOXES[story]! + inside(story, COUNT[w])), '0 0 128 122')) + svg(sign(w, 36, 61), '0 0 72 122')
 
 /** What goes in and what goes out, as one little scene: clouds over the drum, a faucet on each side. */
-export const flows = (rain: number, left: number, right: number) => svg(at(48, 40, drum(0.5, undefined, false), 0.74)
-  + (rain > 1 ? cloud(64, 10, 0.56, true) + cloud(110, 10, 0.56, true) : cloud(87, 10, 0.64, rain > 0)) + faucet(48, 81, -1, left > 0, 1.05, 40) + faucet(122, 81, 1, right > 0, 1.05, 40), '0 -18 170 150')
+export const flows = (rain: number, left: number, right: number) => svg((rain > 1 ? poured(61, 0, 0.52, true, 58, 1.05) + poured(109, 0, 0.52, true, 58, 1.05) : poured(85, 0, 0.6, rain > 0, 58, 1.05))
+  + at(48, 40, drum(0.5, undefined, false), 0.74) + faucet(48, 81, -1, left > 0, 1.05, 40) + faucet(122, 81, 1, right > 0, 1.05, 40), '0 -27 170 159')
 
 export const shape = {
-  /** Rain that goes in: as many clouds as there are. */
-  in: (n = 1) => (n > 1 ? cloud(42, 38, 0.86, true) + cloud(104, 48, 0.86, true) : cloud(52, 41, 1, n > 0) + (n ? '' : cross(50, 78, 12))),
+  /** Rain that goes in: one stream for each cloud, into the water. */
+  in: (n = 1) => (n > 1 ? tub(10, 126, poured(40, 32, 0.68, true, 48) + poured(106, 32, 0.68, true, 48)) : tub(12, 76, poured(50, 34, 0.8, n > 0, 48, 1.2)) + (n ? '' : cross(50, 60, 9))),
+  /** Rain on the hill: drops, because nothing is counted there. */
+  rain: (n = 1) => (n > 1 ? cloud(42, 38, 0.86, true) + cloud(104, 48, 0.86, true) : cloud(52, 41, 1, n > 0) + (n ? '' : cross(50, 78, 12))),
   /** Water that goes out: as many open faucets as there are. */
   out: (n = 1) => (n > 1 ? faucet(16, 52, 1, true, 1, 40) + faucet(82, 52, 1, true, 1, 40) : faucet(26, 58, 1, n > 0, 1.2, 28) + (n ? '' : cross(60, 86, 11))),
   empty: () => at(4, 2, drum(0, undefined), 0.88),
@@ -67,7 +73,7 @@ export const goesOut = (n = 1) => bowl + (n > 1 ? arrow(30, 38, -135, OUT, 0.9) 
 /** How much goes in and how much goes out: one arrow for each cloud and each open faucet, as in the scene. */
 export const moves = (f: { in: number; out: number }) => svg(goesIn(f.in) + at(90, 0, goesOut(f.out)), '4 0 188 100').replace('<svg', '<svg class="inout"')
 export type Shape = keyof typeof shape
-export const pic = (s: Shape, n?: number) => (s === 'in' || s === 'out' ? svg(shape[s](n), (n ?? 1) > 1 ? '0 0 146 100' : '0 0 100 100') : svg(shape[s]()))
+export const pic = (s: Shape, n?: number) => (s === 'in' || s === 'out' || s === 'rain' ? svg(shape[s](n), (n ?? 1) > 1 ? '0 0 146 100' : '0 0 100 100') : svg(shape[s]()))
 const mid = svg(arrow(36, 50, 0, '#ffd95e', 1.05), '0 0 72 100')
 
 /** "What makes it go this way?" */

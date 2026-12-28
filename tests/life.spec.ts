@@ -58,8 +58,8 @@ test("the phone's Back in a level asks first, and No keeps her place", async ({ 
   await back(game); await back(game); expect(await game.page.locator('[data-cover]').count(), 'Back closes what it opened').toBe(0)
   await back(game); await game.touch('yes'); expect(await game.step()).toBe('map'); await back(game); await game.touch('yes'); expect(await game.has('pic-duck')).toBe(true); game.clean()
 })
-test("the phone's Back closes the idea book and the grown-up page, and never leaves the photo screen", async ({ game }) => {
-  await game.open(save({ duck: player() })); await game.login(); await back(game); expect(await game.has('no-photo')).toBe(true); await game.touch('no-photo')
+test("the phone's Back closes the idea book and the grown-up page, and goes from the photo to the pictures to log in", async ({ game }) => {
+  await game.open(save({ duck: player() })); await game.login(); await back(game); expect(await game.has('pic-duck')).toBe(true); await game.login(); await game.touch('no-photo')
   await game.touch('book'); expect(await game.step()).toBe('book'); await back(game); expect(await game.step()).toBe('map')
   await game.touch('grown'); expect(await game.has('digit-1')).toBe(true); await back(game); expect(await game.step()).toBe('map'); game.clean()
 })

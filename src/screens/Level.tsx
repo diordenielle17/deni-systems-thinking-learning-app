@@ -34,7 +34,7 @@ export function LevelScreen(props: LevelProps<Level>) {
   const scene = useMemo(() => (isDrum ? drumScene(costume, player.face) : storyScene(plan.story, costume, player.face)), [isDrum, plan.story, costume, player.face])
   const asks = question(level, run) !== null
   const beside = run.step === 'tell' ? besideHer.tell : run.step === 'lesson' ? besideHer.lesson : ''
-  const r = useRoom(box, { cards: asks || !!beside, tools: run.step === 'yours' })
+  const r = useRoom(box, { cards: asks || !!beside, tools: run.step === 'yours', levels: true })
   // Everyone stands where this shape of screen shows them biggest, with room between them.
   const spot = best(DRUM_PLACES, r.w, r.h, r.edge), corner = best(TALE_PLACES, r.w, r.h, r.edge), here = isDrum ? spot : corner
 

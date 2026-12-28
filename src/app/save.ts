@@ -2,7 +2,7 @@ import { levelOf } from '../levels'
 import { PARTS, QUESTIONS, STEPS, type Grade, type Run } from '../flow/run'
 // Everything stays on this device. There is no server and no network call anywhere in the app.
 export const VERSION = 3
-export const VERSION_NAME = '0.5.0'
+export const VERSION_NAME = '0.6.0'
 export const KEY = 'kislap'
 export type PicId = 'gumamela' | 'duck' | 'carabao' | 'bangka'
 export const PICS: PicId[] = ['gumamela', 'duck', 'carabao', 'bangka']
@@ -16,6 +16,8 @@ export interface Reminder { at: number; level: string; right: boolean; story: st
 export interface Sticker { k: string; x: number; y: number; c: number; place?: string }
 export interface Hello { audio: string; ms: number }
 export interface Player {
+  /** Typed by a grown-up or by her. Undefined: nobody asked yet. Empty: they went on without one. It stays on this device, like the photo. */
+  name?: string
   costume?: Costume
   /** Small square photo, newest only. Never copied anywhere else. */
   face?: string
@@ -44,8 +46,8 @@ export const empty = (): Save => ({ v: VERSION, sound: true, players: {}, report
 
 let lost = 0
 const list = <T,>(x: unknown, ok: (v: unknown) => boolean = () => true): T[] => { if (!Array.isArray(x)) return []; const good = (x as T[]).filter(ok); lost += x.length - good.length; return good }
-/** A copy for repair never holds her photo or the sound of her name. */
-const bare = (raw: string) => raw.replace(/data:image[^"]*/g, '').replace(/"audio"\s*:\s*"[^"]*"?/g, '"audio":""')
+/** A copy for repair never holds her photo, her name or the sound of it. */
+const bare = (raw: string) => raw.replace(/data:image[^"]*/g, '').replace(/"audio"\s*:\s*"[^"]*"?/g, '"audio":""').replace(/"name"\s*:\s*"(?:[^"\\]|\\.)*"?/g, '"name":""')
 // One damaged line in a save must never break the app: it is left out, and everything else stays.
 const text = (x: unknown): x is string => typeof x === 'string', num = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x), thing = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x)
 const flows = (x: unknown): x is Run['did'] => thing(x) && num(x.in) && num(x.out)
@@ -63,6 +65,9 @@ function game(x: unknown): Run | undefined {
   if (Array.isArray(r.open) && r.open.every((o) => Array.isArray(o) && o.length === 2 && o.every(num))) run.open = r.open
   return run
 }
+export const LONGEST_NAME = 14
+/** One short line without anything that cannot be seen. */
+export const cleanName = (x: string) => [...x.replace(/\p{C}/gu, '').replace(/\s+/g, ' ').trim()].slice(0, LONGEST_NAME).join('').trim()
 export const isFace = (x: unknown): x is string => typeof x === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x) && x.length < 200_000
 
 export const isHello = (x: unknown): x is Hello => { const h = x as Hello | null; return !!h && typeof h === 'object' && typeof h.audio === 'string' && h.audio.length < 400_000 && /^[A-Za-z0-9+/=]+$/.test(h.audio) && typeof h.ms === 'number' && h.ms >= 200 && h.ms <= 4000 }
@@ -80,6 +85,7 @@ export function read(raw: string | null): { save: Save; trouble: boolean } {
       const q = newPlayer(Number(p.lastSeen) || 0)
       if (p.costume && COSTUMES.includes(p.costume)) q.costume = p.costume
       if (isFace(p.face)) q.face = p.face
+      if (text(p.name)) q.name = cleanName(p.name)
       if (isHello(p.hello)) q.hello = { audio: p.hello.audio, ms: p.hello.ms }
       const run = game(p.run); if (run) q.run = run
       // Version 3 keeps one unfinished play for each place.

@@ -9,7 +9,7 @@ const water = async (g: Game) => { const d = await g.page.evaluate(() => { const
 
 test.describe('both ways up', () => {
   for (const [width, height] of [[360, 780], [390, 600], [800, 240]] as const) test(`she plays the whole level at ${width} x ${height}`, async ({ game }) => {
-    await game.page.setViewportSize({ width, height }); await game.open(); await look(game, 'log in'); await game.login(); await look(game, 'clothes'); await game.touch('wear-farmer'); await look(game, 'face'); await game.touch('no-photo'); await look(game, 'map'); await game.touch('place-2')
+    await game.page.setViewportSize({ width, height }); await game.open(); await look(game, 'log in'); await game.login(); await look(game, 'name'); await game.touch('name-ok'); await look(game, 'clothes'); await game.touch('wear-farmer'); await look(game, 'face'); await game.touch('no-photo'); await look(game, 'map'); await game.touch('place-2')
     for (const s of STEPS.slice(0, -1)) { expect(await game.step()).toBe(s); await game.playStep(s === 'reason' || s === 'change' ? 1 : 0); await game.go(500) }
     await look(game, 'end'); expect((await game.saved()).players.duck!.done).toEqual(['3B']); expect(await repairs(game), 'everything fits without a repair').toEqual([]); game.clean()
   })

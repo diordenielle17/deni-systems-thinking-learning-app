@@ -63,11 +63,11 @@ export const way = ([[u, v], [x, y]]: Line): Way => {
 }
 /** Every line that changes when things stand elsewhere: the falling water and the arrows. */
 export function lines(p: DrumPlace) {
-  const [l, r] = spouts(p), [c1, c2] = p.clouds, tub = 690 + p.cara[1], pot = 700 + p.flor[1], go = arrowPoints(p)
+  const [l, r] = spouts(p), tub = 690 + p.cara[1], pot = 700 + p.flor[1], go = arrowPoints(p)
   const fall = (x: number, y: number, side: number) => `M${x} 592Q${x + side * 3} ${(592 + y) / 2} ${x + side * 12} ${y}`
   return {
     streamL: fall(l, tub, -1), streamR: fall(r, pot, 1), pipe: pipe(p.spout), mouth: mouth(p.spout),
-    'rain-1': c1[0] + 46, 'rain-2': c2[0] + 8,
+    'rain-1': pour(go['t-rain1'], STREAMS[0]), 'rain-2': pour(go['t-rain2'], STREAMS[1]),
     't-rain1': way(go['t-rain1']), 't-rain2': way(go['t-rain2']), 't-left': way(go['t-left']), 't-right': way(go['t-right']),
   } satisfies Record<string, string | number | Way>
 }
@@ -75,9 +75,12 @@ export function lines(p: DrumPlace) {
 const HEAD = `M-3 ${-ARROW.head / 2 + 5}L${ARROW.point - 6} 0L-3 ${ARROW.head / 2 - 5}Z`
 export const link = (id: string, { d, tip: [x, y, deg] }: Way, col: string) => { const t = `translate(${x} ${y}) rotate(${deg})`, body = (c: string, w: number) => `<path class="body" d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`
   return `<g class="trail" data-p="${id}">${body(k, ARROW.body + 6)}<path class="tip" transform="${t}" d="${HEAD}" fill="${k}" stroke="${k}" stroke-width="18" stroke-linejoin="round"/>${body(col, ARROW.body - 6)}<path class="tip" transform="${t}" d="${HEAD}" fill="${col}" stroke="${col}" stroke-width="5" stroke-linejoin="round"/></g>` }
-/** A cloud beside the drum: the wind blows its drops over the edge, and then they fall in. */
-export const blow = (x: number) => `${Math.max(0, 722 - x)}px`
-const rain = (n: number, x: number) => `<g clip-path="url(#air)"><g class="rain" data-p="rain-${n}" style="--in:${blow(x)}" transform="translate(${x} 0)" fill="#eaffff" stroke="#35b8c4" stroke-width="3">${[[0, 0], [-16, 0.25], [14, 0.5], [-4, 0.75]].map(([dx, d]) => `<path class="drop" style="animation-delay:-${d}s" d="M${dx!} 190c9 13 12 18 12 24a12 12 0 1 1 -24 0c0 -6 3 -11 12 -24Z"/>`).join('')}</g></g>`
+/** Where the streams fall inside the drum: on both sides of the duck, clear of it and of the window's edge. */
+export const STREAMS = [715, 893] as const
+/** One cloud gives one stream, as thick as the stream of one faucet, so she can count what goes in as she counts what goes out.
+ *  It takes the same way as its arrow, and then falls straight down to the water. */
+export const pour = ([[u, v], [, y]]: Line, x: number) => { const q = 1 - 52 / (y - v); return `M${u.toFixed(1)} ${(v - 16).toFixed(1)}V${v.toFixed(1)}L${(u + (x - u) * q).toFixed(1)} ${(v + (y - v) * q).toFixed(1)}Q${x} ${y} ${x} ${y + 52}V578` }
+const stream = (d: string) => `<path d="${d}" fill="none" stroke="#35b8c4" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path class="flow" d="${d}" fill="none" stroke="#eaffff" stroke-width="10"/>`
 export const cloud = (n: number, [x, y]: readonly [number, number]) => `<g data-g="cloud-${n}" transform="translate(${x} ${y})">${at(0, 0, `<g class="cloud" data-p="cloud-${n}"><g class="${n === 1 ? 'bob' : 'bob b'}">${halo(0, -10, 210, 'aqua', 1, 'lamp')}${P('M-128 40 C-176 38 -176 -22 -128 -26 C-126 -70 -66 -82 -42 -52 C-20 -96 54 -92 62 -44 C104 -62 144 -30 130 0 C162 14 150 42 118 40Z', 'cloud')}<g class="sad"><path d="M-128 40 C-176 38 -176 -22 -128 -26 C-126 -70 -66 -82 -42 -52 C-20 -96 54 -92 62 -44 C104 -62 144 -30 130 0 C162 14 150 42 118 40Z" fill="rgba(16,30,48,.6)"/></g>${face()}</g></g>`, 0.52)}</g>`
 export const WAVE = 'M660 6q17.500 -14 35 0t35 0t35 0t35 0t35 0t35 0t35 0t35 0'
 export const board = (x: number, y: number) => at(x, y, P('M-116 -66H116V66H-116Z', 'mango') + P('M-102 -54H102V54H-102Z', '#fffdf2') + `<path d="M-70 -66L-56 -190M70 -66L56 -190" stroke="${k}" stroke-width="5"/>`)
@@ -86,9 +89,9 @@ const move = ([x, y, s = 1]: readonly number[]) => `translate(${x} ${y})${s === 
 /** Everyone who stands somewhere else on another shape of screen. */
 export const spots = (p: DrumPlace): Record<string, string> => ({ cara: move(p.cara), flor: move(p.flor), kid: move(p.kid), board: move(p.board), 'cloud-1': move(p.clouds[0]), 'cloud-2': move(p.clouds[1]) })
 const first = DRUM_PLACES[0]!, L = lines(first), G = spots(first)
-export const drumScene = (costume: Costume, photo?: string) => `<defs><clipPath id="air"><rect x="600" y="196" width="400" height="388"/></clipPath><clipPath id="win"><path d="${HOLE}"/></clipPath></defs>
+export const drumScene = (costume: Costume, photo?: string) => `<defs><clipPath id="win"><path d="${HOLE}"/></clipPath></defs>
  ${halo(800, 470, 330, 'aqua', 0.75)}${P('M604 610H996V636H604Z', 'capiz')}${P('M640 636H678L664 706H624ZM922 636H960L976 706H936Z', 'horn')}
- <ellipse cx="800" cy="283" rx="132" ry="20" fill="#14262f"/><path d="${HOLE}" fill="#0d3038"/>${rain(1, L['rain-1'])}${rain(2, L['rain-2'])}
+ <ellipse cx="800" cy="283" rx="132" ry="20" fill="#14262f"/><path d="${HOLE}" fill="#0d3038"/><g class="rain" data-p="rain-1">${stream(L['rain-1'])}</g><g class="rain" data-p="rain-2">${stream(L['rain-2'])}</g>
  <g clip-path="url(#win)"><g data-p="water"><path d="${WAVE}V320H660Z" fill="url(#aq)"/><path d="${WAVE}" fill="none" stroke="#fff" stroke-width="6"/></g></g>
  <g data-p="drum"><path d="${SHELL}${HOLE}" fill-rule="evenodd" fill="url(#g-capiz)" stroke="${k}" stroke-width="6"/><path d="${SHELL}${HOLE}" fill-rule="evenodd" fill="url(#capiz)"/><path d="${HOLE}" fill="none" stroke="${k}" stroke-width="16"/><path d="${HOLE}" fill="none" stroke="#ffc23d" stroke-width="8"/><path d="M640 372H682M918 372H961M632 540H686M914 540H966" stroke="${k}" stroke-width="6"/></g>
  <g class="goal" data-p="star"><path d="M744 0H902" stroke="#fff6c2" stroke-width="6" stroke-dasharray="4 14" stroke-linecap="round"/><g transform="translate(722 0)">${halo(0, 0, 60, 'mango', 0.9)}${P(star(0, 0, 32, 14), 'mango', 4)}</g></g>
@@ -99,11 +102,11 @@ export const drumScene = (costume: Costume, photo?: string) => `<defs><clipPath 
  <g data-g="cara" transform="${G.cara}"><g class="cara" data-p="cara">${halo(414, 590, 300, 'ube', 1, 'lamp')}${at(412, 548, carabao())}<ellipse cx="430" cy="688" rx="176" ry="26" fill="${k}"/><ellipse class="tubwater" cx="430" cy="690" rx="160" ry="18" fill="#5fe6ee"/>
   <g class="bubbles">${[[312, 676, 17], [340, 662, 12], [520, 668, 15], [546, 682, 10], [366, 684, 10], [492, 682, 12]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#35b8c4" stroke-width="3"/>`).join('')}</g>
   ${P('M254 688Q430 732 606 688L584 782Q430 816 276 782Z', 'red')}<path d="M254 688Q430 732 606 688L584 782Q430 816 276 782Z" fill="url(#capiz)"/>${many(5, (i) => P(star(310 + i * 60, 748 + 12 * (1 - ((i - 2) / 2) ** 2),  20, 9), 'mango'))}</g></g>
- <g class="streamL"><path d="${L.streamL}" fill="none" stroke="#35b8c4" stroke-width="24" stroke-linecap="round"/><path class="flow" d="${L.streamL}" fill="none" stroke="#eaffff" stroke-width="10"/></g>
+ <g class="streamL">${stream(L.streamL)}</g>
  <g data-g="flor" transform="${G.flor}"><g class="flor" data-p="flor">${halo(1138, 490, 250, 'red', 1, 'lamp')}<g fill="none" stroke-linecap="round"><g class="happy"><path d="M1120 716C1108 640 1124 580 1138 500" stroke="${k}" stroke-width="22"/><path d="M1120 716C1108 640 1124 580 1138 500" stroke="#7fd66b" stroke-width="13"/></g><g class="sad"><path d="M1120 716C1108 650 1118 576 1160 568Q1190 564 1200 596" stroke="${k}" stroke-width="21"/><path d="M1120 716C1108 650 1118 576 1160 568Q1190 564 1200 596" stroke="#5c7a56" stroke-width="12"/></g></g>
   <g class="happy">${P('M1118 660C1150 596 1214 600 1236 626C1206 662 1160 676 1118 660Z', 'leaf')}${P('M1114 640C1088 588 1040 594 1026 614C1046 646 1080 658 1114 640Z', 'leaf')}</g><g class="sad">${P('M1118 670C1160 660 1200 690 1202 722C1166 722 1130 706 1118 670Z', '#4d6b50')}${P('M1114 672C1080 664 1052 690 1050 716C1080 716 1108 704 1114 672Z', '#4d6b50')}</g>
   <g class="bloom">${flower()}</g>${P('M994 700H1246V732H994Z', 'mango')}${P('M1010 732H1230L1206 798H1034Z', 'jade')}<path d="M1010 732H1230L1206 798H1034Z" fill="url(#capiz)"/></g></g>
- <g class="streamR"><path d="${L.streamR}" fill="none" stroke="#35b8c4" stroke-width="24" stroke-linecap="round"/><path class="flow" d="${L.streamR}" fill="none" stroke="#eaffff" stroke-width="10"/></g>
+ <g class="streamR">${stream(L.streamR)}</g>
  ${link('t-left', L['t-left'], CARD.out)}${link('t-right', L['t-right'], CARD.out)}${faucet(-1, 'left', first.spout)}${faucet(1, 'right', first.spout)}${cloud(1, first.clouds[0])}${cloud(2, first.clouds[1])}
  <g data-g="board" transform="${G.board}"><g class="board">${board(1178, 180)}<path data-p="line" fill="none" stroke="#149bb0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><g data-p="dot"><g transform="translate(0 2) scale(.5)">${duck()}</g></g></g></g>
  <g data-p="stickers"></g><g class="kislap" data-p="kislap"><g class="bob">${kislap()}</g></g>`

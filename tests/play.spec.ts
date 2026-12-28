@@ -3,7 +3,7 @@ import { wayOf } from '../src/levels/types'
 import { expect, look, NOW, player, runAt, save, test } from './kit'
 
 test('a whole first play, all right', async ({ game }) => {
-  await game.open(); await look(game, 'login'); await game.login(); await look(game, 'clothes'); await game.touch('wear-frog'); await look(game, 'face'); await game.touch('no-photo'); await look(game, 'map'); await game.touch('place-2')
+  await game.open(); await look(game, 'login'); await game.login(); await look(game, 'name'); await game.touch('name-ok'); await look(game, 'clothes'); await game.touch('wear-frog'); await look(game, 'face'); await game.touch('no-photo'); await look(game, 'map'); await game.touch('place-2')
   for (const s of STEPS.slice(0, -1)) { expect(await game.step()).toBe(s); await game.playStep() }
   expect(await game.step()).toBe('end'); await game.go(4000); await look(game, 'end')
   const p = (await game.saved()).players.duck!

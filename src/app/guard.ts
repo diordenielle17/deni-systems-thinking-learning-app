@@ -23,7 +23,7 @@ const cut = (e: HTMLElement) => { const r = document.createRange(); r.selectNode
 /** What is wrong on this screen now: things that leave it, lie on each other, or have cut words. */
 export function faults(root: HTMLElement): string[] {
   const out: string[] = [], W = root.clientWidth, H = root.clientHeight; if (!W || !H) return out
-  const cover = root.querySelector('.what:not(.hello),.cover'), all = (q: string) => [...root.querySelectorAll<HTMLElement>(q)].filter((e) => !e.closest('.sheet') && (!cover || cover.contains(e)) && e.offsetWidth > 0 && getComputedStyle(e).visibility !== 'hidden')
+  const cover = root.querySelector('.what:not(.hello),.cover'), all = (q: string) => [...root.querySelectorAll<HTMLElement>(q)].filter((e) => !e.closest('.sheet') && !(document.activeElement instanceof HTMLInputElement) && (!cover || cover.contains(e)) && e.offsetWidth > 0 && getComputedStyle(e).visibility !== 'hidden')
   const box = (e: HTMLElement) => ({ e, n: name(e), r: place(e, root) }), taps = all('.tap').map(box), words = all('.say>div,.title,.note,.beside').map(box), signs = all('.word,.slot,.pick:not(.tap),.face').map(box)
   for (const { n, r } of [...taps, ...words, ...signs]) if (r.x < -2 || r.y < -2 || r.x + r.w > W + 2 || r.y + r.h > H + 2) out.push(`${n} left the screen`)
   taps.forEach((a, i) => taps.slice(i + 1).forEach((b) => { if (over(a.r, b.r) > 4) out.push(`${a.n} lay on ${b.n}`) }))
@@ -39,7 +39,8 @@ const SMALLEST = 0.5
 export function useRoom(ref: RefObject<HTMLElement | null>, want: Want = {}): Room {
   const [size, setSize] = useState({ w: 780, h: 360 }), [fix, setFix] = useState({ key: '', fit: 1 })
   const key = `${size.w}x${size.h}`, fit = fix.key === key ? fix.fit : 1, told = useRef('')
-  const read = useCallback(() => { const e = ref.current; if (e) setSize((o) => { const w = e.clientWidth || o.w, h = e.clientHeight || o.h; return o.w === w && o.h === h ? o : { w, h } }) }, [ref])
+  const read = useCallback(() => { const e = ref.current; if (e) setSize((o) => { const w = e.clientWidth || o.w, h = e.clientHeight || o.h; if (o.w === w && h < o.h && document.activeElement instanceof HTMLInputElement) return o; return o.w === w && o.h === h ? o : { w, h } }) }, [ref])
+  // The keyboard of the phone is not a smaller screen: while somebody types, everything keeps its size.
   // Some phones report a turn late or not at all, so it is also read again every second.
   useLayoutEffect(() => {
     read(); const e = ref.current, ro = new ResizeObserver(read), t = setInterval(read, 1000); if (e) ro.observe(e)

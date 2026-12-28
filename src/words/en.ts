@@ -6,6 +6,10 @@ export const en = {
   again: 'Hello again!',
   clothes: 'Pick your clothes.',
   face: 'Show me your face today!',
+  /** The phone or the page does not let the app use the camera. */
+  noCamera: 'The camera is sleeping. Pick a picture!',
+  name: 'What is your name?',
+  menu: 'What do you want to do?',
   move: 'Move your face. Then touch the check.',
   map: 'Touch the glowing drum!',
   /** The same for the other places, and when every place is done. */
@@ -88,7 +92,17 @@ export const want = (things: string, w: Way) => (w === 'up' ? `We need more ${th
 const END: Record<Way, string> = { up: 'It goes up!', same: 'It stays the same!', down: 'It goes down!' }
 export const reason = (f: Flows, w: Way) => `${N[f.in]} in, ${N[f.out]!.toLowerCase()} out. ${END[w]}`
 /** Short words on the level list. The pictures say the same, so these are never spoken. */
-export const sign = { level: 'Level', all: 'Levels', names: ['Look', 'Guess', 'Try it', 'New place', '3 ways'], done: 'Done', here: 'You are here', later: 'Later', yes: 'Yes', no: 'No' }
+export const sign = { level: 'Level', all: 'Levels', names: ['Look', 'Guess', 'Try it', 'New place', '3 ways'], done: 'Done', here: 'You are here', later: 'Later', yes: 'Yes', no: 'No',
+  back: 'Back', menu: 'Menu', selfie: 'Selfie', gallery: 'Gallery', last: 'Last one', drawn: 'No photo',
+  /** The menu. The pictures say the same. */
+  do: { island: 'Island', levels: 'Levels', book: 'My ideas', clothes: 'My clothes', face: 'My photo', name: 'My name', players: 'Players', sound: 'Sound is on', quiet: 'Sound is off' },
+  /** Shown when she has touched her picture. Her name stays on the device, so it can never be one of the spoken lines. */
+  hi: (name: string) => `Hi, ${name}!` }
+/** Small print for the grown-up on the first screens. She never hears it. */
+export const forGrown = {
+  name: 'For grown-ups: type her name here, or go on without it. It stays on this device.',
+  camera: 'For grown-ups: open this link in Chrome and allow the camera, or pick a picture.',
+}
 /** Small print beside the question, for the grown-up who listens. She never hears it, and it never gives the answer. */
 export const besideHer = {
   title: 'For the grown-up',

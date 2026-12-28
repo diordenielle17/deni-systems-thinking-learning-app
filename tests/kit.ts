@@ -8,7 +8,7 @@ import { wayOf } from '../src/levels/types'
 import type { Player, Save } from '../src/app/save'
 
 export const NOW = new Date('2027-01-10T09:00:00Z').getTime()
-export const player = (p: Partial<Player> = {}): Player => ({ costume: 'firefly', lastSeen: NOW - 60_000, plays: 0, done: [], ideas: [], results: [], reminders: [], stories: [], stickers: [], ...p })
+export const player = (p: Partial<Player> = {}): Player => ({ name: '', costume: 'firefly', lastSeen: NOW - 60_000, plays: 0, done: [], ideas: [], results: [], reminders: [], stories: [], stickers: [], ...p })
 export const save = (players: Save['players'], more: Partial<Save> = {}): Save => ({ v: 2, sound: true, players, reports: [], ...more })
 /** A game that has reached this step, played through the real rules. */
 export function runAt(step: Step, seed = 77, level: AnyLevel = ch3b): Run {
@@ -58,10 +58,12 @@ export class Game {
     for (let i = 0; i < 160; i++) { const p = await this.phase(); if (p && want.includes(p)) return p; await this.go(300) }
     throw new Error(`still ${await this.phase()} in ${await this.step()}, wanted ${want.join(' or ')}`)
   }
-  /** Leaves this screen: home (on a very low screen it is in the level list), and then yes. */
-  async leave() { if (!(await this.has('leave'))) await this.touch('levels'); await this.touch('leave'); await this.touch('yes') }
+  /** Back, and then yes. */
+  async leave() { await this.touch('leave'); await this.touch('yes') }
   async login(id = 'duck') { await this.touch(`pic-${id}`) }
-  async begin(costume = 'raincoat') { await this.login(); await this.touch(`wear-${costume}`); await this.touch('no-photo'); await this.touch('place-2') }
+  /** A new player: the name comes first, and may stay empty. */
+  async fresh(id = 'duck') { await this.login(id); await this.touch('name-ok') }
+  async begin(costume = 'raincoat') { await this.fresh(); await this.touch(`wear-${costume}`); await this.touch('no-photo'); await this.touch('place-2') }
   /** The grass and the goat, as the picture shows them now. */
   moment = async () => Number(await this.page.locator('svg.play').getAttribute('data-moment'))
   /** Lets one day pass on the hill, and waits until it is over. */
@@ -127,7 +129,7 @@ export async function look(g: Game, where: string) {
     const cover = document.querySelector('.what,.cover'), taps = cover ? all.filter((e) => cover.contains(e)) : all
     const boxes = taps.map((e) => ({ id: e.dataset.id!, w: e.offsetWidth, h: e.offsetHeight, b: e.getBoundingClientRect(), card: e.classList.contains('card') }))
     for (const { id, b, w, h, card } of boxes) {
-      const need = id === 'grown' ? 44 : id === 'leave' ? (small >= 86 ? 72 : 52) : small
+      const need = id === 'grown' ? 44 : ['leave', 'menu', 'back'].includes(id) ? (small >= 86 ? 72 : 52) : small
       if (w < need || (h < need && !(card && h >= 84))) out.push(`${id} is small: ${w} x ${h}`)
       if (b.left < -1 || b.top < -1 || b.right > W + 1 || b.bottom > H + 1) out.push(`${id} leaves the screen`)
     }

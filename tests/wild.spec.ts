@@ -25,7 +25,7 @@ async function wild(g: Game, seed: number) {
 async function calm(g: Game) {
   await g.go(1000)
   for (let i = 0; i < 14 && !(await g.has('pic-duck')); i++) {
-    const out = (await g.has('yes')) ? 'yes' : (await g.has('stay')) ? 'stay' : (await g.has('close')) ? 'close' : (await g.page.locator('.what .tap').count()) ? 'if-dry' : (await g.has('leave')) ? 'leave' : (await g.has('no-photo')) ? 'no-photo' : (await g.has('wear-frog')) ? 'wear-frog' : 'go'
+    const out = (await g.has('yes')) ? 'yes' : (await g.has('stay')) ? 'stay' : (await g.has('close')) ? 'close' : (await g.page.locator('.what .tap').count()) ? 'if-dry' : (await g.has('leave')) ? 'leave' : (await g.has('back')) ? 'back' : 'go'
     if (out === 'go' && !(await g.has('go'))) { await g.go(3000); continue }
     if (out === 'close') await g.page.locator('[data-id=close]').click(); else await g.touch(out)
     await g.go(600)
@@ -37,7 +37,9 @@ async function calm(g: Game) {
 const done = { done: ['3B'], stories: ['eggs'], ideas: [{ level: '3B', key: '1-1-0', own: true }], results: [{ level: '3B', at: NOW, grade: 'alone' as const, first: {}, story: 'eggs', seed: 4 }] }
 const screens: [string, (g: Game) => Promise<void>][] = [
   ['log in', async (g) => g.open()],
-  ['clothes', async (g) => { await g.open(); await g.login() }],
+  ['name', async (g) => { await g.open(); await g.login() }],
+  ['clothes', async (g) => { await g.open(); await g.fresh() }],
+  ['menu', async (g) => { await g.open(save({ duck: player({ ...done, run: runAt('guess0') }) })); await g.login(); await g.touch('menu') }],
   ['face', async (g) => { await g.open(save({ duck: player() })); await g.login() }],
   ['map', async (g) => { await g.open(save({ duck: player(done) })); await g.login(); await g.touch('no-photo') }],
   ['idea book', async (g) => { await g.open(save({ duck: player(done) })); await g.login(); await g.touch('no-photo'); await g.touch('book') }],
