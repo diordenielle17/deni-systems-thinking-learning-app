@@ -70,7 +70,7 @@ export const en = {
     broke: 'The gate was closed. The circle stopped.',
     fixed: 'You opened it. It goes around again!',
     end: 'The end makes the start happen again.',
-    lantern: 'Touch a lantern!',
+    lantern: 'Touch the glowing lantern!',
     stuck: 'The circle stopped! What makes it go on?',
     before: 'What happened just before?',
     circle: 'Think of a circle!',

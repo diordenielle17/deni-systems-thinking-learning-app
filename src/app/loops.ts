@@ -20,6 +20,8 @@ export class HillWorld extends World {
   /** Where the goat is on its way, from 0 (at the grass) to 2 (on the far hill), and how high the grass is. */
   private way = 0
   private high = 1
+  /** Tells where the goat stands now, so its touch area can go along: on the far hill, or at the grass. */
+  moved: ((far: boolean) => void) | null = null
   constructor(el: SVGSVGElement, private level: LoopLevel) { super(el); this.state = hillAt(level, 0); this.on('paused', true); this.rest() }
   get moment(): Moment { return momentOf(this.state) }
   get gate() { return this.state.controls.gate! }
@@ -39,7 +41,7 @@ export class HillWorld extends World {
   private rest() {
     const m = this.moment
     this.high = m === 0 || m === 3 ? 1 : 0; this.way = m < 2 ? 0 : 2; this.turn(m === 2)
-    this.sky(0); this.leaves(this.high); this.nod(0); this.walk(this.way); this.paint(); this.el.dataset.moment = String(m)
+    this.sky(0); this.leaves(this.high); this.nod(0); this.walk(this.way); this.paint(); this.el.dataset.moment = String(m); this.moved?.(m > 1)
   }
   private leaves(h: number) { this.high = h; this.p('blades').setAttribute('transform', `translate(0 ${(TALL * 1.02 * (1 - h)).toFixed(1)})`); this.on('tallG', h > 0.5) }
   private turn(right: boolean) { this.p('goat-turn').setAttribute('transform', right ? 'translate(-38 0) scale(-1 1)' : '') }
@@ -76,7 +78,6 @@ export class HillWorld extends World {
     this.state = next; this.on('paused', true); this.rest(); note(523, 0, 0.3, 0.1)
   }
   point(who: HillWho | null) { for (const s of ['sun', 'gate', 'cloud'] as const) this.p(`point-${s}`).classList.toggle('on', s === who) }
-  destroy() { /* nothing keeps running */ }
 }
 
 /** Four lanterns. First they hang in a row, like a story. Then the row bends, and the end meets the start. */
@@ -108,6 +109,8 @@ export class RingWorld extends World {
   bare() { this.setup(true, 0, 0); this.on('bare', true); this.alone = true; this.put(1) }
   clear() { for (let i = 0; i < 4; i++) this.p(`r${i}`).classList.remove('on', 'there'); this.on('flying', false) }
   open(i: number) { this.p(`l${i}`).classList.add('on', 'open'); this.play(`b${i}`, 'pulse'); press() }
+  /** This one is the answer, so it hides until she knows. */
+  shut(i: number) { this.p(`l${i}`).classList.remove('open') }
   focus(i: number | null) { for (let j = 0; j < 4; j++) this.p(`l${j}`).classList.toggle('now', i === j) }
   shake(i: number) { this.play(`b${i}`, 'wiggle') }
   /** These arrows are simply there. */
@@ -137,5 +140,4 @@ export class RingWorld extends World {
     }
     this.on('flying', false); if (!signal?.aborted) { this.focus(from % 4); this.play(`b${from % 4}`, 'pulse') }
   }
-  destroy() { /* nothing keeps running */ }
 }

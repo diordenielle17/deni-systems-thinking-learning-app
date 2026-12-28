@@ -202,3 +202,16 @@ Two sessions fixed things at the same time: the level bar review on `claude/hope
 ### The arrows (28 Dec 2026)
 The parent said the explaining pictures looked messy, above all the rain going into the drum. The arrows bent, had a blurry white edge, and lay on top of the clouds, drops, faucets and duck. They are now plain and straight and take the place of the water (`arrowPoints` in `src/art/scenes.ts`). A bug was behind part of it: an arrow's length was measured once, so on an upright phone, or when the phone turned, it was cut short. Its length is now read all the time.
 
+## Goat hill (28 Dec 2026, version 0.5.0)
+The second place. The design is in `docs/superpowers/specs/2026-12-28-goat-hill-design.md`. She moves the days with the sun, closes the gate and sees the circle stop, repairs it, and joins the end to the start with her finger. She learns to say: "It goes back to the start."
+- Shared parts for every place are in `src/screens/play.tsx`. `Level.tsx` is the drum, `Loop.tsx` is every circle. Each place keeps its own unfinished play (save version 3).
+- Five stories: drink, nap, mud, beach, toybox. Each moment must really make the next one. The first beach story (a big sand castle, then a wave) was only an order, so it was replaced: Crab swims, gets cold, sits in the sun, gets warm.
+- The voice said "crab" at the end of a line like a rude word. That line has other words now, and `scripts/voice.py` stops when a line sounds rude.
+
+### Review by the child-reviewer, and the fixes (tests in `tests/hill-review.spec.ts`, each failed first)
+- The gate stood open in the lesson while Kislap said it was closed: the hill left its state on the drawing. Every scene now cleans up after itself (`World.destroy`).
+- "What makes it go on?" showed its own answer in the next lantern. That lantern stays closed until she answers.
+- In a later play, level 1 showed what level 2 asks. Level 1 now always starts two moments before the first question.
+- The check mark covered Goat. Goat on the far hill and the cloud did not answer a touch. A "What if" card did nothing while a day passed. An idea from a card counted as her own after 20 seconds. Wings on cards moved while she thinks. On an upright phone the goat's island ran over the edge of the map.
+- "Let the grass grow. Close the gate!" was not true, because the grass grows with an open gate too. Now: "Can we keep Goat out? Close the gate!"
+- Left as it is, on purpose: the picture word for "find 3 ways to stop the circle" is the four dots with an X. She has met it three times by then.

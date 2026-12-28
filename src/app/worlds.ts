@@ -28,12 +28,13 @@ export const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 /
 
 export abstract class World {
   protected parts = new Map<string, SVGElement>()
+  private worn = new Set<string>()
   constructor(protected el: SVGSVGElement) {
     el.querySelectorAll<SVGElement>('[data-p]').forEach((e) => this.parts.set(e.dataset.p!, e))
   }
   protected p(n: string) { return this.parts.get(n)! }
   protected spot(n: string, t: string) { this.el.querySelector(`[data-g="${n}"]`)?.setAttribute('transform', t) }
-  on(c: string, v: boolean) { this.el.classList.toggle(c, v) }
+  on(c: string, v: boolean) { this.el.classList.toggle(c, v); this.worn.add(c) }
   /** Restarts a short movement such as a hop or a wiggle. */
   play(part: string, c: 'hop' | 'wiggle' | 'pulse' | 'wave') { const e = this.parts.get(part); if (!e) return; e.classList.remove('hop', 'wiggle', 'pulse', 'wave'); void e.getBoundingClientRect(); e.classList.add(c) }
   protected head(id: string, x: number, y: number, deg: number) { this.p(id).querySelectorAll('.tip').forEach((e) => e.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${deg.toFixed(1)})`)) }
@@ -48,7 +49,8 @@ export abstract class World {
     g.querySelectorAll<SVGPathElement>('.body').forEach((e) => { e.setAttribute('d', w.d); if (g.classList.contains('there')) { e.style.strokeDasharray = ''; e.style.strokeDashoffset = '' } })
     this.head(id, ...w.tip)
   }
-  abstract destroy(): void
+  /** The drawing is used again for the next scene, so nothing of this one may stay on it: an open gate, or somebody who spins. */
+  destroy() { this.el.classList.remove(...this.worn); delete this.el.dataset.moment }
 }
 
 export class DrumWorld extends World {
@@ -158,7 +160,7 @@ export class DrumWorld extends World {
     await tween(ms, (q) => { const i = Math.max(1, Math.round(q * 60)); this.frameAt(at60[i - 1]!); this.setLine(at60.slice(0, i).map((x) => x.v)) }, signal)
     this.on('paused', !this.going); this.paint()
   }
-  destroy() { this.dead = true; cancelAnimationFrame(this.raf); flowing(0) }
+  override destroy() { super.destroy(); this.dead = true; cancelAnimationFrame(this.raf); flowing(0) }
 }
 
 export class StoryWorld extends World {
@@ -203,5 +205,4 @@ export class StoryWorld extends World {
     }
   }
   private redraw() { this.p('things').innerHTML = many(this.count, (i) => at(...slot(i), this.art())) }
-  destroy() { /* nothing keeps running */ }
 }

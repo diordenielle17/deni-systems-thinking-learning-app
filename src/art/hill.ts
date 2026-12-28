@@ -48,12 +48,12 @@ export const HILL_PLACES: readonly HillPlace[] = [
   { name: 'tall', view: { x: 146, y: 40, w: 936, h: 850 }, kid: [276, 794, 1.05], grass: [588, 858], here: [944, 860, 1], away: [904, 376, 0.62], gate: [904, 594], sun: [936, 128], cloud: [560, 262] },
 ]
 export type HillWho = 'sun' | 'gate' | 'cloud' | 'goat' | 'grass' | 'kid'
-/** Touch areas for small hands. On a small screen they grow to a finger's size, and what she plays with lies on top. */
-export function hillHits(p: HillPlace, scale: number, free: boolean): [HillWho, string, number, number, number, number][] {
+/** Touch areas for small hands. On a small screen they grow to a finger's size, and what she plays with lies on top. `far`: the goat stands on the far hill. */
+export function hillHits(p: HillPlace, scale: number, far: boolean): [HillWho, string, number, number, number, number][] {
   const need = 104 / scale, box = (x: number, y: number, w: number, h: number): [number, number, number, number] => { const a = Math.max(w, need), b = Math.max(h, need); return [x - a / 2, y - b / 2, a, b] }
   const [kx, ky, s] = p.kid
-  return [['grass', 'The grass', p.grass[0] - 150, p.grass[1] - 180, 300, 190], ['goat', 'The goat', p.here[0] - 150, p.here[1] - 236, 270, 240], ['kid', 'You', kx - 70 * s, ky - 190 * s, 140 * s, 262 * s],
-    ...(free ? [['cloud', 'The cloud', ...box(p.cloud[0], p.cloud[1], 190, 110)] as [HillWho, string, number, number, number, number]] : []), ['gate', 'The gate', ...box(p.gate[0], p.gate[1] - 72, 172, 170)], ['sun', 'The sun', ...box(p.sun[0], p.sun[1], 172, 172)]]
+  return [['grass', 'The grass', p.grass[0] - 150, p.grass[1] - 180, 300, 190], ['goat', 'The goat', ...(far ? box(p.away[0], p.away[1] - 118 * p.away[2], 270 * p.away[2], 240 * p.away[2]) : box(p.here[0] - 15, p.here[1] - 116, 270, 240))], ['kid', 'You', kx - 70 * s, ky - 190 * s, 140 * s, 262 * s],
+    ['cloud', 'The cloud', ...box(p.cloud[0], p.cloud[1], 190, 110)], ['gate', 'The gate', ...box(p.gate[0], p.gate[1] - 72, 172, 170)], ['sun', 'The sun', ...box(p.sun[0], p.sun[1], 172, 172)]]
 }
 
 /** The land itself, behind everybody: the far hill, the path, the meadow and the fence with a gap for the gate. */
@@ -91,7 +91,7 @@ export const hillScene = (costume: Costume, photo?: string) => `<defs><clipPath 
 export function hillPic(m: Moment, shut = false): string {
   const tall = m === 0 || m === 3, here = m < 2, far = `<path d="M10 44C40 0 62 -14 90 -14S134 -4 140 4V64H10Z" fill="url(#far)" stroke="${k}" stroke-width="4"/>`, ground = `<path d="M-140 58Q0 46 140 56V100H-140Z" fill="url(#land)" stroke="${k}" stroke-width="4"/>`
   // It looks away when it leaves, and back at the grass when the grass is high.
-  const g = goat(), small = at(m === 2 ? 84 : 94, -9, m === 2 ? mirror(g) : g, 0.35)
+  const g = `<g class="who">${goat()}</g>`, small = at(m === 2 ? 84 : 94, -9, m === 2 ? mirror(g) : g, 0.35)
   const people = !here ? at(-72, 88, grass(tall, 70), 0.78) + small + (shut ? at(86, 82, gate('shut'), 0.5) : '')
     : shut ? at(-102, 88, grass(tall, 40), 0.64) + at(8, 88, g, 0.44) + at(103, 86, gate('shut'), 0.4) : at(-84, 88, grass(tall, 56), 0.74) + at(72, 88, g, 0.55)
   return far + ground + `<g class="${tall ? '' : 'glum'}">${people}</g>`

@@ -25,12 +25,14 @@ export function LoopScreen(props: LevelProps<LoopLevel>) {
   const { level, player, run, night, onIdea, onLeave, onJump, log } = props, talk = usePlay(props)
   const { key, ui, act, shower, speak, cheer, chatter, quiet, begin, signal, latest } = talk
   const art = useRef<SVGSVGElement>(null), box = useRef<HTMLDivElement>(null)
-  const hill = useRef<HillWorld | null>(null), rings = useRef<RingWorld | null>(null)
+  const [far, setFar] = useState(false), hill = useRef<HillWorld | null>(null), rings = useRef<RingWorld | null>(null)
   const plan = useMemo(() => loopPlanOf(level, { ...run, step: 'why' }), [level, run.seed, run.used]) // eslint-disable-line react-hooks/exhaustive-deps -- a plan depends only on the seed and used stories
   const isHill = HILL_STEPS.has(run.step), costume = player.costume ?? 'raincoat', face = player.face
   // The circle of the hill itself, or of the new story.
   const story = run.step === 'see' || run.step === 'lesson' ? 'hill' : plan.story, first: Moment = story === 'hill' ? 0 : plan.start
   const scene = useMemo(() => (isHill ? hillScene(costume, face) : ringScene(story, first, costume, face)), [isHill, story, first, costume, face])
+  /** The moment at which level 1 begins. */
+  const opening = after(after(plan.guesses[0].from))
   const why = useMemo(() => askCause(plan.mission, run.seed), [plan.mission, run.seed])
   const asks = question(level, run) !== null
   const beside = run.step === 'tell' ? besideHer.loop.tell : run.step === 'lesson' ? besideHer.loop.lesson : ''
@@ -40,7 +42,7 @@ export function LoopScreen(props: LevelProps<LoopLevel>) {
 
   useLayoutEffect(() => {
     const e = art.current; if (!e) return
-    if (isHill) { const w = new HillWorld(e, level); hill.current = w; rings.current = null; return () => w.destroy() }
+    if (isHill) { const w = new HillWorld(e, level); hill.current = w; rings.current = null; w.moved = setFar; setFar(w.moment > 1); return () => w.destroy() }
     const w = new RingWorld(e); rings.current = w; hill.current = null; return () => w.destroy()
   }, [scene, isHill, level])
   // The phone turned: everyone walks to their new place, and the day goes on.
@@ -65,7 +67,8 @@ export function LoopScreen(props: LevelProps<LoopLevel>) {
   // ---------- what her hands do ----------
   /** Counts every touch that did something, so a hint waits until she has been still for a while. */
   const touched = useRef(0), suns = useRef(0), opened = useRef(0), joined = useRef(false), live = useRef(new Set<string>()), away = useRef(false)
-  const lock = useRef<{ id: string; until: number } | null>(null)
+  /** What a "What if" card has set: it holds for a while. The idea is the card's until she changes that thing herself. */
+  const lock = useRef<{ id: string; until: number; hers: boolean } | null>(null)
   /** Waits for her. After a quiet while it shows what she can do, again and again, but never does it for her. */
   const until = useCallback(async (there: () => boolean, nudge: () => void, sig: AbortSignal) => {
     let idle = 0, n = touched.current
@@ -81,19 +84,19 @@ export function LoopScreen(props: LevelProps<LoopLevel>) {
       d?.point(null)
       if (step === 'why' && d) {
         // The goat eats, and the grass is gone. It looks like the end.
-        d.setup(0)
-        const [a, b, c, e] = level.why.map((x) => x.line) as [string, string, string, string]
-        d.play('goat', 'hop'); await speak(a, sig, see(0)); if (sig.aborted) return
-        await Promise.all([speak(b, sig, see(0)), d.day(sig)]); if (sig.aborted) return
-        d.play('grass', 'hop'); await speak(c, sig, see(1)); if (sig.aborted) return
+        // In a later play it starts somewhere else: always two moments before the first question, so nothing that she has to find out is shown.
+        const s = opening, n = after(s), [a, b, c, e] = level.why.map((x) => x.line) as [string, string, string, string]
+        d.setup(s); d.play('goat', 'hop'); await speak(a, sig, see(s)); if (sig.aborted) return
+        await Promise.all([s ? speak(level.links[s], sig, see(n)) : speak(b, sig, see(0)), d.day(sig)]); if (sig.aborted) return
+        d.play(s % 2 ? 'goat' : 'grass', 'hop'); await speak(s ? level.moments[n] : c, sig, see(n)); if (sig.aborted) return
         d.play('kid', 'hop'); done(); await speak(e, sig, pic('guess'))
       } else if (step === 'look' && d) {
         // She makes the next day come herself.
-        d.setup(1); live.current = new Set(['sun']); show({ phase: 'play' })
+        const s = after(opening); d.setup(s); live.current = new Set(['sun']); show({ phase: 'play' })
         const point = () => { d.point('sun'); chatter((s) => speak(w.sun, s, sunPic)) }, n = suns.current
         point(); await until(() => suns.current > n, point, sig); if (sig.aborted) return
         live.current = new Set(); quiet(); d.point(null); show({ phase: 'watch' })
-        await Promise.all([d.day(sig), speak(level.links[1], sig, see(2))]); if (sig.aborted) return
+        await Promise.all([d.day(sig), speak(level.links[s], sig, see(after(s)))]); if (sig.aborted) return
         done(); await speak(w.job, sig, pic('guess'))
       } else if ((step === 'guess0' || step === 'guess1') && d) {
         const q = plan.guesses[step === 'guess0' ? 0 : 1]!, to = after(q.from)
@@ -172,7 +175,7 @@ export function LoopScreen(props: LevelProps<LoopLevel>) {
         const q = plan.change, tale = tales[plan.story]!, i = (q.stuck - plan.start + 4) % 4, next = after(q.stuck)
         t.setup(true)
         if (over) { t.links([0, 1, 2, 3]); t.focus((i + 1) % 4); show({ line: tale.moments[next], pics: seen(next), mark: 'right' }); return done() }
-        t.links([0, 1, 2, 3].filter((x) => x !== i)); t.stop(i, 'gap'); t.focus(i)
+        t.links([0, 1, 2, 3].filter((x) => x !== i)); t.stop(i, 'gap'); t.focus(i); t.shut((i + 1) % 4)
         show({ phase: 'ask' }); chatter(async (s) => { await speak(tale.moments[q.stuck], s, seen(q.stuck)); await speak(task, s, taskPics) })
       } else if (step === 'know' && t) {
         t.bare(); show({ shapes: [see(0) + same + seen(0)] }); await speak(en.loop.like, sig)
@@ -198,7 +201,7 @@ export function LoopScreen(props: LevelProps<LoopLevel>) {
           if (d.moment !== was || !still(level, d.state)) { chatter((s) => speak(level.links[was], s, see(d.moment))); continue }
           const k = keyOf(d.state), shut = !d.gate && (was === 1 || was === 3), stop = en.loop.stops[k]!
           if (latest().ways.includes(k)) { notYet(); chatter(async (s) => { await speak(stop, s, see(was, shut)); await speak(en.oldWay, s, ringWord(true)); await home(s) }); continue }
-          const own = !(lock.current && performance.now() < lock.current.until), all = act({ do: 'way', key: k }).ways.length === level.waysToFind
+          const own = !lock.current || lock.current.hers, all = act({ do: 'way', key: k }).ways.length === level.waysToFind
           onIdea(k, own); firefly(); d.play('goat', 'hop'); d.play('kid', 'hop')
           chatter(async (s) => { await speak(stop, s, see(was, shut)); await (all ? cheer : speak)(k === level.secret ? en.loop.secret : en.newWay, s, see(was, shut) + ringWord(true)); if (all && !s.aborted) tune(); await home(s) })
         }
@@ -206,7 +209,7 @@ export function LoopScreen(props: LevelProps<LoopLevel>) {
     }
     void go()
     return () => { ac.abort(); hush() }
-  }, [run.step, key, scene, level, plan, act, shower, speak, cheer, chatter, quiet, begin, latest, home, until, see, seen, task, taskPics, onIdea])
+  }, [run.step, key, scene, level, plan, act, shower, speak, cheer, chatter, quiet, begin, latest, home, until, see, seen, task, taskPics, onIdea, opening])
 
   const thank = () => void talk.thank(() => { hill.current?.play('goat', 'hop'); hill.current?.play('kid', 'hop') })
 
@@ -236,7 +239,7 @@ export function LoopScreen(props: LevelProps<LoopLevel>) {
     } else if (t) {
       const { stuck } = plan.change, i = (stuck - plan.start + 4) % 4; back = () => { t.stop(i, 'gap'); t.focus(i) }; hint = tale.moments[stuck]
       t.stop(i, plan.change.choices[card]!); await wait(1100, sig)
-      if (good && !sig.aborted) { t.stop(i, null); await t.link(i, sig); if (!sig.aborted) await t.round(sig, (i + 1) % 4); if (!sig.aborted) await praise(tale.moments[after(stuck)], seen(after(stuck)), true) } else { t.shake(i); await wait(700, sig) }
+      if (good && !sig.aborted) { t.stop(i, null); await t.link(i, sig); if (!sig.aborted) t.open((i + 1) % 4); if (!sig.aborted) await t.round(sig, (i + 1) % 4); if (!sig.aborted) await praise(tale.moments[after(stuck)], seen(after(stuck)), true) } else { t.shake(i); await wait(700, sig) }
     }
     if (sig.aborted) return
     if (good) return show({ phase: 'done' })
@@ -259,6 +262,7 @@ export function LoopScreen(props: LevelProps<LoopLevel>) {
       touched.current++; log(`touch ${id}`); pressSound()
       if (telling) chatter(home)
       if (id === 'sun') { d.play('sun', 'pulse'); suns.current++; return }
+      if (lock.current?.id === id) lock.current.hers = true
       d.set(id === 'gate' ? { gate: d.gate ? 0 : 1 } : { rain: (d.rain + 1) % 3 }); d.point(null); return d.play('kid', 'hop')
     }
     if (QUIET.has(run.step) && ui.phase === 'ask') return
@@ -266,9 +270,13 @@ export function LoopScreen(props: LevelProps<LoopLevel>) {
     const part: Record<HillWho, string> = { sun: 'sun', gate: 'gate', cloud: 'cloud-1', goat: 'goat', grass: 'grass', kid: 'kid' }
     d?.play(part[id as HillWho], id === 'sun' || id === 'gate' || id === 'cloud' ? 'wiggle' : 'hop')
   }, [chatter, home, log, run.step, telling, ui.phase])
-  const whatIf = (w: LoopLevel['whatIfs'][number]) => {
-    setWhat(false); const d = hill.current; if (!d || d.busy) return
-    pressSound(); log(`what-if ${w.id}`); d.setup(0, w.set); lock.current = { id: w.lock === 'rain' ? 'cloud' : w.lock, until: performance.now() + 20000 }
+  const whatIf = async (w: LoopLevel['whatIfs'][number]) => {
+    setWhat(false); const d = hill.current, sig = signal(); if (!d || !sig) return
+    pressSound(); log(`what-if ${w.id}`)
+    // A day may still be passing. It ends first, and then her card counts.
+    while (d.busy && !sig.aborted) await wait(100, sig)
+    if (sig.aborted) return
+    d.setup(0, w.set); lock.current = { id: w.lock === 'rain' ? 'cloud' : w.lock, until: performance.now() + 20000, hers: false }
     chatter(async (s) => { await speak(w.line, s, pic('guess')); if (s.aborted) return; d.point('sun'); await speak(en.loop.sun, s, sunPic) })
   }
 
@@ -277,11 +285,11 @@ export function LoopScreen(props: LevelProps<LoopLevel>) {
     : run.step === 'happen' ? plan.happen.choices.map((m) => ({ html: seen(m), kind: 'scene' as const, label: tales[plan.story]!.moments[m] }))
       : run.step === 'change' ? plan.change.choices.map((c) => ({ html: thingPic(c), kind: 'one' as const, label: c }))
         : plan.guesses[run.step === 'guess0' ? 0 : 1]!.choices.map((m) => ({ html: see(m), kind: 'scene' as const, label: name(m) }))
-  const hits = useMemo((): Hits => { const k = camera(here.view, r.w, r.h, r.edge).scale; return isHill ? hillHits(meadow, k, run.step === 'yours') : run.step === 'place' ? ringHits(circle, k) : [] }, [here, meadow, circle, isHill, run.step, r.w, r.h, r.edge.l, r.edge.r, r.edge.t, r.edge.b]) // eslint-disable-line react-hooks/exhaustive-deps -- the four edges stand for the edge
+  const hits = useMemo((): Hits => { const k = camera(here.view, r.w, r.h, r.edge).scale; return isHill ? hillHits(meadow, k, far) : run.step === 'place' ? ringHits(circle, k) : [] }, [here, meadow, circle, isHill, far, run.step, r.w, r.h, r.edge.l, r.edge.r, r.edge.t, r.edge.b]) // eslint-disable-line react-hooks/exhaustive-deps -- the four edges stand for the edge
   const joining = run.step === 'see' && ui.phase === 'play'
   return <PlayScreen {...{ box, art, room: r, here, scene, land, hits, night, talk, level, player, run, beside, cards, onHit, onJump, onLeave, log }} calm={QUIET.has(run.step) && ui.phase !== 'show'} right={question(level, run)?.right} onAnswer={(i) => void answer(i)} onThank={thank} replay={run.step === 'see'}
     over={joining && <Join room={r} place={circle} onStart={() => { touched.current++; pressSound() }} onJoin={() => { if (joined.current) return; touched.current++; log('join'); joined.current = true }} />}>
-    {run.step === 'yours' && <Playground {...{ level, talk, ways: run.ways, telling, whatIf }} open={what} setOpen={setWhat} picture={(id) => (id === 'dry' ? pic('in', 0) : id === 'wet' ? pic('in', 2) : gatePic(true))} />}
+    {run.step === 'yours' && <Playground {...{ level, talk, ways: run.ways, telling }} whatIf={(w) => void whatIf(w)} open={what} setOpen={setWhat} picture={(id) => (id === 'dry' ? pic('in', 0) : id === 'wet' ? pic('in', 2) : gatePic(true))} />}
   </PlayScreen>
 }
 

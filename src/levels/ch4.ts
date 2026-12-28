@@ -33,9 +33,9 @@ export const ch4: LoopLevel = {
   look: { sun: 'Touch the sun! A new day comes.', job: 'Our job: find out what comes next!' },
   missions: [
     { id: 'grass', start: 0, goal: 3, need: 'Goat wants to stay. Close the gate!', stopped: 'Goat eats every new leaf!', task: 'Bring the tall grass back!', got: 'The grass is tall again!', tell: 'Why did the grass grow back? Tell us!', cause: '2', notCause: ['0', '1x'] },
-    { id: 'goat', start: 2, goal: 0, need: 'Let the grass grow. Close the gate!', stopped: 'Goat cannot come in!', task: 'Bring Goat back to the grass!', got: 'Goat came back!', tell: 'Why did Goat come back? Tell us!', cause: '3', notCause: ['2', '3x'] },
+    { id: 'goat', start: 2, goal: 0, need: 'Can we keep Goat out? Close the gate!', stopped: 'Goat cannot come in!', task: 'Bring Goat back to the grass!', got: 'Goat came back!', tell: 'Why did Goat come back? Tell us!', cause: '3', notCause: ['2', '3x'] },
   ],
-  stories: ['drink', 'nap', 'mud', 'sand', 'toybox'],
+  stories: ['drink', 'nap', 'mud', 'beach', 'toybox'],
   waysToFind: 3,
   secret: '0',
   whatIfs: [

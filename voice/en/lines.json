@@ -497,11 +497,11 @@
   "voice": "dea76126",
   "sha256": "ea417bdd6baece578d279b276ddddcbd5344b2e1cd5ba2baa5b2d31055667641"
  },
- "Touch a lantern!": {
-  "file": "touch-a-lantern.mp3",
-  "ms": 1020,
+ "Touch the glowing lantern!": {
+  "file": "touch-the-glowing-lantern.mp3",
+  "ms": 1431,
   "voice": "dea76126",
-  "sha256": "79545c78fee070859e1f1cd9bf04054996bcfcd853a241f679b787b08ba11f91"
+  "sha256": "28e020147346c9491b72816dd63a0cb1078564d7acd7d711877dbec4309b2f64"
  },
  "The circle stopped! What makes it go on?": {
   "file": "the-circle-stopped-what-makes-it-go-on.mp3",
@@ -809,11 +809,11 @@
   "voice": "dea76126",
   "sha256": "9bc91ba079a8bba46e3100455c1893daa028e81618267278dd3727521f4790d9"
  },
- "Let the grass grow. Close the gate!": {
-  "file": "let-the-grass-grow-close-the-gate.mp3",
-  "ms": 2314,
+ "Can we keep Goat out? Close the gate!": {
+  "file": "can-we-keep-goat-out-close-the-gate.mp3",
+  "ms": 2427,
   "voice": "dea76126",
-  "sha256": "1f6d0b3af27a1637305b9aa4842dc7afa8b053b0af6e7b66b89b7f96116dc0d3"
+  "sha256": "bbde12e5ec7cdfe98375adbd4a99b092996489c6d3bd958c1744c9cea39cb9bf"
  },
  "Bring Goat back to the grass!": {
   "file": "bring-goat-back-to-the-grass.mp3",
@@ -1139,29 +1139,29 @@
   "voice": "dea76126",
   "sha256": "a3362695b4634ea9fb5f82cb0eb08ffa3f5d66a0c8809af8ff57e1167cbc10ff"
  },
- "Crab builds with sand.": {
-  "file": "crab-builds-with-sand.mp3",
-  "ms": 1518,
+ "Crab swims in the sea.": {
+  "file": "crab-swims-in-the-sea.mp3",
+  "ms": 1426,
   "voice": "dea76126",
-  "sha256": "f9473cb06f2fd5ee64579433d82aa7b68f6d12c838d28142fdeabb7bfc3fbd47"
+  "sha256": "93cefd48790d09e7745f3899f03805a029bac62427303e5faf99defc69e55fd0"
  },
- "The sand castle is big.": {
-  "file": "the-sand-castle-is-big.mp3",
-  "ms": 1533,
+ "Crab is wet and cold.": {
+  "file": "crab-is-wet-and-cold.mp3",
+  "ms": 1424,
   "voice": "dea76126",
-  "sha256": "83b284290c1dfa8f5bdb9a0cd27d6b6bf457738077060bf699821cc293d2b9ac"
+  "sha256": "37d24cb4fcc86485e33d3582cd1af83b5425d67305ba773b0f93ee4b774d7a55"
  },
- "A wave comes.": {
-  "file": "a-wave-comes.mp3",
-  "ms": 1231,
+ "Crab sits in the sun.": {
+  "file": "crab-sits-in-the-sun.mp3",
+  "ms": 1392,
   "voice": "dea76126",
-  "sha256": "868505da42071b470842f0ef15af0c03b854e0952c20da4b2e17265a7eb454b3"
+  "sha256": "bb135835ee0d0147e15b805ab7603eec6fde1365eabe75413d999d13320f2228"
  },
- "The sand is flat.": {
-  "file": "the-sand-is-flat.mp3",
-  "ms": 1197,
+ "Now Crab is warm.": {
+  "file": "now-crab-is-warm.mp3",
+  "ms": 1488,
   "voice": "dea76126",
-  "sha256": "3b4a6c3e2b6ac96804fbd7fbcaa7f4e2c10aa9fd9a0f0c463183aa1050442ec6"
+  "sha256": "17d9f55735ab91d47bd114a3942bdd37d5d3b8af02cf1ae517e00191be48dd28"
  },
  "Now a story about Duck!": {
   "file": "now-a-story-about-duck.mp3",
