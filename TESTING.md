@@ -7,7 +7,8 @@ Do this yourself, without her, before she plays. Write down what is not right.
 4. Touch the glowing drum. Does Kislap's voice sound clear and slow enough? Is the water sound soft?
 5. Make a wrong guess on purpose. Does the drum show what happens first, and the orange arrow after?
 6. In the faucet game, touch both faucets quickly with your thumb. Does the water move at once?
-7. Lock the phone in the middle of a question for one minute. Unlock it. Are you in the same place?
+7. Lock the phone while Kislap is talking, for one minute. Unlock it. Does Kislap say the same sentence again?
+   Then swipe Back once. Does it ask "Are you sure?" and does No keep your place?
 8. Close the tab. Open it again and touch your picture. Are you in the same place?
    Then touch the level bar, pick level 1 and say No. Is everything as it was? Now say Yes. Do the green checks stay?
 9. Find three ways to keep the water the same. Do three fireflies light up?

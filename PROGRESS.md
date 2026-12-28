@@ -153,3 +153,25 @@ The grown-up asked for markers that show which level this is, an option to go ba
 - Never tried: a real A54 or tablet, a real camera photo, a real child.
 - The grown-up said the five level names are clear.
 - Next: the grown-up plays one round and goes back a level, then step 3 (she plays, the grown-up watches).
+
+## Bug check of the whole app (28 Dec 2026, version 0.4.1)
+The parent asked for a bug check with the Superpowers plugin, and then for the other levels. I read all the code, and a second reviewer read it too. Every bug below was first shown by a failing test (`tests/life.spec.ts`, `tests/review.spec.ts`, `src/app/save.test.ts`) and then fixed at its cause.
+- The rain kept falling while the water stood still during a question, so the picture hinted at a wrong answer. Rain and water now have one switch (`DrumWorld.running`).
+- A locked phone let the story run on. Now the game stands still and says the missed line again (`stand()` can lie on top of another `stand()`).
+- An old page that was still open could undo newer progress or bring back an erased photo. The newest save always wins (`Store.catchUp`).
+- The second touch of a quick double touch hit whatever appeared next. At log-in it could delete her photo. A button is not ready for the first 0.4 seconds (`useReady`).
+- The phone's Back threw her out. Now it asks first (`src/app/phoneBack.ts`).
+- After more than 30 minutes away, the app starts at the log-in pictures. Time away does not count as play time, and logging in alone does not use up the reminder.
+- The camera: only one at a time, off when the phone locks, off after a minute.
+- A friend can no longer cover a faucet or the cloud. With eight friends, a new one takes the place of the oldest.
+- The installed app may be turned (the manifest said "landscape" only).
+- Erasing one player also clears the copies kept for repair. The copy of a newer save holds no photo.
+- Two lines were not true and were changed: "Empty! No more water." is now "The drum is empty!", and the fourth way says "You found four ways!".
+- Smaller: the reminder does not ask again after a quick answer; the map says again where to play; an update never reloads the page while she logs in; the grown-up is told about damaged lines, the date of the results and when the sound is off.
+
+### Must be done before the second place on the island (found by the reviewer, not a problem while there is one)
+- `App.tsx` uses one fixed level. A list of levels is needed, and one unfinished play per level in the save (with a new save version).
+- `back.ts` (`goTo`, `learned`, `remind`) and `Grown.tsx` must look only at the level they are about.
+- `src/words/lines.ts` reads only `ch3b`. New lines would get no voice and skip the word rules.
+- `LevelBar`, `IslandMap`, and the `look` part of `Level` have drum pictures and names in them.
+- After jumping back and forward, a result can carry the name of a place she was not asked about. Save the place with the answer.
