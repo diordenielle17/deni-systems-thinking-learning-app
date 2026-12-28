@@ -1,0 +1,50 @@
+import type { TeamLevel } from './types'
+
+/** Who needs whom. She takes one part away, and everything that needs it stops, one after another. The others go on. */
+export const ch1: TeamLevel = {
+  kind: 'team',
+  id: '1',
+  chapter: 1,
+  place: 0,
+  name: 'The bakery',
+  goal: 'Explain that a missing part stops the things that need it, and what those things were needed for.',
+  proof: 'She says two steps about something outside the app: "No ..., no ..., so no ..."',
+  gameMove: 'She takes one helper away from the bakery, sees what stops along the trail, and brings it back.',
+  practised: 'She practised seeing how parts need each other: one part is gone, and she finds out what else stops, step by step.',
+  web: { hen: [], water: [], baker: [], wood: [], lamp: [], oven: ['wood'], eggs: ['hen'], dough: ['eggs', 'water', 'baker'], cookies: ['dough', 'oven'] },
+  parts: ['hen', 'water', 'baker', 'oven'],
+  made: ['eggs', 'dough', 'cookies'],
+  extra: 'lamp',
+  first: 'hen',
+  why: [
+    { line: 'This is the island bakery.', who: 'baker' },
+    { line: 'The hen gives eggs.', who: 'hen' },
+    { line: 'Eggs, water and the baker make dough.', who: 'baker' },
+    { line: 'The oven bakes it. Cookies!', who: 'oven' },
+    { line: 'What if one is gone? Let us see!', who: 'kid' },
+  ],
+  look: { lamp: 'Touch the star lamp! It goes away.', still: 'Cookies still come! They need no lamp.', back: 'Touch its place. It comes back!', job: 'Our job: find out who needs who!' },
+  away: { hen: 'The hen is away.', water: 'The water is gone.', baker: 'The baker is away.', oven: 'The oven is gone.', wood: 'The wood is gone.' },
+  so: { hen: 'No hen, no eggs, so no cookies.', water: 'No water, no dough, so no cookies.', baker: 'No baker, no dough, so no cookies.', oven: 'No oven, so no cookies.', wood: 'No wood, no fire, so no cookies.' },
+  was: { hen: 'The hen was away. Eggs need the hen.', water: 'The water was gone. The dough needs water.', baker: 'The baker was away. Dough needs the baker.', oven: 'The oven was gone. Cookies need the oven.' },
+  phrase: 'No hen, no eggs, so no cookies.',
+  missions: [
+    { id: 'bake', stop: ['cookies'], need: 'The cookie plate is full!', task: 'Stop the cookies. Keep the dough!', got: 'The cookies stopped. We still have dough!', tell: 'Why did the cookies stop? Tell us!' },
+    { id: 'mix', stop: ['dough', 'cookies'], need: 'We must wash the big bowl!', task: 'Stop the dough. Keep the eggs!', got: 'The dough stopped. We still have eggs!', tell: 'Why did the dough stop? Tell us!' },
+    { id: 'rest', stop: ['eggs', 'dough', 'cookies'], need: 'It is late. Time to rest!', task: 'Stop them all with one touch!', got: 'One touch, and they all stopped!', tell: 'Why did they all stop? Tell us!' },
+  ],
+  stories: ['ride', 'show', 'sail', 'nest', 'gym'],
+  waysToFind: 3,
+  secret: 'wood',
+  whatIfs: [
+    { id: 'hen', line: 'What if there is no hen?', set: { hen: 0 }, lock: 'hen' },
+    { id: 'water', line: 'What if there is no water?', set: { water: 0 }, lock: 'water' },
+    { id: 'oven', line: 'What if nobody has an oven?', set: { oven: 0 }, lock: 'oven' },
+  ],
+  dinner: 'Ask her: "Who helped to bring this rice to our table? What if one of them stayed home?"',
+  home: {
+    title: 'Helper cards',
+    steps: ['Draw four cards together: a rice plant, a farmer, a jeepney and a plate of rice.', 'Put them on the table in the order they need each other.', 'She takes one card away and turns over every card that must stop too.', 'Ask: "What stopped? Why?" Then put the card back and turn them all up again.'],
+    listen: 'This week, listen for two steps. Example: "No rain, no rice, so no dinner."',
+  },
+}

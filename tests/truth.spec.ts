@@ -43,10 +43,11 @@ for (const s of ['guess0', 'reason', 'happen', 'change'] as const) test(`after a
   await game.touch(`card-${bad[0]}`); await game.go(900)
   const card = game.page.locator(`[data-id=card-${bad[0]}]`); expect(await card.getAttribute('class'), 'no sign before the scene has played').not.toMatch(/\boff\b/); expect(await card.locator('.mark').count()).toBe(0)
   await game.until('ask'); expect(await card.locator('.mark.notyet').count()).toBe(1); expect(await card.evaluate((e) => getComputedStyle(e).opacity), 'the mark is bright').toBe('1')
-  await game.go(6000); expect(await line(game)).toBe(q); expect(await game.page.locator('.say .pics').count()).toBe(pics)
+  // Kislap says the question and then every card again, and the question is what stays.
+  await game.go(11_000); expect(await line(game)).toBe(q); expect(await game.page.locator('.say .pics').count()).toBe(pics)
   await listen(game); await game.touch(`card-${bad[1]}`); await game.until('ask'); await game.go(1200)
   const help = await game.page.evaluate(() => document.querySelector('.say .pics')?.innerHTML ?? ''); if ((await line(game)).startsWith('How many')) expect(help.replace(/"/g, ''), 'the help never shows a false number').toBe((svg(goesIn()) + svg(goesOut())).replace(/"/g, '').replace(/\/>/g, '/>').replace(/<(path|circle|rect)([^>]*)\/>/g, '<$1$2></$1>'))
-  await game.go(8000); expect(await line(game)).toBe(q)
+  await game.go(14_000); expect(await line(game)).toBe(q)
 })
 test('the goal comes back after a hint in the faucet game', async ({ game }) => { await enter(game, 'try', seedFor((p) => p.mission.way === 'same')); await game.until('play'); const goal = await game.untilLine('Make the duck stay still!'); await listen(game); await game.go(20_000); expect((await heard(game)).join()).toContain('Touch a faucet'); await game.go(4000); expect(await line(game)).toBe(goal) })
 test('a full drum is explained', async ({ game }) => { await enter(game, 'try', seedFor((p) => p.mission.way === 'same')); await game.until('play'); await game.untilLine('Make the duck stay still!'); await listen(game); await game.go(14_000); expect((await heard(game)).join()).toContain('It spills') })

@@ -2,8 +2,9 @@
 import { expect, test as base, type Page } from '@playwright/test'
 import { ch3b } from '../src/levels/ch3b'
 import { levelOf } from '../src/levels'
-import type { AnyLevel, LoopLevel } from '../src/levels/types'
-import { loopPlanOf, move, planOf, question, start, type Run, type Step } from '../src/flow/run'
+import type { AnyLevel, LoopLevel, TeamLevel } from '../src/levels/types'
+import { loopPlanOf, move, planOf, question, start, teamPlanOf, type Run, type Step } from '../src/flow/run'
+import { solves } from '../src/flow/team'
 import { wayOf } from '../src/levels/types'
 import type { Player, Save } from '../src/app/save'
 
@@ -16,6 +17,7 @@ export function runAt(step: Step, seed = 77, level: AnyLevel = ch3b): Run {
   for (let i = 0; i < 60 && r.step !== step; i++) {
     const q = question(level, r)
     if (r.step === 'try' && level.kind === 'loop') r = move(level, r, { do: 'did' })
+    else if (r.step === 'try' && level.kind === 'team') r = move(level, r, { do: 'did', took: solves(level, teamPlanOf(level, r).mission)[0]! })
     else if (r.step === 'try') { const m = planOf(ch3b, r).mission; r = move(ch3b, r, { do: 'did', flows: m.way === 'up' ? { in: m.rain, out: 0 } : m.way === 'down' ? { in: m.rain, out: 2 } : { in: m.rain, out: m.rain }, trace: [m.start, (m.start + m.star) / 2, m.star] }) }
     else { if (q) r = move(level, r, { do: 'answer', card: q.right }); r = move(level, r, { do: 'next' }) }
   }
@@ -78,6 +80,13 @@ export class Game {
     for (let i = 0; i < 30 && (await this.step()) === 'try'; i++) await this.go(300)
     expect(await this.step()).not.toBe('try')
   }
+  /** Takes the right part away in the bakery, sees what stops, and brings it back. */
+  async tryBakery(level: TeamLevel, id = '') {
+    await this.until('play'); const part = id || solves(level, teamPlanOf(level, (await this.run())!).mission)[0]!, gone = () => this.page.locator('svg.play').getAttribute('data-gone')
+    await this.touch(part); expect(await gone()).toBe(part); await this.go(900); await this.until('watch'); await this.until('play'); expect(await gone(), 'it stays away until she brings it back').toBe(part)
+    await this.touch(part); expect(await gone()).toBe(''); for (let i = 0; i < 40 && (await this.step()) === 'try'; i++) await this.go(300)
+    expect(await this.step()).not.toBe('try')
+  }
   /** Turns faucets like a child who has got the idea, until the drum does what the mission asks. */
   async tryIt() {
     await this.until('play')
@@ -97,16 +106,18 @@ export class Game {
     throw new Error(`"${await this.line()}" is still there, wanted ${want}`)
   }
   /** The question of this step, once Kislap has said it. */
-  async asked() { await this.until('ask'); return this.untilLine(/^(What will|Which picture|.*Which one)/) }
+  async asked() { await this.until('ask'); return this.untilLine(/^(What will|What is missing|Which picture|.*Which one)/) }
   /** Plays one step. `misses` wrong cards come first. */
   async playStep(misses = 0) {
-    const s = await this.step(), level = levelOf((await this.run())!.level)!, loop = level.kind === 'loop'
-    if (s === 'try') return loop ? this.tryHill(level) : this.tryIt()
+    const s = await this.step(), level = levelOf((await this.run())!.level)!, loop = level.kind === 'loop', team = level.kind === 'team'
+    if (s === 'try') return loop ? this.tryHill(level) : team ? this.tryBakery(level) : this.tryIt()
+    if (team && s === 'look' && (await this.until('play', 'done')) === 'play') { await this.touch(level.extra); await this.until('watch'); await this.until('play'); await this.touch(level.extra) } else
     if (s === 'look' && (await this.until('play', 'done')) === 'play') await this.touch(loop ? 'sun' : 'left')
     if (s === 'see' && loop && (await this.until('play', 'done')) === 'play') { await this.touch('join-end'); await this.touch('join-start') }
     if (s === 'place' && loop && (await this.until('play', 'done')) === 'play') for (const i of [0, 1, 2, 3]) { await this.touch(`l${i}`); await this.go(300) }
+    if (s === 'place' && team && (await this.until('play', 'done')) === 'play') for (const i of [0, 1, 2]) { await this.touch(`l${i}`); await this.go(800) }
     if (s === 'tell') { await this.until('tell'); await this.touch('go'); for (let i = 0; i < 30 && (await this.step()) === 'tell'; i++) await this.go(300); return expect(await this.step(), 'after the thank-you the next question comes').toBe('reason') }
-    if (s === 'yours') { await this.until('play'); await this.untilLine(loop ? 'Find 3 ways to stop the circle.' : 'Find 3 ways to keep it the same.'); await this.touch('go'); await this.go(3000); return this.touch('go') }
+    if (s === 'yours') { await this.until('play'); await this.untilLine(loop ? 'Find 3 ways to stop the circle.' : team ? 'Find 3 ways to stop the cookies.' : 'Find 3 ways to keep it the same.'); await this.touch('go'); await this.go(3000); return this.touch('go') }
     const q = question(level, (await this.run())!)
     if (q) {
       await this.until('ask', 'done')
@@ -147,7 +158,7 @@ export async function look(g: Game, where: string) {
     for (const s of document.querySelectorAll<SVGSVGElement>('.card svg,.idea svg,.word svg,.pics svg')) { if (s.closest('.mark') || s.querySelector('[clip-path="url(#pic280)"]')) continue; const v = s.viewBox.baseVal, b = s.getBBox(); if (v && (b.x < v.x - 1 || b.x + b.width > v.x + v.width + 1 || b.y + b.height > v.y + v.height + 1)) out.push('a picture word is cut') }
     const me = document.querySelector('[data-p=kid] image, [data-p=kid] circle[cy="-98"]')?.getBoundingClientRect(); if (me) for (const e of document.querySelectorAll('.word,.result')) { const b = e.getBoundingClientRect(); if (Math.min(me.right, b.right) - Math.max(me.left, b.left) > 4 && Math.min(me.bottom, b.bottom) - Math.max(me.top, b.top) > 4) out.push('a picture word hides her face') }
     // On the free play screen the buttons must not lie on the flower or its faucet, or on the goat and the sun.
-    const tools = document.querySelector('.tools'); if (tools) for (const p of document.querySelector('[data-p=goat]') ? ['[data-p=goat-head]', '[data-p=sun]', '[data-p=gate]'] : ['.flor .bloom', '[data-p=wheel-right]']) { const f = document.querySelector(p)!.getBoundingClientRect(); for (const { id, b } of boxes) if (['what', 'friends', 'go'].includes(id) && Math.min(f.right, b.right) - Math.max(f.left, b.left) > 24 && Math.min(f.bottom, b.bottom) - Math.max(f.top, b.top) > 24) out.push(`${id} covers ${p}`) }
+    const tools = document.querySelector('.tools'); if (tools) for (const p of document.querySelector('[data-p=goat]') ? ['[data-p=goat-head]', '[data-p=sun]', '[data-p=gate]'] : document.querySelector('[data-p=oven]') ? ['[data-p=oven]', '[data-p=wood]', '[data-p=lamp]', '[data-p=hen]'] : ['.flor .bloom', '[data-p=wheel-right]']) { const f = document.querySelector(p)!.getBoundingClientRect(); for (const { id, b } of boxes) if (['what', 'friends', 'go'].includes(id) && Math.min(f.right, b.right) - Math.max(f.left, b.left) > 24 && Math.min(f.bottom, b.bottom) - Math.max(f.top, b.top) > 24) out.push(`${id} covers ${p}`) }
     return [...new Set(out)]
   })
   expect(bad, where).toEqual([])
@@ -173,9 +184,10 @@ export const drawn = (g: Game) => g.page.evaluate(() => {
       (out[name] ??= []).push(b)
     }
   }
-  const tale = !!play.querySelector('[data-p=source]'), hill = !!play.querySelector('[data-p=goat]'), ring = !!play.querySelector('[data-p=l0]')
+  const tale = !!play.querySelector('[data-p=source]'), hill = !!play.querySelector('[data-p=goat]'), ring = !!play.querySelector('[data-p=l0]'), bakery = !!play.querySelector('[data-p=oven]'), five = !!play.querySelector('[data-p=l4]')
   for (const [n, q] of Object.entries<string>(hill ? { goat: '[data-p=goat]', grass: '[data-g=grass]', her: '[data-p=kid]', gate: '[data-p=gate]', sun: '[data-p=sun]', cloud: '[data-p=cloud-1]' }
-    : ring ? { 'lantern 1': '[data-p=l0]', 'lantern 2': '[data-p=l1]', 'lantern 3': '[data-p=l2]', 'lantern 4': '[data-p=l3]', her: '[data-p=kid]', 'sign on the arrow': '[data-p=stopper]' } : tale ? { 'who brings them': '[data-p=source]', box: '[data-p=drum]', her: '[data-p=kid]', 'sign for in': '[data-p=cue-in]', 'sign for out': '[data-p=cue-out]' }
+    : bakery ? { ...Object.fromEntries(['hen', 'eggs', 'water', 'dough', 'baker', 'cookies', 'oven', 'lamp', 'wood'].map((x) => [x, `[data-p=${x}]`])), her: '[data-p=kid]' }
+    : ring ? { ...(five ? { 'lantern 5': '[data-p=l4]' } : {}), 'lantern 1': '[data-p=l0]', 'lantern 2': '[data-p=l1]', 'lantern 3': '[data-p=l2]', 'lantern 4': '[data-p=l3]', her: '[data-p=kid]', 'sign on the arrow': '[data-p=stopper]' } : tale ? { 'who brings them': '[data-p=source]', box: '[data-p=drum]', her: '[data-p=kid]', 'sign for in': '[data-p=cue-in]', 'sign for out': '[data-p=cue-out]' }
     : { cloud: '[data-p=cloud-1]', 'second cloud': '[data-p=cloud-2]', her: '[data-p=kid]', drum: '[data-p=drum]', 'left star': '[data-p=wheel-left]', 'right star': '[data-p=wheel-right]', 'left faucet': '[data-p=faucet-left]', 'right faucet': '[data-p=faucet-right]', 'left water': '.streamL', 'right water': '.streamR', carabao: '[data-p=cara]', flower: '[data-p=flor]', 'her picture line': '.board' })) measure(n, q)
   return out
 })

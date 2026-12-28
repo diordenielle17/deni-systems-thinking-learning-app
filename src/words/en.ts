@@ -13,7 +13,7 @@ export const en = {
   move: 'Move your face. Then touch the check.',
   map: 'Touch the glowing drum!',
   /** The same for the other places, and when every place is done. */
-  mapTo: { 4: 'Touch the glowing goat!' } as Record<string, string>,
+  mapTo: { 1: 'Touch the glowing bakery!', 4: 'Touch the glowing goat!' } as Record<string, string>,
   mapAll: 'Pick a place to play!',
   sleeping: 'This one is still sleeping.',
   night: 'The island is sleeping. Good night!',
@@ -22,6 +22,8 @@ export const en = {
   rain: ['No rain. No water goes in.', 'One cloud rains. Water goes in.', 'Two clouds rain. Lots of water goes in.'],
   faucets: ['The faucets are closed. No water goes out.', 'One faucet is open. Water goes out.', 'Two faucets are open. Lots goes out.'],
   guess: 'What will the water do?',
+  /** What an answer card shows. Kislap says each one after the question, in the order on the screen, and never says which one is right. */
+  option: { up: 'It goes up.', same: 'It stays the same.', down: 'It goes down.' } satisfies Record<Way, string>,
   count: 'How many in? How many out?',
   notYet: 'Not yet. Look!',
   /** Why she plays with the faucets, and then what she should do. */
@@ -51,11 +53,11 @@ export const en = {
   oldWay: 'You know this one. Try a new way!',
   secret: 'A secret way! None in, none out.',
   /** Three ways, and one more when she goes on looking. */
-  allWays: ['You found three ways!', 'You found four ways!'],
+  allWays: ['You found three ways!', 'You found four ways!', 'You found five ways!'],
   happened: 'Look what happened!',
   story: 'Tell me about your island.',
   home: 'Now play with a real cup!',
-  homeTo: { 4: 'Now make a big circle at home!' } as Record<string, string>,
+  homeTo: { 1: 'Now play with helper cards at home!', 4: 'Now make a big circle at home!' } as Record<string, string>,
   /** The level list, and the question before she leaves the place where she is. */
   levels: 'Pick a level.',
   toLevel: ['Go to level 1? Are you sure?', 'Go to level 2? Are you sure?', 'Go to level 3? Are you sure?', 'Go to level 4? Are you sure?', 'Go to level 5? Are you sure?'],
@@ -78,6 +80,9 @@ export const en = {
     stuck: 'The circle stopped! What makes it go on?',
     before: 'What happened just before?',
     circle: 'Think of a circle!',
+    /** What an answer card shows, when it is not one of the four moments. */
+    shut: 'The gate is closed.',
+    things: { ball: 'A ball.', cup: 'A cup of water.', pillow: 'A pillow.', rope: 'A jumping rope.', bucket: 'A bucket.', puddle: 'A puddle of mud.', tub: 'A bath tub.', wave: 'A big wave.', sun: 'The sun.', toys: 'Some toys.', box: 'A toy box.' } as Record<string, string>,
     like: 'It goes around, just like Goat hill!',
     know: ['The end makes the start happen again.', 'Stop one part, and it all stops.', 'Now turn around like a circle!'],
     free: 'You can touch these!',
@@ -86,11 +91,29 @@ export const en = {
     stops: { 0: 'Lots of rain! Goat can stay.', 1: 'Goat cannot walk away!', 2: 'No rain. The grass cannot grow!', 3: 'Goat cannot come in!' } as Record<string, string>,
     secret: 'A secret way! Goat and grass both stay.',
   },
+  /** The bakery, and the other places where things need each other. */
+  team: {
+    stops: 'What will stop too?',
+    take: 'Touch one. It goes away!',
+    works: 'It all works again!',
+    all: 'Cookies need them all.',
+    follow: 'Follow the arrow!',
+    missing: 'What is missing?',
+    /** What an answer card shows. */
+    things: { hen: 'The hen.', eggs: 'The eggs.', water: 'The water.', dough: 'The dough.', baker: 'The baker.', cookies: 'The cookies.', oven: 'The oven.', wheel: 'A wheel.', mic: 'A microphone.', sail: 'A sail.', twigs: 'Some twigs.', gymnast: 'A gymnast.', kite: 'A kite.', bucket: 'A bucket.', ball: 'A ball.', toys: 'Some toys.', wave: 'A big wave.' } as Record<string, string>,
+    none: { hen: 'No hen.', water: 'No water.', baker: 'No baker.', oven: 'No oven.' } as Record<string, string>,
+    like: 'It works just like the bakery!',
+    know: ['One is gone, and others stop too.', 'Follow the arrows to see what stops.', 'Hold hands with somebody. Now let go!'],
+    yours: 'Find 3 ways to stop the cookies.',
+    secret: 'A secret way! The oven needs wood.',
+  },
 }
 export const happen = (things: string) => `What will happen to the ${things}?`
 export const want = (things: string, w: Way) => (w === 'up' ? `We need more ${things}! Which one helps?` : w === 'down' ? `Too many ${things}! Which one helps?` : `Keep the ${things} the same. Which one?`)
 const END: Record<Way, string> = { up: 'It goes up!', same: 'It stays the same!', down: 'It goes down!' }
-export const reason = (f: Flows, w: Way) => `${N[f.in]} in, ${N[f.out]!.toLowerCase()} out. ${END[w]}`
+/** What a card with signs shows: how many in, how many out. */
+export const pair = (f: Flows) => `${N[f.in]} in, ${N[f.out]!.toLowerCase()} out.`
+export const reason = (f: Flows, w: Way) => `${pair(f)} ${END[w]}`
 /** Short words on the level list. The pictures say the same, so these are never spoken. */
 export const sign = { level: 'Level', all: 'Levels', names: ['Look', 'Guess', 'Try it', 'New place', '3 ways'], done: 'Done', here: 'You are here', later: 'Later', yes: 'Yes', no: 'No',
   back: 'Back', menu: 'Menu', selfie: 'Selfie', gallery: 'Gallery', last: 'Last one', drawn: 'No photo',
@@ -112,5 +135,9 @@ export const besideHer = {
   loop: {
     tell: 'Let her tell you why. Listen for what happened just before, and what it did.',
     lesson: 'This is the idea she is learning: the end of something can make the start happen again, like hungry and full, or clean and dirty.',
+  },
+  team: {
+    tell: 'Let her tell you why. Listen for what was gone, and what needed it.',
+    lesson: 'This is the idea she is learning: things need each other. When one part is gone, what needs it stops too, like at home or in a team.',
   },
 }

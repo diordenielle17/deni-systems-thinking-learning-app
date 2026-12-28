@@ -1,15 +1,18 @@
 // More than one place on the island: each keeps its own play, its own green checks and its own questions.
 import { describe, expect, it } from 'vitest'
 import { newPlayer, read, VERSION, type Player } from '../app/save'
+import { ch1 } from '../levels/ch1'
 import { ch3b } from '../levels/ch3b'
 import { ch4 } from '../levels/ch4'
 import { levels, levelOf } from '../levels'
-import { again, comeBack, finish, freshSeed, goTo, HOUR, learnedIn, nextPlace, runOf, toAsk, visit } from './back'
+import { again, comeBack, finish, freshSeed, goTo, HOUR, learnedIn, nextPlace, remindTeam, runOf, toAsk, visit } from './back'
 import { makeLoopPlan } from './loop'
+import { makeTeamPlan } from './team'
+import type { AnyLevel } from '../levels/types'
 import { move, partOf, reached, start, storyOf, type Run } from './run'
 
 const roll = (n = 1) => { let x = n; return () => { x = (x * 16807) % 2147483647; return x / 2147483647 } }
-const at = (level: typeof ch3b | typeof ch4, step: Run['step'], seed = 5): Run => ({ ...start(level, seed, []), step })
+const at = (level: AnyLevel, step: Run['step'], seed = 5): Run => ({ ...start(level, seed, []), step })
 const child = (p: Partial<Player> = {}): Player => ({ ...newPlayer(0), costume: 'frog', ...p })
 
 describe('going from one place to another', () => {
@@ -74,4 +77,20 @@ describe('the save', () => {
 it('every level has its own number, its own spot on the island, and the three lines it starts from', () => {
   expect(new Set(levels.map((l) => l.id)).size).toBe(levels.length); expect(new Set(levels.map((l) => l.place)).size).toBe(levels.length)
   for (const l of levels) { expect(levelOf(l.id)).toBe(l); for (const s of [l.goal, l.proof, l.gameMove, l.dinner, l.practised]) expect(s.length).toBeGreaterThan(20); expect(l.stories.length).toBeGreaterThanOrEqual(4) }
+})
+describe('the bakery among the places', () => {
+  it('glows after the water drum and the hill, and only one place glows at a time', () => { for (const [done, id] of [[[], '3B'], [['3B'], '4'], [['3B', '4'], '1'], [['3B', '4', '1'], undefined], [['1'], '3B']] as const) expect(nextPlace(child({ done: [...done] }))?.id).toBe(id) })
+  it('no story belongs to two places', () => { const all = levels.flatMap((l) => l.stories); expect(new Set(all).size).toBe(all.length) })
+  it('starts with the hen, and later with somebody else and another job', () => {
+    for (let i = 1; i < 60; i++) { const a = freshSeed(ch1, child(), roll(i * 7919)), x = makeTeamPlan(ch1, a, []); expect(x.guesses[0].away).toBe(ch1.first)
+      const y = makeTeamPlan(ch1, freshSeed(ch1, child({ results: [{ level: '1', at: 1, grade: 'alone', first: {}, story: 'ride', seed: a }] }), roll(i * 31)), []); expect(y.guesses[0].away).not.toBe(x.guesses[0].away); expect(y.guesses[1].away).not.toBe(x.guesses[1].away); expect(y.mission.id).not.toBe(x.mission.id) }
+  })
+  it('asks later about a place she has not met there, and keeps the one of a play she has not finished', () => {
+    const p = child({ stories: ['ride', 'show', 'sail'], run: { ...at(ch1, 'lesson'), used: ['ride', 'show', 'sail'] } }), mine = storyOf(ch1, p.run!)
+    for (let i = 1; i < 40; i++) { const { story, q } = remindTeam(ch1, p, i * 97); expect(['ride', 'show', 'sail', mine]).not.toContain(story); expect(new Set(q.choices).size).toBe(3) }
+  })
+  it('keeps the part she took when the page is closed', () => {
+    const run = move(ch1, at(ch1, 'try'), { do: 'did', took: 'oven' }); expect(run.took).toBe('oven')
+    expect(read(JSON.stringify({ v: 3, sound: true, players: { duck: child({ run }) }, reports: [] })).save.players.duck!.run!.took).toBe('oven')
+  })
 })

@@ -59,7 +59,7 @@ export const TALE_PLACES: readonly TalePlace[] = [
 
 export interface MapPlace { name: 'wide' | 'mid' | 'tall'; view: Focus; at: readonly (readonly [number, number])[]; kid: readonly [number, number] }
 export const MAP_PLACES: readonly MapPlace[] = [
-  { name: 'mid', view: { x: 210, y: 206, w: 1190, h: 494 }, at: [[320, 560], [556, 326], [800, 560], [1050, 326], [1296, 560]], kid: [1050, 662] },
-  { name: 'wide', view: { x: 66, y: 316, w: 1478, h: 330 }, at: [[172, 530], [430, 440], [770, 520], [1176, 440], [1440, 530]], kid: [986, 616] },
+  { name: 'mid', view: { x: 210, y: 206, w: 1190, h: 494 }, at: [[356, 560], [556, 326], [800, 560], [1050, 326], [1296, 560]], kid: [1050, 662] },
+  { name: 'wide', view: { x: 66, y: 316, w: 1478, h: 330 }, at: [[212, 530], [470, 440], [770, 520], [1176, 440], [1440, 530]], kid: [986, 616] },
   { name: 'tall', view: { x: 440, y: 156, w: 760, h: 950 }, at: [[600, 1030], [1024, 890], [650, 660], [1032, 450], [640, 280]], kid: [890, 754] },
 ]

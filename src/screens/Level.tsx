@@ -18,7 +18,7 @@ import { wayOf, type Flows, type Level, type Way } from '../levels/types'
 import { askWhy, HAVE, WAYS } from '../flow/plan'
 import { framesOf, turnsIn, whatMattered, type Frame } from '../flow/replay'
 import { answered, planOf, question } from '../flow/run'
-import { besideHer, en, happen, reason, want } from '../words/en'
+import { besideHer, en, happen, pair, reason, want } from '../words/en'
 import { Playground, PlayScreen, QUIET, usePlay, type Card, type LevelProps } from './play'
 
 const DRUM_STEPS = new Set(['why', 'look', 'guess0', 'guess1', 'try', 'see', 'tell', 'reason', 'lesson', 'yours'])
@@ -26,7 +26,7 @@ const inOut = (f: Flows) => pic('in', f.in) + pic('out', f.out)
 
 export function LevelScreen(props: LevelProps<Level>) {
   const { level, player, run, night, onIdea, onStickers, onLeave, onJump, log } = props, talk = usePlay(props)
-  const { key, ui, act, shower, speak, cheer, chatter, quiet, begin, signal, latest } = talk
+  const { key, ui, act, shower, speak, ask, cheer, chatter, quiet, begin, signal, latest } = talk
   const art = useRef<SVGSVGElement>(null), box = useRef<HTMLDivElement>(null)
   const drum = useRef<DrumWorld | null>(null), tale = useRef<StoryWorld | null>(null), touched = useRef(0)
   const plan = useMemo(() => planOf(level, { ...run, step: 'why' }), [level, run.seed, run.used]) // eslint-disable-line react-hooks/exhaustive-deps -- a plan depends only on the seed and used stories
@@ -108,7 +108,7 @@ export function LevelScreen(props: LevelProps<Level>) {
         d.setup(q.flows, 0.5)
         if (over) { show({ line: reason(q.flows, wayOf(q.flows)), pics: inOut(q.flows), mark: 'right' }); return done() }
         // First what is there: the rain, and the faucets. Then the question. She may answer at any time.
-        show({ phase: 'ask' }); chatter(async (s) => { await around(d, q.flows, s); await speak(task, s, taskPics) })
+        show({ phase: 'ask' }); chatter(async (s) => { await around(d, q.flows, s); await ask(task, s, taskPics) })
       } else if (step === 'try' && d) {
         const m = plan.mission
         d.set({ rain: m.rain, left: m.open > 0 ? 1 : 0, right: m.open > 1 ? 1 : 0 }, m.start); d.setLine([m.start])
@@ -165,7 +165,7 @@ export function LevelScreen(props: LevelProps<Level>) {
       } else if (step === 'reason' && d) {
         d.recall(did.in, frames); d.on('hush', !me.tried.length)
         if (over) { show({ line: en.yes, pics: amount(wayOf(did)), mark: 'right' }); return done() }
-        show({ phase: 'ask' }); await speak(task, sig, taskPics)
+        show({ phase: 'ask' }); chatter((s) => ask(task, s, taskPics))
       } else if (step === 'lesson' && d) {
         // Now the app explains what she did: what went in, what went out, what the water did, and the one idea behind it.
         const w = wayOf(did), z = frames.at(-1)!
@@ -185,12 +185,12 @@ export function LevelScreen(props: LevelProps<Level>) {
         const q = plan.happen
         t.fill(stories[plan.story]!.start); t.cue(q.flows)
         if (over) { t.fill(stories[plan.story]!.start + 2 * (q.flows.in - q.flows.out)); show({ line: reason(q.flows, wayOf(q.flows)), pics: amount(wayOf(q.flows), plan.story), mark: 'right' }); return done() }
-        show({ phase: 'ask' }); chatter(async (s) => { await count(t, q.flows, s); await speak(task, s, taskPics) })
+        show({ phase: 'ask' }); chatter(async (s) => { await count(t, q.flows, s); await ask(task, s, taskPics) })
       } else if (step === 'change' && t) {
         const q = plan.change
         t.fill(HAVE[q.goal]); t.cue(null)
         if (over) { t.cue(q.choices[q.right]!); show({ line: reason(q.choices[q.right]!, q.goal), pics: amount(q.goal, plan.story), mark: 'right' }); return done() }
-        show({ phase: 'ask' }); await speak(task, sig, taskPics)
+        show({ phase: 'ask' }); chatter((s) => ask(task, s, taskPics))
       } else if (step === 'know' && t) {
         t.fill(0); t.cue(null); t.on('bare', true)
         show({ shapes: likePic(plan.story, costume, player.face) }); await speak(en.like, sig); await wait(150, sig)
@@ -206,7 +206,7 @@ export function LevelScreen(props: LevelProps<Level>) {
     }
     void go()
     return () => { ac.abort(); hush() }
-  }, [run.step, key, scene, level, plan, act, shower, speak, cheer, chatter, quiet, begin, latest, home, around, count, task, taskPics, costume, player.face])
+  }, [run.step, key, scene, level, plan, act, shower, speak, ask, cheer, chatter, quiet, begin, latest, home, around, count, task, taskPics, costume, player.face])
 
   const thank = () => void talk.thank(() => { drum.current?.play('duckIn', 'hop'); drum.current?.play('kid', 'hop') })
 
@@ -240,7 +240,7 @@ export function LevelScreen(props: LevelProps<Level>) {
     if (t && step === 'happen') t.fill(stories[plan.story]!.start)
     // Her turn again. The help and the question are said while she can already touch.
     show({ phase: 'ask', hint: misses > 1 })
-    chatter(async (s) => { if (misses > 1) await speak(en.count, s, svg(goesIn()) + svg(goesOut())); await speak(task, s, taskPics) })
+    chatter(async (s) => { if (misses > 1) await speak(en.count, s, svg(goesIn()) + svg(goesOut())); await ask(task, s, taskPics) })
   }
 
   // ---------- touching the scene ----------
@@ -311,9 +311,9 @@ export function LevelScreen(props: LevelProps<Level>) {
 
   // The picture of what she did shows the faucets that she really used.
   const mine = framesOf(run).at(-1)!, why = run.step === 'reason' ? askWhy(run.did ?? { in: 1, out: 1 }, run.seed) : null
-  const cards: Card[] = !asks ? [] : why ? why.choices.map((f, i) => ({ html: i === why.right ? flows(f.in, mine.l, mine.r) : flows(f.in, f.out > 0 ? 1 : 0, f.out > 1 ? 1 : 0), kind: 'one' as const, label: `${f.in} in, ${f.out} out` }))
-    : run.step === 'change' ? plan.change.choices.map((f) => ({ html: pairCard(plan.story, f, costume, player.face, r.tall || r.low), kind: 'stack' as const, label: `${f.in} in, ${f.out} out` }))
-      : (run.step === 'happen' ? plan.happen : plan.guesses[run.step === 'guess0' ? 0 : 1]!).choices.map((w: Way) => ({ html: amount(w, isDrum ? 'drum' : plan.story), kind: 'one' as const, label: w }))
+  const cards: Card[] = !asks ? [] : why ? why.choices.map((f, i) => ({ html: i === why.right ? flows(f.in, mine.l, mine.r) : flows(f.in, f.out > 0 ? 1 : 0, f.out > 1 ? 1 : 0), kind: 'one' as const, say: [pair(f)] }))
+    : run.step === 'change' ? plan.change.choices.map((f) => ({ html: pairCard(plan.story, f, costume, player.face, r.tall || r.low), kind: 'stack' as const, say: [pair(f)] }))
+      : (run.step === 'happen' ? plan.happen : plan.guesses[run.step === 'guess0' ? 0 : 1]!).choices.map((w: Way) => ({ html: amount(w, isDrum ? 'drum' : plan.story), kind: 'one' as const, say: [en.option[w]] }))
   const rightCard = question(level, run)?.right
   const hits = useMemo(() => { const k = camera(here.view, r.w, r.h, r.edge).scale; return isDrum ? drumHits(spot, k) : [['kid', 'You', corner.kid[0] - 80, corner.kid[1] - 226, 160, 240]] as Hits }, [here, spot, corner, isDrum, r.w, r.h, r.edge.l, r.edge.r, r.edge.t, r.edge.b]) // eslint-disable-line react-hooks/exhaustive-deps -- the four edges stand for the edge
   return <PlayScreen {...{ box, art, room: r, here, scene, hits, night, talk, level, player, run, beside, cards, onHit, onJump, onLeave, log }} calm={(QUIET.has(run.step) && ui.phase !== 'show') || run.step === 'see'} right={rightCard} onAnswer={(i) => void answer(i)} onThank={thank} hidden={tray} replay={run.step === 'see'}

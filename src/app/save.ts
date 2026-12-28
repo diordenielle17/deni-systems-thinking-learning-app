@@ -2,7 +2,7 @@ import { levelOf } from '../levels'
 import { PARTS, QUESTIONS, STEPS, type Grade, type Run } from '../flow/run'
 // Everything stays on this device. There is no server and no network call anywhere in the app.
 export const VERSION = 3
-export const VERSION_NAME = '0.6.0'
+export const VERSION_NAME = '0.7.0'
 export const KEY = 'kislap'
 export type PicId = 'gumamela' | 'duck' | 'carabao' | 'bangka'
 export const PICS: PicId[] = ['gumamela', 'duck', 'carabao', 'bangka']
@@ -61,6 +61,7 @@ function game(x: unknown): Run | undefined {
     if (Object.keys(misses).length) run.before = { misses, missed: list(b.missed, (q) => QUESTIONS.includes(q as Run['step'])), ...(text(b.story) ? { story: b.story } : {}), ...(num(b.seed) ? { seed: b.seed } : {}) }
   }
   if (flows(r.did)) run.did = r.did!
+  if (text(r.took)) run.took = r.took
   if (Array.isArray(r.trace) && r.trace.length && r.trace.every(num)) run.trace = r.trace
   if (Array.isArray(r.open) && r.open.every((o) => Array.isArray(o) && o.length === 2 && o.every(num))) run.open = r.open
   return run

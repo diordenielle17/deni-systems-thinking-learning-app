@@ -1,9 +1,10 @@
 import type { Player } from '../app/save'
 import { random } from '../engine/sim'
 import { levels } from '../levels'
-import { wayOf, type AnyLevel, type Level, type LoopLevel } from '../levels/types'
+import { wayOf, type AnyLevel, type Level, type LoopLevel, type TeamLevel } from '../levels/types'
 import { askNext, makeLoopPlan, MOMENTS, type Next } from './loop'
 import { ask, freshStory, makePlan, pick, storyQuestion, type Question } from './plan'
+import { askCrew, makeTeamPlan, type Stops } from './team'
 import { answeredEver, grade, met, missedEver, PARTS, partOf, QUESTIONS, reached, start, STEPS, stops, storyOf, type Run } from './run'
 
 const MIN = 60_000
@@ -49,6 +50,13 @@ export function freshSeed(level: AnyLevel, p: Pick<Player, 'results' | 'stories'
     // The very first time she guesses what she has not seen yet. Later every question starts somewhere else.
     const old = last?.seed === undefined ? null : makeLoopPlan(level, last.seed, [])
     const ok = (n: number) => { const q = makeLoopPlan(level, n, []); return old ? q.guesses[0].from !== old.guesses[0].from && q.mission.id !== old.mission.id && q.start !== old.start : q.guesses[0].from === level.first }
+    for (let i = 0; i < 400 && !ok(seed); i++) seed = draw()
+    return seed
+  }
+  if (level.kind === 'team') {
+    // Her very first guess is about the first part. Later other parts are away, and she must stop something else.
+    const old = last?.seed === undefined ? null : makeTeamPlan(level, last.seed, [])
+    const ok = (n: number) => { const q = makeTeamPlan(level, n, []); return old ? q.guesses[0].away !== old.guesses[0].away && q.guesses[1].away !== old.guesses[1].away && q.mission.id !== old.mission.id : q.guesses[0].away === level.first }
     for (let i = 0; i < 400 && !ok(seed); i++) seed = draw()
     return seed
   }
@@ -108,6 +116,8 @@ export function remindLoop(level: LoopLevel, p: Pick<Player, 'results' | 'storie
   const r = random(seed), last = p.results.filter((x) => x.level === level.id).at(-1), avoid = last?.seed === undefined ? null : makeLoopPlan(level, last.seed, []).happen.from
   return { story: storyFor(level, p), q: askNext(pick(MOMENTS.filter((m) => m !== avoid), r), r) }
 }
+/** And for things that need each other: the first of a story is away, and what stops too. */
+export const remindTeam = (level: TeamLevel, p: Pick<Player, 'stories' | 'reminders' | 'run' | 'parked'>, seed: number): { story: string; q: Stops } => { const story = storyFor(level, p); return { story, q: askCrew(story, random(seed)) } }
 
 /** Closes a finished play and keeps what a grown-up may want to know. */
 export function finish(p: Player, run: Run, story: string, now: number): Player {

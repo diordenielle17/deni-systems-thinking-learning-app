@@ -10,17 +10,20 @@ sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
 assert sha(root / who['file']) == who['sha256'], 'the voice sample is not the one that was chosen'
 name = lambda t: re.sub(r'[^a-z0-9]+', '-', t.lower()).strip('-')
 # Local words are written the way they sound, so the stress is right: ka-ra-BAO. Other spellings are tried when one is not understood.
-SAY = [lambda t: t.replace('Carabao', 'Kara Bao'), lambda t: t.replace('Carabao', 'Kara Bow'), lambda t: t]
+SAY = [{'Carabao': 'Kara Bao'}, {'Carabao': 'Kara Bow', 'jeepney': 'jeep nee', 'dough': 'doe'}, {'jeepney': 'jeepnee'}]
 NUMBER = {'1': 'one', '2': 'two', '3': 'three', '4': 'four', '5': 'five'}
-spoken = lambda t, go: re.sub(r'\b[1-5]\b', lambda m: NUMBER[m[0]], SAY[go % 3](t))
+def spoken(t, go):
+    for a, b in SAY[go % 3].items(): t = t.replace(a, b)
+    return re.sub(r'\b[1-5]\b', lambda m: NUMBER[m[0]], t)
 torch.set_num_threads(max(1, min(4, os.cpu_count() or 1) - ('--quiet' in sys.argv)))
 voice = Qwen3TTSModel.from_pretrained(str(home / 'model'), device_map='cpu', dtype=torch.bfloat16)
 sample = voice.create_voice_clone_prompt(ref_audio=str(root / who['file']), ref_text=who['text'], x_vector_only_mode=False)
 d = next((home / 'asr').glob('*/*-encoder.int8.onnx')).parent; p = next(d.glob('*-tokens.txt')).name.replace('-tokens.txt', '')
 ear = sherpa_onnx.OfflineRecognizer.from_whisper(encoder=str(d / f'{p}-encoder.int8.onnx'), decoder=str(d / f'{p}-decoder.int8.onnx'), tokens=str(d / f'{p}-tokens.txt'), num_threads=2)
-SAME = {'0': 'none', **NUMBER, 'for': 'four', 'to': 'two', 'too': 'two', 'flour': 'flower', 'caribou': 'carabao'}
-# The computer that listens does not know the word carabao and writes what it hears.
-local = lambda t: re.sub(r'\b[ck]arr?a[ -]?(bao|bau|bow|bowe)\b', 'carabao', t.lower())
+# Words that sound the same are the same here.
+SAME = {'0': 'none', **NUMBER, 'for': 'four', 'to': 'two', 'too': 'two', 'flour': 'flower', 'caribou': 'carabao', 'doe': 'dough', 'sale': 'sail', 'matte': 'mat', 'gymnastic': 'gymnastics'}
+# The computer that listens does not know the words carabao and jeepney and writes what it hears. A "cheap knee" is not good enough.
+local = lambda t: re.sub(r'\bjeep[ -]?(knee|nee|ney|ny|nie|me)\b', 'jeepney', re.sub(r'\b[ck]arr?a[ -]?(bao|bau|bow|bowe)\b', 'carabao', t.lower()))
 words = lambda t: [SAME.get(w, w) for w in re.findall(r"[a-z0-9']+", local(t))]
 def heard(f):
     with tempfile.NamedTemporaryFile(suffix='.wav') as w:
@@ -59,7 +62,9 @@ ok = lambda t: not again and t in old and old[t].get('voice') == VOICE and (out 
 done = {t: old[t] for t in lines if ok(t)}; made = [t for t in lines if t not in done]; todo, odd, start = sorted(made, key=len), {}, time.time()
 # Everything that is made is written down at once, so a stop in the middle loses nothing.
 write = lambda: index.write_text(json.dumps({t: done.get(t) or old[t] for t in lines if t in done or t in old}, indent=1, ensure_ascii=False) + '\n')
-for go in range(5):
+# Lines that an earlier run could not say clearly start with the second way of saying them.
+second = bool(made) and all(old.get(t, {}).get('voice') == 'not clear yet' for t in made)
+for go in range(int(second), 5 + int(second)):
     left = []
     for i in range(0, len(todo), MANY):
         some = todo[i:i + MANY]; sounds, rate = speak(some, go)

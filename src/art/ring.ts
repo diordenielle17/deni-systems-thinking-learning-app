@@ -9,19 +9,19 @@ import { gate, hillPic, sun } from './hill'
 import { link, way, type Line, type Pt } from './scenes'
 
 const line = (d: string, w = 6, c = k) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`
-const shine = (pts: number[][]) => pts.map(([x, y, r = 13]) => `<path d="${star(x!, y!, r, r * 0.36, 4)}" fill="#fff6c2" stroke="${k}" stroke-width="2.500"/>`).join('')
-const drop = (x: number, y: number, s = 1) => at(x, y, `<path d="M0 -14C9 -2 12 4 12 9A12 12 0 1 1 -12 9C-12 4 -9 -2 0 -14Z" fill="#5fe6ee" stroke="${k}" stroke-width="3.500"/>`, s)
-const floor = (c: string, y = 62) => `<path d="M-140 ${y}Q0 ${y - 12} 140 ${y}V100H-140Z" fill="${c}" stroke="${k}" stroke-width="4"/>`
+export const shine = (pts: number[][]) => pts.map(([x, y, r = 13]) => `<path d="${star(x!, y!, r, r * 0.36, 4)}" fill="#fff6c2" stroke="${k}" stroke-width="2.500"/>`).join('')
+export const drop = (x: number, y: number, s = 1) => at(x, y, `<path d="M0 -14C9 -2 12 4 12 9A12 12 0 1 1 -12 9C-12 4 -9 -2 0 -14Z" fill="#5fe6ee" stroke="${k}" stroke-width="3.500"/>`, s)
+export const floor = (c: string, y = 62) => `<path d="M-140 ${y}Q0 ${y - 12} 140 ${y}V100H-140Z" fill="${c}" stroke="${k}" stroke-width="4"/>`
 
-const glass = (full: boolean) => `<path d="M-26 -36L-20 36H20L26 -36Z" fill="#eafcff" stroke="${k}" stroke-width="5" stroke-linejoin="round"/>${full ? `<path d="M-23 -20L-18 33H18L23 -20Z" fill="url(#aq)"/>` : ''}<path d="M-26 -36L-20 36H20L26 -36Z" fill="none" stroke="${k}" stroke-width="5" stroke-linejoin="round"/>`
-const ball = () => P('M-32 0A32 32 0 1 1 32 0A32 32 0 1 1 -32 0Z', 'red') + P('M-32 0Q0 -18 32 0Q0 18 -32 0Z', 'capiz', 4) + P(star(0, 0, 12, 5), 'mango', 2)
+export const glass = (full: boolean) => `<path d="M-26 -36L-20 36H20L26 -36Z" fill="#eafcff" stroke="${k}" stroke-width="5" stroke-linejoin="round"/>${full ? `<path d="M-23 -20L-18 33H18L23 -20Z" fill="url(#aq)"/>` : ''}<path d="M-26 -36L-20 36H20L26 -36Z" fill="none" stroke="${k}" stroke-width="5" stroke-linejoin="round"/>`
+export const ball = () => P('M-32 0A32 32 0 1 1 32 0A32 32 0 1 1 -32 0Z', 'red') + P('M-32 0Q0 -18 32 0Q0 18 -32 0Z', 'capiz', 4) + P(star(0, 0, 12, 5), 'mango', 2)
 const pillow = () => P('M-58 -20C-64 -36 -48 -38 -38 -30C-14 -36 14 -36 38 -30C48 -38 64 -36 58 -20C64 -4 64 6 58 20C64 36 48 38 38 30C14 36 -14 36 -38 30C-48 38 -64 36 -58 20C-64 6 -64 -4 -58 -20Z', 'ube') + P(star(0, 0, 17, 7), 'mango', 3)
 const rope = (d: string) => line(d, 13) + line(d, 6, '#ffb43d')
-const bucket = () => `<path d="M-30 -24C-30 -62 30 -62 30 -24" fill="none" stroke="${k}" stroke-width="6"/>` + P('M-38 -26H38L28 40H-28Z', 'red') + P('M-42 -34H42V-20H-42Z', 'mango', 4) + P(star(0, 8, 14, 6), 'capiz', 3)
+export const bucket = () => `<path d="M-30 -24C-30 -62 30 -62 30 -24" fill="none" stroke="${k}" stroke-width="6"/>` + P('M-38 -26H38L28 40H-28Z', 'red') + P('M-42 -34H42V-20H-42Z', 'mango', 4) + P(star(0, 8, 14, 6), 'capiz', 3)
 const puddle = () => P('M-64 6C-70 -18 -34 -16 -26 -24C-8 -34 14 -28 24 -20C50 -26 72 -8 62 8C58 26 26 24 6 24C-24 30 -58 24 -64 6Z', '#8a5230') + `<path d="M-40 0q14 -10 30 -4M8 8q18 -8 32 0" stroke="#c98a5a" stroke-width="5" fill="none" stroke-linecap="round"/>`
-const foam = (pts: number[][]) => pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#35b8c4" stroke-width="3"/>`).join('')
+export const foam = (pts: number[][]) => pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#35b8c4" stroke-width="3"/>`).join('')
 const tub = () => P('M-70 -10H70L56 40H-56Z', 'red') + P('M-76 -20H76V-4H-76Z', 'mango', 4) + many(3, (i) => P(star(-32 + i * 32, 18, 11, 5), 'mango', 2)) + foam([[-40, -26, 13], [-16, -32, 16], [12, -30, 13], [36, -26, 15]])
-const wave = () => P('M-64 40C-70 -10 -34 -48 10 -42C44 -38 52 -6 30 2C34 -14 16 -22 4 -12C-10 2 14 24 64 26V40Z', '#35b8c4') + line('M-46 30C-46 0 -26 -26 6 -26', 5, '#d8fffb') + foam([[34, -4, 8], [22, 10, 6], [44, 10, 5]])
+export const wave = () => P('M-64 40C-70 -10 -34 -48 10 -42C44 -38 52 -6 30 2C34 -14 16 -22 4 -12C-10 2 14 24 64 26V40Z', '#35b8c4') + line('M-46 30C-46 0 -26 -26 6 -26', 5, '#d8fffb') + foam([[34, -4, 8], [22, 10, 6], [44, 10, 5]])
 const block = () => P('M-22 -22H22V22H-22Z', 'jade', 4) + P(star(0, 1, 12, 5), 'mango', 2)
 const toys = () => at(-28, 10, item.toys!(), 1.1) + at(26, 16, block(), 0.95) + at(4, -30, boat('jade', 'mango'), 0.24)
 const box = (open = true) => (open ? P('M-54 -30L-70 -54H48L54 -30Z', 'ube', 4) : '') + P('M-54 -30H54V40H-54Z', 'ube') + (open ? '' : P('M-62 -42H62V-22H-62Z', 'mango', 4)) + P(star(0, 8, 17, 7), 'mango', 3)
@@ -29,11 +29,11 @@ const box = (open = true) => (open ? P('M-54 -30L-70 -54H48L54 -30Z', 'ube', 4) 
 export const thing: Record<string, () => string> = { ball, cup: () => glass(true), pillow, rope: () => rope('M-44 -26C-60 50 60 50 44 -26') + P('M-52 -44H-36V-16H-52ZM36 -44H52V-16H36Z', 'red', 4), bucket, puddle, tub, wave, sun, toys, box: () => box() }
 /** Small things are drawn bigger, so every card is easy to read: how much, and how far down. */
 const FIT: Record<string, readonly [number, number]> = { ball: [2.1, 0], cup: [1.95, 0], pillow: [1.22, 0], rope: [1.42, 2], bucket: [1.45, 18], puddle: [1.16, 0], tub: [1.06, 4], wave: [1.24, 0], sun: [0.94, 0], toys: [1.2, 0], box: [1.14, 8] }
-const fitted = (id: string) => at(0, FIT[id]![1], thing[id]!(), FIT[id]![0])
+export const fitted = (id: string) => at(0, FIT[id]![1], thing[id]!(), FIT[id]![0])
 export const thingPic = (id: string) => `<svg viewBox="-84 -84 168 168" aria-hidden="true">${fitted(id)}</svg>`
 
 const cloudOf = (inner: string) => `<circle cx="16" cy="6" r="7" fill="#fff" stroke="${k}" stroke-width="3"/><circle cx="32" cy="-10" r="10" fill="#fff" stroke="${k}" stroke-width="3"/>${P('M34 -30C22 -66 54 -88 76 -78C96 -98 134 -80 126 -52C140 -30 118 -10 96 -18C76 -4 42 -8 34 -30Z', '#ffffff', 4)}${at(81, -48, inner, 0.66)}`
-const EYES = (d: string) => `<circle cx="-27" cy="-64" r="17" fill="url(#g-frog)"/><circle cx="27" cy="-64" r="17" fill="url(#g-frog)"/>${line(d, 6)}`
+export const EYES = (d: string) => `<circle cx="-27" cy="-64" r="17" fill="url(#g-frog)"/><circle cx="27" cy="-64" r="17" fill="url(#g-frog)"/>${line(d, 6)}`
 const SAND = '#e8bd72', GRASSY = 'url(#land)', WOOD = '#b9793f'
 const mud = [[-58, 40, 20], [52, 70, 24], [-20, -34, 13], [66, 10, 14], [-84, 110, 22], [30, 120, 18], [-26, 130, 15], [96, 132, 17]]
 const TALES: Record<string, (m: Moment, costume: Costume, photo?: string) => string> = {
@@ -69,7 +69,7 @@ export function ringLine(p: RingPlace, i: number): Line {
 }
 export const ringWay = (p: RingPlace, i: number) => way(ringLine(p, i))
 const first = RING_PLACES[0]!
-const FRAME = `M${-LANTERN.w / 2} ${-LANTERN.h / 2 + 18}Q${-LANTERN.w / 2} ${-LANTERN.h / 2} ${-LANTERN.w / 2 + 18} ${-LANTERN.h / 2}H${LANTERN.w / 2 - 18}Q${LANTERN.w / 2} ${-LANTERN.h / 2} ${LANTERN.w / 2} ${-LANTERN.h / 2 + 18}V${LANTERN.h / 2 - 18}Q${LANTERN.w / 2} ${LANTERN.h / 2} ${LANTERN.w / 2 - 18} ${LANTERN.h / 2}H${-LANTERN.w / 2 + 18}Q${-LANTERN.w / 2} ${LANTERN.h / 2} ${-LANTERN.w / 2} ${LANTERN.h / 2 - 18}Z`
+export const FRAME = `M${-LANTERN.w / 2} ${-LANTERN.h / 2 + 18}Q${-LANTERN.w / 2} ${-LANTERN.h / 2} ${-LANTERN.w / 2 + 18} ${-LANTERN.h / 2}H${LANTERN.w / 2 - 18}Q${LANTERN.w / 2} ${-LANTERN.h / 2} ${LANTERN.w / 2} ${-LANTERN.h / 2 + 18}V${LANTERN.h / 2 - 18}Q${LANTERN.w / 2} ${LANTERN.h / 2} ${LANTERN.w / 2 - 18} ${LANTERN.h / 2}H${-LANTERN.w / 2 + 18}Q${-LANTERN.w / 2} ${LANTERN.h / 2} ${-LANTERN.w / 2} ${LANTERN.h / 2 - 18}Z`
 /** The lanterns, the arrows, her in the middle, and a sign on the arrow that does not work. `start` is the moment of the first lantern. */
 export const ringScene = (story: string, start: Moment, costume: Costume, photo?: string) => `<defs><clipPath id="glass"><rect x="-140" y="-100" width="280" height="200" rx="14"/></clipPath></defs>
  ${many(4, (i) => link(`r${i}`, ringWay(first, i), CARD.next))}

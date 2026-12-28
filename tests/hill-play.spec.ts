@@ -11,10 +11,10 @@ import { covered, expect, look, NOW, player, runAt, save, test, type Game } from
 import { arrows, enter, finger, heard, listen, mid, PLAY, plan, right, seedFor } from './hill-kit'
 
 test('the whole hill, from the map to the green check', async ({ game }) => {
-  await game.open(save({ duck: player({ done: ['3B'] }) })); await game.login(); await game.touch('no-photo'); expect(await game.page.locator('.say').innerText()).toBe(en.mapTo['4']); expect(await game.page.locator('.awake').count()).toBe(levels.length)
+  await game.open(save({ duck: player({ done: ['3B', '1'] }) })); await game.login(); await game.touch('no-photo'); expect(await game.page.locator('.say').innerText()).toBe(en.mapTo['4']); expect(await game.page.locator('.awake').count()).toBe(levels.length)
   await game.touch('place-3'); for (const s of PLAY) { expect(await game.step()).toBe(s); expect(await game.page.locator('.level').getAttribute('data-level')).toBe('4'); await game.playStep() }
   expect(await game.step()).toBe('end'); await game.go(1500); await look(game, 'end'); expect(await game.page.locator('.say').innerText()).toBe(en.homeTo['4'])
-  const p = (await game.saved()).players.duck!; expect(p.done).toEqual(['3B', '4']); expect(p.results).toHaveLength(1); expect(p.results[0]).toMatchObject({ level: '4', grade: 'alone', first: { happen: true, change: true } }); expect(p.run).toBeUndefined()
+  const p = (await game.saved()).players.duck!; expect(p.done).toEqual(['3B', '1', '4']); expect(p.results).toHaveLength(1); expect(p.results[0]).toMatchObject({ level: '4', grade: 'alone', first: { happen: true, change: true } }); expect(p.run).toBeUndefined()
   await game.touch('go'); expect(await game.page.locator('.say').innerText()).toBe(en.mapAll); expect(await game.page.locator('.way .stop.done').count()).toBe(5); game.clean()
 })
 test('with two misses at every question it still ends well', async ({ game }) => {
@@ -72,7 +72,7 @@ for (const id of ch4.stories) test(`NEW PLACE: a story, its end, and what makes 
   await game.playStep(); expect((await heard(game)).filter((l) => (t.moments as string[]).includes(l)), 'four moments in order').toEqual([0, 1, 2, 3].map((i) => t.moments[(p.start + i) % 4]!)); expect(await arrows(game), 'nothing gives the answer away').toBe('')
   await game.until('ask'); await game.untilLine(en.loop.next); const r = await right(game); await game.touch(`card-${r}`); await game.until('done'); expect(await game.line()).toBe(ch4.phrase); expect(await arrows(game)).toBe('r0,r1,r2,r3')
   await game.touch('go'); await game.until('ask'); await game.untilLine(en.loop.stuck); expect((await arrows(game)).split(',')).toHaveLength(3); const q = await right(game), bad = (q + 1) % 3, label = (i: number) => game.page.locator(`[data-id=card-${i}]`).getAttribute('aria-label')
-  expect(await label(q)).toBe(p.change.stuck === 1 ? t.things.help : t.things.again); await game.touch(`card-${bad}`); await game.go(700); expect(await game.page.locator('.stopper [data-now]').getAttribute('data-now'), 'she sees it on the arrow').toBe(await label(bad)); expect((await arrows(game)).split(',')).toHaveLength(3); await game.until('ask')
+  expect(await label(q)).toBe(en.loop.things[p.change.stuck === 1 ? t.things.help : t.things.again]); await game.touch(`card-${bad}`); await game.go(700); expect(await game.page.locator('.stopper [data-now]').getAttribute('data-now'), 'she sees it on the arrow').toBe(p.change.choices[bad]); expect((await arrows(game)).split(',')).toHaveLength(3); await game.until('ask')
   await game.touch(`card-${q}`); await game.until('done'); expect(await arrows(game)).toBe('r0,r1,r2,r3'); game.clean()
 })
 test('KNOW: three pictures, one after the other', async ({ game }) => { await enter(game, 'know'); await listen(game); await game.until('done'); expect((await heard(game)).slice(-4)).toEqual([en.loop.like, ...en.loop.know]); expect(await game.page.locator('.word').count()).toBe(3); expect(await game.page.locator('.lant.on').evaluateAll((l) => l.filter((e) => +getComputedStyle(e).opacity > 0.05).length)).toBe(0); game.clean() })

@@ -1,12 +1,13 @@
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { DEFS } from '../art/paint'
 import { FACE_CLIP } from '../art/friends'
-import { again, comeBack, finish, goTo, remind, remindLoop, toAsk, visit, whereIs } from '../flow/back'
+import { again, comeBack, finish, goTo, remind, remindLoop, remindTeam, toAsk, visit, whereIs } from '../flow/back'
 import { STEPS, storyOf, type Run } from '../flow/run'
 import type { AnyLevel } from '../levels/types'
 import { EndScreen, IdeaBook, IslandMap, ReminderScreen } from '../screens/Island'
 import { Grown } from '../screens/Grown'
 import { LevelScreen } from '../screens/Level'
+import { TeamScreen } from '../screens/Team'
 import { LoopScreen } from '../screens/Loop'
 import { AskName, Clothes, Face, Login } from '../screens/Start'
 import { Go, type Trip, type Ways } from './nav'
@@ -139,7 +140,7 @@ export function App() {
   const onIdea = useCallback((key: string, own: boolean) => edit((p) => { const { id } = whereIs(p); return p.ideas.some((i) => i.level === id && i.key === key) ? p : { ...p, ideas: [...p.ideas, { level: id, key, own }] } }), [edit])
   const onStickers = useCallback((stickers: Player['stickers']) => edit((p) => ({ ...p, stickers })), [edit])
   const grown = () => { hush(); picks.current++; setGreeting(null); from.current = screen; setScreen('grown') }
-  const question = useMemo(() => { const to = ask && player && toAsk(player, ask.seed); return !to ? null : to.kind === 'loop' ? { level: to, kind: to.kind, ...remindLoop(to, player, ask.seed) } : { level: to, kind: to.kind, ...remind(to, player, ask.seed) } }, [ask, who]) // eslint-disable-line react-hooks/exhaustive-deps -- the question must not change while she answers it
+  const question = useMemo(() => { const to = ask && player && toAsk(player, ask.seed); return !to ? null : to.kind === 'loop' ? { level: to, kind: to.kind, ...remindLoop(to, player, ask.seed) } : to.kind === 'team' ? { level: to, kind: to.kind, ...remindTeam(to, player, ask.seed) } : { level: to, kind: to.kind, ...remind(to, player, ask.seed) } }, [ask, who]) // eslint-disable-line react-hooks/exhaustive-deps -- the question must not change while she answers it
 
   const night = player?.run ? Math.min(0.42, (STEPS.indexOf(player.run.step) / 13) * 0.42) : 0
   const view = () => {
@@ -153,7 +154,7 @@ export function App() {
     if (screen === 'remind' && question) return <ReminderScreen player={player} asks={question} long={!!ask?.long} onBack={() => setScreen('face')} onAnswer={(right) => { answered.current = true; edit((p) => ({ ...p, reminders: [...p.reminders, { at: Date.now(), level: question.level.id, right, story: question.story }].slice(-50), stories: [...p.stories, question.story].slice(-20) })) }} onGo={() => setScreen(player.run ? 'level' : 'map')} onReplay={() => play(question.level, true)} />
     if (screen === 'level' && player.run) {
       const all = { player, run: player.run, night, onJump: jump, onRun, onIdea, onStickers, onLeave: () => setScreen('map'), log }
-      return level.kind === 'loop' ? <LoopScreen key={player.run.seed} level={level} {...all} /> : <LevelScreen key={player.run.seed} level={level} {...all} />
+      return level.kind === 'loop' ? <LoopScreen key={player.run.seed} level={level} {...all} /> : level.kind === 'team' ? <TeamScreen key={player.run.seed} level={level} {...all} /> : <LevelScreen key={player.run.seed} level={level} {...all} />
     }
     if (screen === 'end') return <EndScreen level={level} player={player} late={late} onHome={() => setScreen('map')} onGrown={grown} />
     if (screen === 'book') return <IdeaBook player={player} onClose={() => setScreen(home)} />

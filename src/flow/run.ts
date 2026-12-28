@@ -1,6 +1,7 @@
-import type { AnyLevel, Flows, Level, LoopLevel } from '../levels/types'
+import type { AnyLevel, Flows, Level, LoopLevel, TeamLevel } from '../levels/types'
 import { askCause, makeLoopPlan, type LoopPlan } from './loop'
 import { askWhy, makePlan, type Plan } from './plan'
+import { askGone, makeTeamPlan, type TeamPlan } from './team'
 
 export const STEPS = ['why', 'look', 'guess0', 'guess1', 'try', 'see', 'tell', 'reason', 'lesson', 'place', 'happen', 'change', 'know', 'yours', 'home'] as const
 export type Step = (typeof STEPS)[number]
@@ -24,6 +25,8 @@ export interface Run {
   trace?: number[]
   /** Left and right faucet at each moment of the trace. */
   open?: [number, number][]
+  /** The part she took away in TRY, for the replay and the reason. */
+  took?: string
   ways: string[]
   /** The furthest level she has reached, from 0. It stays when she goes back. */
   far?: number
@@ -34,12 +37,17 @@ export interface Run {
 export const start = (level: AnyLevel, seed: number, used: string[]): Run => ({ level: level.id, seed, used, step: 'why', tried: [], misses: {}, ways: [] })
 export const planOf = (level: Level, run: Run): Plan => makePlan(level, run.seed, run.used)
 export const loopPlanOf = (level: LoopLevel, run: Run): LoopPlan => makeLoopPlan(level, run.seed, run.used)
+export const teamPlanOf = (level: TeamLevel, run: Run): TeamPlan => makeTeamPlan(level, run.seed, run.used)
 /** The new place of this play. */
-export const storyOf = (level: AnyLevel, run: Run): string => (level.kind === 'loop' ? loopPlanOf(level, run) : planOf(level, run)).story
+export const storyOf = (level: AnyLevel, run: Run): string => (level.kind === 'loop' ? loopPlanOf(level, run) : level.kind === 'team' ? teamPlanOf(level, run) : planOf(level, run)).story
 
 export function question(level: AnyLevel, run: Run): { count: number; right: number } | null {
   if (level.kind === 'loop') {
     const p = loopPlanOf(level, run), right = { guess0: p.guesses[0].right, guess1: p.guesses[1].right, reason: askCause(p.mission, run.seed).right, happen: p.happen.right, change: p.change.right }[run.step as string]
+    return right === undefined ? null : { count: 3, right }
+  }
+  if (level.kind === 'team') {
+    const p = teamPlanOf(level, run), right = { guess0: p.guesses[0].right, guess1: p.guesses[1].right, reason: askGone(level, p.mission, run.took ?? '', run.seed).right, happen: p.happen.right, change: p.change.right }[run.step as string]
     return right === undefined ? null : { count: 3, right }
   }
   const p = planOf(level, run)
@@ -53,7 +61,7 @@ export function question(level: AnyLevel, run: Run): { count: number; right: num
   }
 }
 
-export type Move = { do: 'next' } | { do: 'answer'; card: number } | { do: 'did'; flows?: Flows; trace?: number[]; open?: [number, number][] } | { do: 'way'; key: string }
+export type Move = { do: 'next' } | { do: 'answer'; card: number } | { do: 'did'; flows?: Flows; trace?: number[]; open?: [number, number][]; took?: string } | { do: 'way'; key: string }
 
 const forward = (run: Run): Run => ({ ...run, step: STEPS[Math.min(STEPS.length - 1, STEPS.indexOf(run.step) + 1)]!, tried: [] })
 
@@ -67,7 +75,7 @@ export function move(level: AnyLevel, run: Run, m: Move): Run {
       return { ...run, tried: [...run.tried, m.card], misses: { ...run.misses, [run.step]: (run.misses[run.step] ?? 0) + miss } }
     }
     case 'next': return q && !run.tried.includes(q.right) ? run : run.step === 'try' ? run : forward(run)
-    case 'did': return run.step === 'try' ? forward({ ...run, ...(m.flows ? { did: m.flows } : {}), ...(m.trace ? { trace: m.trace } : {}), ...(m.open ? { open: m.open } : {}) }) : run
+    case 'did': return run.step === 'try' ? forward({ ...run, ...(m.flows ? { did: m.flows } : {}), ...(m.trace ? { trace: m.trace } : {}), ...(m.open ? { open: m.open } : {}), ...(m.took ? { took: m.took } : {}) }) : run
     case 'way': return run.step === 'yours' && !run.ways.includes(m.key) ? { ...run, ways: [...run.ways, m.key] } : run
   }
 }

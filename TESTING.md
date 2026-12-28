@@ -15,6 +15,8 @@ Do this yourself, without her, before she plays. Write down what is not right.
 9. Find three ways to keep the water the same. Do three fireflies light up?
    Then go to the island and touch Goat hill. Touch the sun: does the goat eat, and does the grass get short? Close the gate and touch the sun twice: does Kislap say why nothing changes?
    In "Join the end to the start", slide your finger from the last picture to the first. Does the last arrow come? Leave in the middle, touch the drum, then the hill again: is each one where you left it?
+   Then touch the bakery. Take the lamp away: does everything go on? Take the hen away: do the eggs, the dough and the cookies stop one after another? Can you bring the hen back with a touch?
+   In any question, wait without touching. Does Kislap say every card, and does each one light up while Kislap says it? Touch a card in the middle of it: does Kislap stop at once?
 10. At the end, open "For grown-ups". Does it show what you did, for each place on its own?
 11. Installed app only: turn on flight mode, close the app, open it. Does it start?
 

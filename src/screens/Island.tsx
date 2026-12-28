@@ -1,5 +1,5 @@
 // The island map (home), the reminder, the end of a play and her idea book.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { best } from '../art/camera'
 import { MAP_PLACES, TALE_PLACES } from '../art/places'
 import { kid, kislap } from '../art/friends'
@@ -10,20 +10,25 @@ import { momentPic, RING_PLACES, ringScene, ringWord } from '../art/ring'
 import { amount, goesIn, goesOut, pic, shape, svg } from '../art/words'
 import { held } from '../app/pause'
 import type { Player } from '../app/save'
-import { notYet, press, right as rightSound, tune } from '../app/sound'
+import { notYet, press, right as rightSound, tune, wake } from '../app/sound'
 import { repairs, useRoom, useStuck } from '../app/guard'
-import { Art, Back, hearAgain, icon, Kislap, Mark, pokeSound, shape as frame, Stage, Tap, Turn, type Hits } from '../app/ui'
-import { hush, say, wait } from '../app/voice'
+import { Art, Back, hearAgain, icon, Kislap, Mark, pokeSound, shape as frame, Stage, Tap, Turn, Words, type Hits } from '../app/ui'
+import { hush, say, settled, wait } from '../app/voice'
 import { StoryWorld } from '../app/worlds'
 import { RingWorld } from '../app/loops'
+import { CrewWorld } from '../app/teams'
+import { partPic, thenPic } from '../art/bakery'
+import { crewDark, crewGone, crewPic, CREW_PLACES, crewScene, crewSign, crewStops } from '../art/crew'
 import { nextPlace, whereIs } from '../flow/back'
 import { after, type Next } from '../flow/loop'
 import type { Question } from '../flow/plan'
+import type { Stops } from '../flow/team'
 import { stops } from '../flow/run'
 import { levels } from '../levels'
+import { crews } from '../levels/crews'
 import { stories } from '../levels/stories'
 import { tales } from '../levels/tales'
-import { wayOf, type AnyLevel, type Moment, type Way } from '../levels/types'
+import { wayOf, type AnyLevel, type Moment } from '../levels/types'
 import { en, happen, reason } from '../words/en'
 import { ALL, avatar, Hear, useLine } from './Start'
 import { LevelBar } from './LevelBar'
@@ -57,32 +62,45 @@ export function IslandMap({ level, player, late, night, onPlay, onBook, onClothe
   </div>
 }
 
-/** What she is asked when she comes back: a new place with things that go in and out, or one moment of a circle. */
-export type Asks = { story: string } & ({ kind: 'drum'; q: Question } | { kind: 'loop'; q: Next })
+/** What she is asked when she comes back: a new place with things that go in and out, one moment of a circle, or things that need each other. */
+export type Asks = { story: string } & ({ kind: 'drum'; q: Question } | { kind: 'loop'; q: Next } | { kind: 'team'; q: Stops })
 /** One easy picture question about what she did before. She answers, the scene plays, then the mark appears. */
 export function ReminderScreen({ player, asks, long, onAnswer, onGo, onReplay, onBack }: { onBack: () => void; player: Player; asks: Asks; long: boolean; onAnswer: (right: boolean) => void; onGo: () => void; onReplay: () => void }) {
-  const box = useRef<HTMLDivElement>(null), art = useRef<SVGSVGElement>(null), world = useRef<StoryWorld | null>(null), ring = useRef<RingWorld | null>(null), ac = useRef<AbortController | null>(null), told = useRef(false)
-  const [phase, setPhase] = useState<'hello' | 'ask' | 'show' | 'done' | 'offer'>('hello'), [line, setLine] = useState(en.again), [picked, setPicked] = useState<number | null>(null), [mark, setMark] = useState(false)
-  const { story, q } = asks, costume = player.costume ?? 'raincoat', see = (m: Moment) => momentPic(story, m, costume, player.face)
+  const box = useRef<HTMLDivElement>(null), art = useRef<SVGSVGElement>(null), world = useRef<StoryWorld | null>(null), ring = useRef<RingWorld | null>(null), crew = useRef<CrewWorld | null>(null), ac = useRef<AbortController | null>(null), chat = useRef<AbortController | null>(null), said = useRef(false)
+  const [phase, setPhase] = useState<'hello' | 'ask' | 'show' | 'done' | 'offer'>('hello'), [line, setLine] = useState(en.again), [picked, setPicked] = useState<number | null>(null), [mark, setMark] = useState(false), [told, setTold] = useState<number | null>(null)
+  const { story, q } = asks, costume = player.costume ?? 'raincoat', see = (m: Moment) => momentPic(story, m, costume, player.face), show = (id: string, how = crewPic) => how(story, id, costume, player.face)
+  const gang = useMemo(() => { const c = crews[story]; return c ? [...c.chain, ...c.free] : [] }, [story])
   /** First what is there now, then the question, then what makes it so. */
-  const lines = useMemo(() => (asks.kind === 'loop' ? { now: tales[story]!.moments[asks.q.from], ask: en.loop.next, why: tales[story]!.moments[after(asks.q.from)] } : { now: stories[story]!.line, ask: happen(stories[story]!.things), why: reason(asks.q.flows, wayOf(asks.q.flows)) }), [asks, story])
-  const scene = useMemo(() => (asks.kind === 'loop' ? ringScene(story, asks.q.from, costume, player.face) : storyScene(story, costume, player.face)), [asks, story, costume, player.face])
+  const lines = useMemo(() => (asks.kind === 'loop' ? { now: tales[story]!.moments[asks.q.from], ask: en.loop.next, why: tales[story]!.moments[after(asks.q.from)] } : asks.kind === 'team' ? { now: crews[story]!.away, ask: en.team.stops, why: crews[story]!.so } : { now: stories[story]!.line, ask: happen(stories[story]!.things), why: reason(asks.q.flows, wayOf(asks.q.flows)) }), [asks, story])
+  const scene = useMemo(() => (asks.kind === 'loop' ? ringScene(story, asks.q.from, costume, player.face) : asks.kind === 'team' ? crewScene(story, gang.map((m) => m.id), costume, player.face) : storyScene(story, costume, player.face)), [asks, story, gang, costume, player.face])
   const tell = (l: string) => { const s = ac.current?.signal; if (!s || s.aborted) return Promise.resolve(); setLine(l); return say(l, s) }
   useLayoutEffect(() => {
     if (!art.current) return
-    if (asks.kind === 'loop') { const w = new RingWorld(art.current); ring.current = w; world.current = null; w.setup(true, 4, 1); w.focus(0); return () => w.destroy() }
-    const w = new StoryWorld(art.current, story); world.current = w; ring.current = null; w.fill(stories[story]!.start); w.cue(asks.q.flows); return () => w.destroy()
+    world.current = null; ring.current = null; crew.current = null
+    if (asks.kind === 'team') { const w = new CrewWorld(art.current, (what) => crewSign(story, what)); crew.current = w; w.setup(5, 'l0'); return () => w.destroy() }
+    if (asks.kind === 'loop') { const w = new RingWorld(art.current); ring.current = w; w.setup(true, 4, 1); w.focus(0); return () => w.destroy() }
+    const w = new StoryWorld(art.current, story); world.current = w; w.fill(stories[story]!.start); w.cue(asks.q.flows); return () => w.destroy()
   }, [scene, story, asks])
+  /** What each card shows, in words. */
+  const words = useMemo(() => (asks.kind === 'loop' ? asks.q.choices.map((m) => tales[story]!.moments[m]) : asks.kind === 'team' ? asks.q.choices.map((id) => gang.find((m) => m.id === id)!.name) : asks.q.choices.map((w) => en.option[w])), [asks, story, gang])
+  /** The question, and then every card lights up while Kislap says what it shows. Her answer stops it. */
+  const ask = useCallback(async (first: string[]) => {
+    chat.current?.abort(); const c = new AbortController(), s = c.signal; chat.current = c; said.current = false; ac.current?.signal.addEventListener('abort', () => c.abort(), { once: true, signal: s })
+    for (const l of [...first, lines.ask]) { await settled(); if (s.aborted) return; setLine(l); await say(l, s) }
+    for (const [i, l] of words.entries()) { await settled(); if (s.aborted) return; setTold(i); setLine(l); await say(l, s); await wait(200, s) }
+    if (!s.aborted) { setTold(null); setLine(lines.ask); said.current = true }
+  }, [lines, words])
   useEffect(() => {
-    const a = new AbortController(); ac.current = a; told.current = false
-    void (async () => { setLine(en.again); await say(en.again, a.signal); await wait(900, a.signal); if (a.signal.aborted) return; setPhase('ask'); setLine(lines.now); await say(lines.now, a.signal); if (a.signal.aborted || told.current) return; setLine(lines.ask); await say(lines.ask, a.signal) })()
+    const a = new AbortController(); ac.current = a
+    void (async () => { setLine(en.again); await say(en.again, a.signal); await wait(900, a.signal); if (a.signal.aborted) return; setPhase('ask'); await ask([lines.now]) })()
     return () => { a.abort(); hush() }
-  }, [lines])
+  }, [lines, ask])
   const answer = async (i: number) => {
-    const sig = ac.current?.signal, w = world.current, t = ring.current; if (phase !== 'ask' || !sig) return
-    told.current = true; hush(); press(); setPicked(i); setPhase('show'); setLine(lines.ask); const good = i === q.right; onAnswer(good)
+    const sig = ac.current?.signal, w = world.current, t = ring.current, c = crew.current; if (phase !== 'ask' || !sig) return
+    chat.current?.abort(); setTold(null); hush(); press(); setPicked(i); setPhase('show'); setLine(lines.ask); const good = i === q.right; onAnswer(good)
     if (w) { w.fill(stories[story]!.start); await w.run(2, sig) }
     if (t) { await t.link(0, sig, 1100); if (!sig.aborted) { t.open(1); t.focus(1); await wait(700, sig) } }
+    if (c) { c.setup(5, 'l0'); await c.take('l0', sig) }
     if (sig.aborted) return
     if (good) rightSound(); else notYet()
     setMark(true); if (!good) await tell(en.notYet)
@@ -90,18 +108,21 @@ export function ReminderScreen({ player, asks, long, onAnswer, onGo, onReplay, o
     if (long || !good) { setPhase('offer'); await tell(en.replay) } else setPhase('done')
   }
   // Two big choices stand alone: the answer cards leave when she can replay or go on.
-  const lit = player.ideas.length, r = useRoom(box, { cards: phase !== 'offer' }), box2 = best(TALE_PLACES, r.w, r.h, r.edge), circle = best(RING_PLACES, r.w, r.h, r.edge), place = asks.kind === 'loop' ? circle : box2
-  useLayoutEffect(() => { world.current?.arrange(box2); ring.current?.arrange(circle) }, [box2, circle, scene, story, asks])
+  const lit = player.ideas.length, r = useRoom(box, { cards: phase !== 'offer' }), box2 = best(TALE_PLACES, r.w, r.h, r.edge), circle = best(RING_PLACES, r.w, r.h, r.edge), hall = best(CREW_PLACES, r.w, r.h, r.edge), place = asks.kind === 'loop' ? circle : asks.kind === 'team' ? hall : box2
+  useLayoutEffect(() => { world.current?.arrange(box2); ring.current?.arrange(circle); crew.current?.arrange(hall) }, [box2, circle, hall, scene, story, asks])
+  /** What a card shows, and what stands beside the words once she knows. */
+  const face = (i: number) => (asks.kind === 'loop' ? see(asks.q.choices[i]!) : asks.kind === 'team' ? show(asks.q.choices[i]!) : amount(asks.q.choices[i]!, story))
+  const proof = asks.kind === 'loop' ? see(after(asks.q.from)) : asks.kind === 'team' ? show(asks.q.away, crewGone) + thenPic + show(asks.q.choices[asks.q.right]!, crewDark) : amount(wayOf(asks.q.flows), story)
   useStuck(phase === 'show' || phase === 'hello', `${phase}|${line}|${mark}`, () => { repairs.tell(`nothing moved on (reminder, ${phase})`); onGo() })
   return <div ref={box} {...frame(r, `level ${phase === 'ask' ? 'asking' : phase === 'done' ? 'done' : ''}`)} data-step="reminder" data-phase={phase} data-place={place.name}>
-    <Stage scene={scene} view={place.view} room={r} rafts={asks.kind === 'loop' ? undefined : box2.rafts} night={0} svgRef={art} calm={phase === 'ask'} />
+    <Stage scene={scene} view={place.view} room={r} rafts={asks.kind === 'drum' ? box2.rafts : undefined} night={0} svgRef={art} calm={phase === 'ask'} />
     {r.tall && <Turn />}
     <Back on={() => { hush(); press(); onBack() }} />
     {phase === 'hello' && <div className="what hello"><div className="row"><div className="pick"><Art html={avatar(player.costume ?? 'raincoat', player.face)} /></div>{lit > 0 && <div className="slots still">{Array.from({ length: Math.min(8, lit) }, (_, i) => <Art key={i} className="slot lit" html={bug(true)} />)}</div>}</div></div>}
-    <Kislap on={() => hearAgain(line, ac.current?.signal)} />
-    <div className="say"><div>{phase !== 'offer' && phase !== 'hello' && <Art className="pics" html={!mark ? pic('guess') : asks.kind === 'loop' ? see(after(asks.q.from)) : amount(wayOf(asks.q.flows), story)} />}<span>{line}</span></div></div>
-    {phase !== 'offer' && phase !== 'hello' && <div className="cards">{q.choices.map((c, i) => phase === 'done' && i !== q.right ? null : <Tap key={c} id={`card-${i}`} label={asks.kind === 'loop' ? tales[story]!.moments[c as Moment] : String(c)} disabled={phase !== 'ask'} on={() => void answer(i)} className={`card ${asks.kind === 'loop' ? 'scene' : 'one'} ${mark && i !== q.right && i !== picked ? 'off' : ''} ${picked === i && !mark ? 'picked' : ''} ${mark && i === q.right && picked !== i ? 'hint' : ''}`}>
-      <Art html={asks.kind === 'loop' ? see(c as Moment) : amount(c as Way, story)} />{mark && i === q.right && <Mark kind="right" />}{mark && picked === i && i !== q.right && <Mark kind="notyet" />}</Tap>)}</div>}
+    <Kislap on={() => { if (phase !== 'ask' || !said.current) return hearAgain(line, ac.current?.signal); wake(); void ask([]) }} />
+    <div className="say"><div>{phase !== 'offer' && phase !== 'hello' && <Art className="pics" html={mark ? proof : asks.kind === 'team' && line === lines.now ? show(asks.q.away, crewGone) : pic('guess') + (asks.kind === 'team' ? crewStops : '')} />}<Words line={line} /></div></div>
+    {phase !== 'offer' && phase !== 'hello' && <div className="cards">{q.choices.map((c, i) => phase === 'done' && i !== q.right ? null : <Tap key={c} id={`card-${i}`} label={words[i]!} disabled={phase !== 'ask'} on={() => void answer(i)} className={`card ${asks.kind === 'drum' ? 'one' : 'scene'} ${mark && i !== q.right && i !== picked ? 'off' : ''} ${picked === i && !mark ? 'picked' : ''} ${mark && i === q.right && picked !== i ? 'hint' : ''} ${told === i ? 'told' : ''}`}>
+      <Art html={asks.kind === 'team' && mark && i === q.right ? show(asks.q.choices[i]!, crewDark) : face(i)} />{mark && i === q.right && <Mark kind="right" />}{mark && picked === i && i !== q.right && <Mark kind="notyet" />}</Tap>)}</div>}
     {phase === 'offer' && <div className="acts"><Tap id="replay" label="Play it again" className="round go" on={() => { press(); onReplay() }}><Art html={icon.again} /></Tap><Tap id="go" label="Go on" className="round go" on={() => { press(); onGo() }}><Art html={icon.go} /></Tap></div>}
     {phase === 'done' && <div className="acts"><Tap id="go" label="Go on" className="round go" on={() => { press(); onGo() }}><Art html={icon.go} /></Tap></div>}
   </div>
@@ -113,7 +134,7 @@ export function EndScreen({ level, player, late, onHome, onGrown }: { level: Any
   useEffect(() => { const a = new AbortController(); tune(); void (async () => { if (late) { setLine(en.night); await say(en.night, a.signal); await wait(900, a.signal) } if (a.signal.aborted) return; setLine(home); await say(home, a.signal) })(); return () => a.abort() }, [late, home])
   const see = (m: Moment) => momentPic('drink', m, player.costume, player.face)
   return <div ref={box} {...frame(r, 'end')} data-step="end"><Stage scene="" view={ALL} room={r} night={late ? 0.72 : 0.4} calm />
-    <div className="row"><div className="pick"><Art html={avatar(player.costume ?? 'raincoat', player.face)} /></div><Art className="pick wide" html={level.kind === 'loop' ? see(0) + ringWord() + see(2) : svg(shape.cup()) + svg(goesIn()) + svg(goesOut())} /></div>
+    <div className="row"><div className="pick"><Art html={avatar(player.costume ?? 'raincoat', player.face)} /></div><Art className="pick wide" html={level.kind === 'team' ? partPic('hen') + thenPic + partPic('eggs') : level.kind === 'loop' ? see(0) + ringWord() + see(2) : svg(shape.cup()) + svg(goesIn()) + svg(goesOut())} /></div>
     <Back on={() => { hush(); press(); onHome() }} /><Hear line={line} /><div className="say"><div>{line}</div></div>
     <div className="corner grown"><Tap id="grown" label="For grown-ups" className="gup" on={onGrown}>For <span className="txt">grown-ups</span></Tap></div>
     <div className="acts"><Tap id="go" label="Back to the island" className="round go" on={() => { press(); onHome() }}><Art html={icon.home} /></Tap></div></div>

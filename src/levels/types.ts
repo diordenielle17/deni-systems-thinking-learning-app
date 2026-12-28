@@ -1,3 +1,4 @@
+import type { Web } from '../engine/needs'
 import type { System } from '../engine/sim'
 
 /** Which way the amount moves. */
@@ -17,7 +18,6 @@ interface Base {
   goal: string
   proof: string
   gameMove: string
-  system: System
   /** One sentence for the grown-up: what she practised here. */
   practised: string
   why: { line: string; who: string }[]
@@ -33,6 +33,7 @@ interface Base {
 /** How much there is: things go in, things go out. */
 export interface Level extends Base {
   kind: 'drum'
+  system: System
   /** Kislap's child phrase for each way, always the same words. */
   phrase: Record<Way, string>
   /** Rain fills the drum, she opens a faucet, and then she hears what the job is. */
@@ -63,6 +64,7 @@ export interface Mission {
 /** A circle: what happens at the end makes the start happen again. */
 export interface LoopLevel extends Base {
   kind: 'loop'
+  system: System
   /** What she sees at each moment, and what makes the next one. */
   moments: [string, string, string, string]
   links: [string, string, string, string]
@@ -72,7 +74,46 @@ export interface LoopLevel extends Base {
   look: Record<'sun' | 'job', string>
   missions: Mission[]
 }
-export type AnyLevel = Level | LoopLevel
+
+/** She makes exactly these things stop, with one part, and brings them back. */
+export interface TeamMission { id: string; stop: string[]; need: string; task: string; got: string; tell: string }
+/** Parts that need each other: take one away, and what needs it stops too, step by step. */
+export interface TeamLevel extends Base {
+  kind: 'team'
+  /** What each thing needs. */
+  web: Web
+  /** What she can take away, one at a time, and what comes out of it, in the order in which it is made. */
+  parts: string[]
+  made: string[]
+  /** Something nice that nobody needs. The secret way is only there at the end, in its place. */
+  extra: string
+  /** The part that is away in her very first guess. */
+  first: string
+  look: Record<'lamp' | 'still' | 'back' | 'job', string>
+  /** By the part that is away: that it is gone, what follows from it, and afterwards why. */
+  away: Record<string, string>
+  so: Record<string, string>
+  was: Record<string, string>
+  phrase: string
+  missions: TeamMission[]
+}
+export type AnyLevel = Level | LoopLevel | TeamLevel
+
+export interface Member { id: string; line: string; name: string }
+/** Another place where things need each other: the first carries the second, and the second carries the third. */
+export interface Crew {
+  id: string
+  line: string
+  chain: [Member, Member, Member]
+  /** They are there too, and go on when the first one is gone. */
+  free: [Member, Member]
+  away: string
+  so: string
+  back: string
+  /** `help`: what the second one needs too. `odd`: helps nobody here. */
+  help: string
+  odd: string
+}
 
 /** A story with the same shape as the hill: do something, what comes of it, do the other thing, what comes of that. */
 export interface Tale {

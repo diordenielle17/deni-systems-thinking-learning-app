@@ -1,5 +1,6 @@
 // The island map: every place that is awake has its own drawing, and only the one for now glows.
 import type { AnyLevel } from '../levels/types'
+import { ideaOf, partArt, partPic } from './bakery'
 import { duck, parolSmall } from './friends'
 import { goat, grass } from './hill'
 import { at, halo, INK as k, P } from './paint'
@@ -12,6 +13,7 @@ const zzz = `<g class="sleeper">${P('M-70 30 C-84 -50 -40 -90 0 -90 C40 -90 84 -
 const SPOT: Record<AnyLevel['kind'], () => string> = {
   drum: () => P('M-62 -96Q0 -112 62 -96Q92 -20 66 48Q0 62 -66 48Q-92 -20 -62 -96Z', 'capiz') + `<path d="M-46 -20q12 -10 23 0t23 0t23 0t23 0V34H-46Z" fill="url(#aq)" stroke="${k}" stroke-width="4"/>${at(2, -16, duck(), 0.75)}` + P('M-104 52H104L88 84H-88Z', 'straw'),
   loop: () => `<path d="M-118 66C-88 10 -34 -6 6 0S96 22 118 66Q0 96 -118 66Z" fill="url(#land)" stroke="${k}" stroke-width="5"/>${at(-66, 44, grass(true, 48), 0.42)}${at(26, 44, goat(), 0.52)}`,
+  team: () => P('M-104 62H104L88 88H-88Z', 'straw') + at(-34, -4, partArt('oven'), 1.02) + at(62, 26, partArt('cookies'), 0.62),
 }
 const signs = `${at(-88, -92, parolSmall('red'), 0.7)}${at(88, -92, parolSmall('jade'), 0.7)}${at(82, 44, `<circle r="32" fill="#1f9a6d" stroke="${k}" stroke-width="7"/><path d="M-15 1L-4 13L16 -11" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`)}`
 
@@ -21,6 +23,6 @@ export const mapScene = (spots: (MapSpot | undefined)[], place: MapPlace) => pla
   + place.at.map(([x, y], i) => { const s = spots[i]; return at(x, y, s ? `<g class="awake" data-p="place-${i}">${s.glow ? halo(0, -30, 230, 'aqua', 1) + halo(0, -30, 190, 'mango', 1) + halo(0, -30, 190, 'mango', 1) : ''}${SPOT[s.kind]()}${s.done ? signs : ''}</g>` : `<g data-p="place-${i}">${zzz}</g>`, s ? 1.25 : 1) }).join('')
 
 /** The small picture of a place, for a page or a button. */
-export const placePic = (kind: AnyLevel['kind']) => (kind === 'loop' ? momentPic('hill', 0) : waterPic(0.6))
+export const placePic = (kind: AnyLevel['kind']) => (kind === 'loop' ? momentPic('hill', 0) : kind === 'team' ? partPic('cookies') : waterPic(0.6))
 /** One of her ways, as a picture. */
-export const ideaPic = (kind: AnyLevel['kind'], key: string) => (kind === 'loop' ? stopPic(key) : wayPic(key))
+export const ideaPic = (kind: AnyLevel['kind'], key: string) => (kind === 'loop' ? stopPic(key) : kind === 'team' ? ideaOf(key) : wayPic(key))

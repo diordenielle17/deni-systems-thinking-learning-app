@@ -1,5 +1,7 @@
 // Back, the menu and the level bar: where she is, a check for every finished level, and the way to everything else.
 // The ways to the island, to another level or to another player ask first. While she looks or decides, the game stands still.
+import { gonePic, partPic } from '../art/bakery'
+import { crewPic } from '../art/crew'
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { kislap } from '../art/friends'
 import { at } from '../art/paint'
@@ -19,7 +21,7 @@ import { avatar, Called } from './Start'
 
 const bugs = svg([[26, 34], [74, 34], [50, 74]].map(([x, y]) => at(x!, y!, kislap(), 0.36)).join(''))
 /** One picture for each level: look, guess, try it with her hands, a new place, three ways. */
-const PICTURES: Record<AnyLevel['kind'], string[]> = { drum: [waterPic(0.45), pic('guess'), svg(shape.faucet()), boxPic('eggs'), bugs], loop: [momentPic('hill', 0), pic('guess'), gatePic(true), thingPic('ball'), bugs] }
+const PICTURES: Record<AnyLevel['kind'], string[]> = { drum: [waterPic(0.45), pic('guess'), svg(shape.faucet()), boxPic('eggs'), bugs], loop: [momentPic('hill', 0), pic('guess'), gatePic(true), thingPic('ball'), bugs], team: [partPic('hen'), pic('guess'), gonePic('hen'), crewPic('ride', 'jeepney'), bugs] }
 /** After something opens or closes, touches wait a moment: two quick touches count as one, as everywhere in the game. */
 const CALM = 400
 /** Yes may lie where a level card was. A finger that goes on touching the same spot (px) in this time (ms) does not say yes. */
@@ -81,7 +83,7 @@ export function LevelBar({ level, stops, player, island, onJump }: { level: AnyL
   return <>
     <Nav id="leave" label={home ? 'Back to the island' : 'Back to the players'} art={icon.back} word={sign.back} className={awake} on={() => leave()} />
     <Nav id="menu" label="Menu" art={icon.menu} word={sign.menu} className={`second ${awake}`} on={() => { press(); show({ menu: true }) }} />
-    <Tap id="levels" label={`${label}. Pick a level`} className={`way ${awake}`} on={() => { press(); show({ list: true }) }}><div className="bar"><b>{label}</b><div className="stops">{stops.map((s, i) => <Sign key={i} s={s} n={i + 1} fresh={i === here - 1} />)}</div></div></Tap>
+    <Tap id="levels" label={`${label}. Pick a level`} className={`way ${awake}`} on={() => { press(); show({ list: true }) }}><div className="bar"><b>{here < 0 && <Art html={placePic(level.kind)} />}{label}</b><div className="stops">{stops.map((s, i) => <Sign key={i} s={s} n={i + 1} fresh={i === here - 1} />)}</div></div></Tap>
     {open && <Cover line={ask ? ask.line : menu ? en.menu : asleep.i < 0 ? en.levels : en.sleeping} kind={ask ? 'sure' : menu ? 'menu' : 'list'} onClose={close} onTouch={(p) => { touch.current = p }}>
       {ask ? <div className="paperbox"><div className="whither"><Art html={ask.art} />{ask.n > 0 && <b>{ask.n}</b>}</div><p className="ask"><span>{where}</span><strong>{sure}</strong></p>
         <div className="yesno"><Tap id="no" label={sign.no} className="big" on={close}><Art html={icon.stay} /><b>{sign.no}</b></Tap><Tap id="yes" label={sign.yes} className="big yes" on={() => yes(ask.yes)}><Art html={icon.check} /><b>{sign.yes}</b></Tap></div></div>

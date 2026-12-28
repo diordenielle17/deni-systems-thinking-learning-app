@@ -57,8 +57,8 @@ export function arrowPoints(p: DrumPlace): Record<'t-rain1' | 't-rain2' | 't-lef
     't-left': [[l, 584], [l, 702 + p.cara[1]]], 't-right': [[r, 584], [r, 702 + p.flor[1]]],
   }
 }
-export const way = ([[u, v], [x, y]]: Line): Way => {
-  const f = 1 - ARROW.point / Math.hypot(x - u, y - v), e: Pt = [u + (x - u) * f, v + (y - v) * f]
+export const way = ([[u, v], [x, y]]: Line, size = 1): Way => {
+  const f = 1 - (ARROW.point * size) / Math.hypot(x - u, y - v), e: Pt = [u + (x - u) * f, v + (y - v) * f]
   return { d: `M${u.toFixed(1)} ${v.toFixed(1)}L${e[0].toFixed(1)} ${e[1].toFixed(1)}`, tip: [e[0], e[1], (Math.atan2(y - v, x - u) * 180) / Math.PI] }
 }
 /** Every line that changes when things stand elsewhere: the falling water and the arrows. */
@@ -72,9 +72,10 @@ export function lines(p: DrumPlace) {
   } satisfies Record<string, string | number | Way>
 }
 /** A thick arrow that grows along a link that is working. Green goes in, orange goes out, as in the picture words. */
-const HEAD = `M-3 ${-ARROW.head / 2 + 5}L${ARROW.point - 6} 0L-3 ${ARROW.head / 2 - 5}Z`
-export const link = (id: string, { d, tip: [x, y, deg] }: Way, col: string) => { const t = `translate(${x} ${y}) rotate(${deg})`, body = (c: string, w: number) => `<path class="body" d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`
-  return `<g class="trail" data-p="${id}">${body(k, ARROW.body + 6)}<path class="tip" transform="${t}" d="${HEAD}" fill="${k}" stroke="${k}" stroke-width="18" stroke-linejoin="round"/>${body(col, ARROW.body - 6)}<path class="tip" transform="${t}" d="${HEAD}" fill="${col}" stroke="${col}" stroke-width="5" stroke-linejoin="round"/></g>` }
+const head = (q: number) => `M-3 ${(-ARROW.head * q) / 2 + 5}L${ARROW.point * q - 6} 0L-3 ${(ARROW.head * q) / 2 - 5}Z`
+/** `size`: smaller arrows for a scene with many things. */
+export const link = (id: string, { d, tip: [x, y, deg] }: Way, col: string, size = 1) => { const HEAD = head(size), wide = ARROW.body * size; const t = `translate(${x} ${y}) rotate(${deg})`, body = (c: string, w: number) => `<path class="body" d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`
+  return `<g class="trail" data-p="${id}">${body(k, wide + 6)}<path class="tip" transform="${t}" d="${HEAD}" fill="${k}" stroke="${k}" stroke-width="18" stroke-linejoin="round"/>${body(col, wide - 6 * size)}<path class="tip" transform="${t}" d="${HEAD}" fill="${col}" stroke="${col}" stroke-width="5" stroke-linejoin="round"/></g>` }
 /** Where the streams fall inside the drum: on both sides of the duck, clear of it and of the window's edge. */
 export const STREAMS = [715, 893] as const
 /** One cloud gives one stream, as thick as the stream of one faucet, so she can count what goes in as she counts what goes out.

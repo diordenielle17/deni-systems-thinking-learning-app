@@ -42,6 +42,15 @@ Approved by the parent on 27 Dec 2026 (direction B). The island is made of glowi
 
 **Goat hill and every circle** (28 Dec 2026) Four moments, four lantern pictures, four plain yellow arrows (`src/art/ring.ts`). The start hangs at the top left and the arrows go the way of the clock. A closed lantern has a lid with a star. What stops the circle stands on the arrow that it breaks: the closed gate, or an empty place with a "?". The moment pictures are the same drawings on the lanterns, the cards, the words and the idea book. No moment picture may show the thing that is the answer. The sun is the button for a new day: it goes down and comes up, and only then something happens. Hungry or sad is shown by the face, never by turning somebody dark. Big things wiggle only a little (4 degrees), so they never bump into a neighbour. Costumes differ in width; the firefly with her wings is the widest and decides the space.
 
+**The bakery and every place where things need each other** (28 Dec 2026) Round lanterns, one for each thing (`src/art/bakery.ts`), and square lanterns with pictures for the new places (`src/art/crew.ts`). One plain yellow arrow means "needs this". Three looks, the same on lanterns, cards, words and ideas:
+- It works: the lantern is lit, the arrow is yellow.
+- It has stopped: dark, and empty: an empty nest, bowl, plate or basket, a jeepney with nobody in it. Never the thing still happening in the dark, and never a sad face. The arrow to it is grey. A right answer card changes to this look before it gets its check.
+- Something is missing: the picture really lacks it (one wheel, a bare mast), and the thing itself is nowhere else on the screen.
+- It is gone: a dashed empty place with a faint picture of who should be there, and in small pictures a dark cross, like the cross of "no rain". The cross never means a mistake.
+"What will stop too?" shows a dark lantern with a "?", "What is missing?" a dashed empty place with a "?". A goal shows both halves: what stops is dark, what must stay is lit. The wall is warm brown wood, so it looks like a stall and not like a diagram. In a question nothing goes dark before she answers, and no arrow is grey. When she must think back, all four parts wear the same purple "?" lid. The lamp needs nobody and nobody needs it. The wood stays unseen until level 5, because it is the secret.
+
+**The card that Kislap is talking about** (28 Dec 2026) It gets a steady gold ring and grows a little, every card in the same way, one after the other from the first to the last. A hint after two misses pulses instead. So the light never tells her which one is right. After a miss, only the cards she has not tried are said again, and a last card is never said alone.
+
 **Air** Characters and shapes never touch. The space between any two of them is at least one hundredth of the screen's short side. She may stand on the drum, and the faucets grow out of it; nothing else shares a place. Boats and star lanterns are only on the screens without a lesson.
 
 **Turning the phone** Both ways are equal. Upright, a sign of 22 px sits in the top line, outside the picture. It asks nothing and never stops the game.

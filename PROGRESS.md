@@ -3,7 +3,7 @@
 Read BRIEF.md and this file at the start of every session.
 
 ## Where we are
-Two places on the island can be played: the water drum and Goat hill (28 Dec 2026). The grown-up said yes to building all places, one at a time, each with its own game and the same five levels: Goat hill, Bakery, Rain path, Seed garden, the whole island. After each one: test it, update the private page, stop and wait for a yes. She has played: her first remark was about the rain (version 0.6.0, below). The newest changes are at the end of this file.
+Three places on the island can be played: the water drum, Goat hill and the bakery (28 Dec 2026). The grown-up said yes to building all places, one at a time, each with its own game and the same five levels: Goat hill, Bakery, Rain path, Seed garden, the whole island. After each one: test it, update the private page, stop and wait for a yes. She has played: her first remark was about the rain (version 0.6.0, below); after it the grown-up asked that Kislap explains the answer cards (version 0.7.0). The newest changes are at the end of this file.
 
 ## Answers to the four questions (27 Dec 2026)
 1. Device: Samsung A54, held sideways, and "tabs" (taken to mean tablets; it also runs in a normal browser tab).
@@ -236,4 +236,29 @@ A child-style review found 15 points; none stopped the play. `tests/child6.spec.
 
 Checks on 0.6.0 (28 Dec 2026): 143 unit tests; 1,317 screen tests, one failure (Back lying on a reopened level list), fixed; then the 343 tests that use menus or random touches again on the final build, all passed; both games played at normal speed inside the strict page frame, upright and lying down, no problems. The private page was updated with it and may now ask for the camera. Never tried here: a real A54, a real tablet, a real camera.
 
-Next: the grown-up and the child try 0.6.0. Wait for a yes, then build the Bakery ("No hen, no eggs, so no cookies.").
+## Kislap explains the answer cards, and the bakery (28 Dec 2026, version 0.7.0)
+The grown-up asked: "can we explain the options?", and then: "let kislap explain the answer cards, then build the bakery".
+
+**The answer cards.** After the question, every card lights up in turn while Kislap says what it shows; then the question is back and she thinks. She may touch at any time, and that stops the explaining. The explaining never tells which one is right (STYLE.md, "The card that Kislap is talking about"; `tests/cards.spec.ts`). The words are in `en.option`, `en.loop.things`, `en.team.things`.
+
+**The bakery** (brief, chapter 1, "They need each other"). Map place 0, level '1', kind 'team'. Four files hold it: who needs whom (`src/engine/needs.ts`, `src/levels/ch1.ts`), the rules of play (`src/flow/team.ts`), the pictures (`src/art/bakery.ts`), the screen (`src/screens/Team.tsx`).
+- 1 Look: the bakery is built up, one thing after the other. She takes the lamp away: nothing stops, because nobody needs it. She brings it back.
+- 2 Guess: one is gone. What will stop too?
+- 3 Try it: she takes the right part away herself, sees things stop along the arrows, and makes it whole again. Then she remembers which one was gone.
+- 4 New place: one of five stories (`src/levels/crews.ts`: jeepney ride, music show, mango boat, bird's nest, gymnastics show). What stops? And: the first one is back and it still does not work, so what is missing?
+- 5 Three ways to stop the cookies, five in all. The secret one is the wood for the oven.
+- The game only ever takes things away in play, and she can always bring them back. Nobody is hurt or sad for long: "The baker is away", never worse.
+- She learns to say: "No hen, no eggs, so no cookies."
+
+**A fresh look, like a child** (the child-reviewer, 28 Dec 2026). Nothing stopped the play. Fixed, each with a test that failed first (`tests/bakery-review.spec.ts`):
+- What had stopped looked as if it still went on, only darker (friends in a dark jeepney). Now it is dark and empty, and a right answer card changes to that look too.
+- "What is missing?" showed a jeepney with both wheels. Now the picture really lacks the thing.
+- "How to take one away" showed the answer, and the goal did not show what must stay.
+- "What will stop too?" and "What is missing?" had the same picture.
+- A long sentence broke in the middle of a step. The level box on the map did not say whose levels it showed, and it touched the bakery.
+- The wood looked like biscuits, and the dark wall made the bakery look like a diagram.
+- **Still open, for the grown-up:** in level 2 all roads lead to the cookies, so always touching the cookies is nearly always right. Idea: sometimes ask "What still works?" instead. It changes what she is asked, so it waits for a yes.
+
+**The voice**: 387 lines, all in voice A. "Jeepney" and "dough" are spelled differently for the voice maker (`SAY` in `scripts/voice.py`), because they sounded like "cheap knee" and "toe".
+
+Next: test 0.7.0 on the real phone. Wait for a yes, then the Rain path ("It rained, so the plants grew, so the hens ate.").

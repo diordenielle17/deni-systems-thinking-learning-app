@@ -1,6 +1,7 @@
 // A wild child: 1,000 random touches, drags and rests on every screen. It must never crash, freeze or lose her place.
 import { random } from '../src/engine/sim'
 import { STEPS } from '../src/flow/run'
+import { ch1 } from '../src/levels/ch1'
 import { ch4 } from '../src/levels/ch4'
 import { expect, NOW, player, runAt, save, test, type Game } from './kit'
 
@@ -25,7 +26,7 @@ async function wild(g: Game, seed: number) {
 async function calm(g: Game) {
   await g.go(1000)
   for (let i = 0; i < 14 && !(await g.has('pic-duck')); i++) {
-    const out = (await g.has('yes')) ? 'yes' : (await g.has('stay')) ? 'stay' : (await g.has('close')) ? 'close' : (await g.page.locator('.what .tap').count()) ? 'if-dry' : (await g.has('leave')) ? 'leave' : (await g.has('back')) ? 'back' : 'go'
+    const out = (await g.has('yes')) ? 'yes' : (await g.has('stay')) ? 'stay' : (await g.has('close')) ? 'close' : (await g.page.locator('.what .tap').count()) ? (await g.page.locator('.what .tap').first().getAttribute('data-id'))! : (await g.has('leave')) ? 'leave' : (await g.has('back')) ? 'back' : 'go'
     if (out === 'go' && !(await g.has('go'))) { await g.go(3000); continue }
     if (out === 'close') await g.page.locator('[data-id=close]').click(); else await g.touch(out)
     await g.go(600)
@@ -47,5 +48,6 @@ const screens: [string, (g: Game) => Promise<void>][] = [
   ['grown-up sum', async (g) => { await g.open(save({ duck: player(done) })); await g.touch('grown') }],
   ...STEPS.slice(0, -1).map((s): [string, (g: Game) => Promise<void>] => [s, async (g) => { await g.open(save({ duck: player({ ...done, run: runAt(s) }) })); await g.login() }]),
   ...STEPS.slice(0, -1).map((s): [string, (g: Game) => Promise<void>] => [`Goat hill, ${s}`, async (g) => { await g.open(save({ duck: player({ ...done, run: runAt(s, 77, ch4) }) })); await g.login() }]),
+  ...STEPS.slice(0, -1).map((s): [string, (g: Game) => Promise<void>] => [`The bakery, ${s}`, async (g) => { await g.open(save({ duck: player({ ...done, run: runAt(s, 77, ch1) }) })); await g.login() }]),
 ]
 screens.forEach(([name, go], i) => test(`${TOUCHES} wild touches: ${name}`, async ({ game }) => { await go(game); await wild(game, 100 + i); await calm(game) }))

@@ -13,6 +13,9 @@ export type HitId = string
 
 export const Art = ({ html, className }: { html: string; className?: string }) => <span className={className} dangerouslySetInnerHTML={{ __html: html }} />
 
+/** A sentence. "No hen, no eggs, so no cookies" only breaks after a comma, so every step stays in one piece. */
+export const Words = ({ line }: { line: string }) => <span>{/^No [^,]+, /.test(line) ? line.split(/(?<=,) /).flatMap((x, i) => [i ? ' ' : '', <i key={i} className="step">{x}</i>]) : line}</span>
+
 /** Hear it again. The words also jump a little, so she sees that it worked when there is no sound. */
 export function hearAgain(line: string, signal?: AbortSignal, over = false) {
   wake()

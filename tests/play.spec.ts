@@ -1,5 +1,6 @@
 import { STEPS } from '../src/flow/run'
 import { wayOf } from '../src/levels/types'
+import { en } from '../src/words/en'
 import { expect, look, NOW, player, runAt, save, test } from './kit'
 
 test('a whole first play, all right', async ({ game }) => {
@@ -36,7 +37,7 @@ test('comes back tomorrow: one question, then on from the same place', async ({ 
 })
 for (const good of [true, false]) test(`the reminder, answered ${good ? 'right: the answer stays big beside the go button' : 'not yet right: two big choices, and no small cards'}`, async ({ game }) => {
   await game.open(save({ duck: player({ run: runAt('change'), lastSeen: NOW - 26 * 3600_000 }) })); await game.login(); await game.touch('no-photo'); await game.until('ask')
-  const n = (id: string) => game.page.locator(`[data-p=${id}]>g>g`).count(), w = wayOf({ in: await n('cue-in'), out: await n('cue-out') }), labels = await game.page.locator('.card').evaluateAll((e) => e.map((x) => x.getAttribute('aria-label')))
+  const n = (id: string) => game.page.locator(`[data-p=${id}]>g>g`).count(), w = en.option[wayOf({ in: await n('cue-in'), out: await n('cue-out') })], labels = await game.page.locator('.card').evaluateAll((e) => e.map((x) => x.getAttribute('aria-label')))
   expect(labels).toContain(w); await game.touch(`card-${labels.findIndex((l) => (l === w) === good)}`); await game.until(good ? 'done' : 'offer'); await game.go(1500); await look(game, 'reminder, a moment later')
   expect(await game.page.locator('.card').count()).toBe(good ? 1 : 0); game.clean()
 })
