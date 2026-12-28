@@ -14,8 +14,10 @@ html,body,#root{height:100%;margin:0;overflow:hidden;background:var(--deep);colo
 /* water */
 .flow{stroke-dasharray:26 20;animation:flow .7s linear infinite}@keyframes flow{to{stroke-dashoffset:-46}}
 .drop{animation:fall 1s linear infinite}@keyframes fall{from{transform:translate(0,0)}24%{transform:translate(var(--in,0px),100px)}to{transform:translate(var(--in,0px),420px)}}
-.rain,.streamL,.streamR,.spill,.bubbles,.tubwater,.goal,.trail,.hold,.point,.board,.kislap,.tip{opacity:0;transition:opacity .25s}
-.rain1 [data-p=rain-1],.rain2 [data-p=rain-2],.fL .streamL,.fR .streamR,.full .spill,.hL .bubbles,.hL .tubwater,.hasStar .goal,.trail.on,.point.on,.lined .board,.flying .kislap,.there .tip{opacity:1}
+.rain,.streamL,.streamR,.spill,.bubbles,.tubwater,.goal,.trail,.hold,.point,.board,.kislap{opacity:0;transition:opacity .25s}
+.rain1 [data-p=rain-1],.rain2 [data-p=rain-2],.fL .streamL,.fR .streamR,.full .spill,.hL .bubbles,.hL .tubwater,.hasStar .goal,.trail.on,.point.on,.lined .board,.flying .kislap{opacity:1}
+/* An arrow takes the place of the water it is about. */
+.t-rain1 [data-p=rain-1],.t-rain2 [data-p=rain-2],.t-left .streamL,.t-right .streamR{opacity:0}
 .thin .streamL,.thin .streamR{opacity:.5}.hush .streamL,.hush .streamR,.hush .rain,.hush .spill{opacity:0!important}
 .wheel{transition:transform .45s cubic-bezier(.3,1.5,.5,1)}.oL [data-p=wheel-left],.oR [data-p=wheel-right]{transform:rotate(90deg)}
 .point.on{animation:ring 1s ease-in-out infinite}@keyframes ring{50%{r:78px;opacity:.5}}

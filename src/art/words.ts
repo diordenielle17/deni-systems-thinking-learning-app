@@ -62,8 +62,10 @@ export const shape = {
 }
 const bowl = `<path d="M22 46V84Q22 94 32 94H68Q78 94 78 84V46" fill="${c.paper}" stroke="${c.ink}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`
 /** "Goes in" and "goes out" for anything at all, without a number. */
-export const goesIn = () => bowl + arrow(50, 36, 90, IN, 1.15)
-export const goesOut = () => bowl + arrow(60, 38, -45, OUT, 0.98)
+export const goesIn = (n = 1) => bowl + (n > 1 ? arrow(29, 36, 90, IN, 0.95) + arrow(71, 36, 90, IN, 0.95) : n ? arrow(50, 36, 90, IN, 1.15) : '')
+export const goesOut = (n = 1) => bowl + (n > 1 ? arrow(30, 38, -135, OUT, 0.9) + arrow(70, 38, -45, OUT, 0.9) : n ? arrow(60, 38, -45, OUT, 0.98) : '')
+/** How much goes in and how much goes out: one arrow for each cloud and each open faucet, as in the scene. */
+export const moves = (f: { in: number; out: number }) => svg(goesIn(f.in), '4 0 92 100') + svg(goesOut(f.out), '4 0 92 100')
 export type Shape = keyof typeof shape
 export const pic = (s: Shape, n?: number) => (s === 'in' || s === 'out' ? svg(shape[s](n), (n ?? 1) > 1 ? '0 0 146 100' : '0 0 100 100') : svg(shape[s]()))
 const mid = svg(arrow(36, 50, 0, '#ffd95e', 1.05), '0 0 72 100')
@@ -73,7 +75,7 @@ export const whyPic = (w: Way) => pic('guess') + mid + amount(w)
 /** One of her ways, from its key "rain-left-right": the clouds, the open faucets, and the water that stays the same. */
 export const wayPic = (key: string) => { const [rain = 0, left = 0, right = 0] = key.split('-').map(Number); return flows(rain, left, right) + mid + amount('same') }
 /** What she knows now, as three small picture sentences. */
-export const knowPic: Record<Way, string> = { up: flows(2, 1, 0) + mid + amount('up'), same: flows(1, 1, 0) + mid + amount('same'), down: flows(1, 1, 1) + mid + amount('down') }
+export const knowPic: Record<Way, string> = { up: moves({ in: 2, out: 1 }) + mid + amount('up'), same: moves({ in: 1, out: 1 }) + mid + amount('same'), down: moves({ in: 1, out: 2 }) + mid + amount('down') }
 /** The bath that never stops. */
 export const bathPic = () => svg(faucet(20, 60, 1, true, 1.2, 26) + at(112, 52, `<g class="always">${carabao()}</g>`, 0.24), '0 0 156 100')
 

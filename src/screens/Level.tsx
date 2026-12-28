@@ -4,7 +4,7 @@ import { DRUM_PLACES, drumHits, drumKeep, drumPlay, TALE_PLACES, type DrumPlace 
 import { kislap } from '../art/friends'
 import { at } from '../art/paint'
 import { drumScene, STICKERS, storyScene } from '../art/scenes'
-import { amount, bathPic, boxPic, countPic, flows, goesIn, goesOut, knowPic, likePic, pairCard, pic, shape, storyPic, svg, waterPic, wayPic, whoPic, whyPic } from '../art/words'
+import { amount, bathPic, boxPic, countPic, flows, goesIn, goesOut, knowPic, likePic, moves, pairCard, pic, shape, storyPic, svg, waterPic, wayPic, whoPic, whyPic } from '../art/words'
 import { DrumWorld, StoryWorld } from '../app/worlds'
 import { repairs, useRoom, useStuck } from '../app/guard'
 import { held } from '../app/pause'
@@ -195,7 +195,7 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
         d.set({ rain: did.in, left: z.l, right: z.r }, w === 'up' ? 0.3 : w === 'down' ? 0.8 : 0.5)
         await Promise.all([speak(en.rain[did.in]!, sig, pic('in', did.in)), d.trail(sig, 'in')]); if (sig.aborted) return
         await Promise.all([speak(en.faucets[did.out]!, sig, pic('out', did.out)), d.trail(sig, 'out')]); if (sig.aborted) return
-        d.running = true; await Promise.all([speak(level.phrase[w], sig, flows(did.in, z.l, z.r) + amount(w)), wait(2600, sig)]); if (sig.aborted) return
+        d.running = true; await Promise.all([speak(level.phrase[w], sig, moves(did) + amount(w)), wait(2600, sig)]); if (sig.aborted) return
         d.running = false; done(); await speak(en.lesson, sig, svg(goesIn()) + svg(goesOut()))
       } else if (step === 'place' && t) {
         // A new story: what is in it, who brings the things, and who takes them.

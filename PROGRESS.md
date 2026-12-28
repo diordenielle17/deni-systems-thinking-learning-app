@@ -175,3 +175,6 @@ The parent asked for a bug check with the Superpowers plugin, and then for the o
 - `src/words/lines.ts` reads only `ch3b`. New lines would get no voice and skip the word rules.
 - `LevelBar`, `IslandMap`, and the `look` part of `Level` have drum pictures and names in them.
 - After jumping back and forward, a result can carry the name of a place she was not asked about. Save the place with the answer.
+
+### The arrows (28 Dec 2026)
+The parent said the explaining pictures looked messy, above all the rain going into the drum. The arrows bent, had a blurry white edge, and lay on top of the clouds, drops, faucets and duck. They are now plain and straight and take the place of the water (`arrowPoints` in `src/art/scenes.ts`). A bug was behind part of it: an arrow's length was measured once, so on an upright phone, or when the phone turned, it was cut short. Its length is now read all the time.

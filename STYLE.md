@@ -3,6 +3,8 @@ Approved by the parent on 27 Dec 2026 (direction B). The island is made of glowi
 
 **The one memorable thing:** a part that has what it needs glows. A part without it goes dark. Kislap flies from one thing to the next and leaves a thick arrow behind: green goes in, orange goes out.
 
+**Arrows** (redrawn 28 Dec 2026, after the grown-up said they looked messy) One plain, straight shape each, always the same size, with one dark edge. An arrow takes the place of the drops or the stream it is about, so nothing lies on top of each other. It starts under its cloud or comes out of its faucet, and never covers a face, a cloud, a star, the duck or her wings. `src/art/arrows.test.ts` and `tests/arrows.spec.ts` guard this at every screen shape. In the words box "more goes in than out" is shown with the same green and orange arrows, one for each cloud and each open faucet.
+
 **Colors** ink `#1d1030`, paper `#fffdf2`, mango `#ffb43d`, hibiscus `#ef3358`, lagoon `#1d7a7c` to `#0c3a47`, ube `#7a4fc0`. Water is always `#5fe6ee` to `#149bb0`.
 
 **Type** Andika, made for new readers. Bold for her, regular for grown-ups. Sentence case.
