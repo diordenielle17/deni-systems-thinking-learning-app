@@ -63,6 +63,9 @@ export function question(level: AnyLevel, run: Run): { count: number; right: num
 
 export type Move = { do: 'next' } | { do: 'answer'; card: number } | { do: 'did'; flows?: Flows; trace?: number[]; open?: [number, number][]; took?: string } | { do: 'way'; key: string }
 
+/** Level 5 ends only when she has found all her ways. */
+export const enough = (level: AnyLevel, run: Run) => run.ways.length >= level.waysToFind
+
 const forward = (run: Run): Run => ({ ...run, step: STEPS[Math.min(STEPS.length - 1, STEPS.indexOf(run.step) + 1)]!, tried: [] })
 
 /** The rules of the level. The screens only show what this says. */
@@ -74,7 +77,7 @@ export function move(level: AnyLevel, run: Run, m: Move): Run {
       const miss = m.card === q.right ? 0 : 1
       return { ...run, tried: [...run.tried, m.card], misses: { ...run.misses, [run.step]: (run.misses[run.step] ?? 0) + miss } }
     }
-    case 'next': return q && !run.tried.includes(q.right) ? run : run.step === 'try' ? run : forward(run)
+    case 'next': return (q && !run.tried.includes(q.right)) || run.step === 'try' || (run.step === 'yours' && !enough(level, run)) ? run : forward(run)
     case 'did': return run.step === 'try' ? forward({ ...run, ...(m.flows ? { did: m.flows } : {}), ...(m.trace ? { trace: m.trace } : {}), ...(m.open ? { open: m.open } : {}), ...(m.took ? { took: m.took } : {}) }) : run
     case 'way': return run.step === 'yours' && !run.ways.includes(m.key) ? { ...run, ways: [...run.ways, m.key] } : run
   }

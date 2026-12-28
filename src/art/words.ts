@@ -51,6 +51,17 @@ export const amount = (w: Way, story = 'drum') => (story === 'drum' ? svg(at(8, 
 export const flows = (rain: number, left: number, right: number) => svg((rain > 1 ? poured(61, 0, 0.52, true, 58, 1.05) + poured(109, 0, 0.52, true, 58, 1.05) : poured(85, 0, 0.6, rain > 0, 58, 1.05))
   + at(48, 40, drum(0.5, undefined, false), 0.74) + faucet(48, 81, -1, left > 0, 1.05, 40) + faucet(122, 81, 1, right > 0, 1.05, 40), '0 -27 170 159')
 
+/** One of her ways at the drum, for a very small place: only the clouds, and only the faucets that are open. Left and right stay easy to tell apart. */
+export const flowSign = (rain: number, left: number, right: number) => {
+  const both = left > 0 && right > 0, box = '0 0 124 132', rains = (x: number, run: number) => poured(x, 30, 0.64, true, run, 1.3)
+  if (!left && !right) return svg(cloud(62, 34, 0.8, false) + cross(62, 32, 13) + faucet(58, 104, 1, false, 1.1), box)
+  // One cloud gives one stream into the water below it. It falls on the free side, so it never touches the star of the faucet.
+  const pool = (x: number) => `<ellipse cx="${x}" cy="112" rx="24" ry="10" fill="${c.water}" stroke="${c.ink}" stroke-width="4.5"/>`
+  return svg((rain > 1 ? rains(31, 26) + rains(93, 26) : pool(left ? 94 : 30) + rains(left ? 94 : 30, 82)) + (left ? faucet(both ? 49 : 48, 100, -1, true, both ? 0.98 : 1.16, 26) : '') + (right ? faucet(both ? 75 : 76, 100, 1, true, both ? 0.98 : 1.16, 26) : ''), box)
+}
+/** So many ways are found: one green check for each. */
+export const foundPic = (n: number) => { const spots = { 3: [[50, 24], [24, 68], [76, 68]], 4: [[25, 25], [75, 25], [25, 75], [75, 75]] }[n] ?? [[21, 21], [79, 21], [50, 50], [21, 79], [79, 79]], r = n > 4 ? 17 : 22; return svg(spots.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#1f9a6d" stroke="${c.ink}" stroke-width="4"/>${at(x!, y!, line('M-10 1L-3 9L11 -8', 7, '#fff'), r / 22)}`).join('')) }
+
 export const shape = {
   /** Rain that goes in: one stream for each cloud, into the water. */
   in: (n = 1) => (n > 1 ? tub(10, 126, poured(40, 32, 0.68, true, 48) + poured(106, 32, 0.68, true, 48)) : tub(12, 76, poured(50, 34, 0.8, n > 0, 48, 1.2)) + (n ? '' : cross(50, 60, 9))),

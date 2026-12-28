@@ -15,6 +15,7 @@ function play(seed: number, choose: Chooser) {
     const q = question(ch3b, run)
     if (q && !answered(ch3b, run)) run = move(ch3b, run, { do: 'answer', card: choose(run, [0, 1, 2].filter((c) => !run.tried.includes(c)), r) })
     else if (run.step === 'try') { const f = { in: planOf(ch3b, run).mission.rain, out: Math.floor(r() * 3) }; run = move(ch3b, run, { do: 'did', flows: f, trace: [0.5, 0.5] }) }
+    else if (run.step === 'yours' && run.ways.length < 3) run = move(ch3b, run, { do: 'way', key: ch3b.help[Math.floor(r() * 4)]! })
     else run = move(ch3b, run, { do: 'next' })
   }
   return run

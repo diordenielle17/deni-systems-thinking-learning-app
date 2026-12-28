@@ -44,6 +44,7 @@ export const ch3b: Level = {
   stories: ['cookies', 'jeepney', 'shells', 'eggs', 'toys'],
   waysToFind: 3,
   secret: '0-0-0',
+  help: ['1-1-0', '1-0-1', '2-1-1', '0-0-0'],
   whatIfs: [
     { id: 'dry', line: 'What if it never rains?', set: { rain: 0, left: 1, right: 1 }, lock: 'rain' },
     { id: 'wet', line: 'What if it rains a lot?', set: { rain: 2, left: 0, right: 0 }, lock: 'rain' },

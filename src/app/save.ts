@@ -2,7 +2,7 @@ import { levelOf } from '../levels'
 import { PARTS, QUESTIONS, STEPS, type Grade, type Run } from '../flow/run'
 // Everything stays on this device. There is no server and no network call anywhere in the app.
 export const VERSION = 3
-export const VERSION_NAME = '0.7.0'
+export const VERSION_NAME = '0.7.1'
 export const KEY = 'kislap'
 export type PicId = 'gumamela' | 'duck' | 'carabao' | 'bangka'
 export const PICS: PicId[] = ['gumamela', 'duck', 'carabao', 'bangka']

@@ -6,7 +6,7 @@ import { askGone, solves, stopped } from '../src/flow/team'
 import { teamPlanOf } from '../src/flow/run'
 import { partPic } from '../src/art/bakery'
 import { besideHer, en } from '../src/words/en'
-import { covered, expect, look, NOW, player, runAt, save, test } from './kit'
+import { covered, expect, look, NOW, player, runAt, save, test, three } from './kit'
 import { heard, listen, mid, PLAY } from './hill-kit'
 import { dark, enter, gone, plan, right, seedFor, trails } from './bakery-kit'
 
@@ -93,7 +93,7 @@ test('YOURS: three ways to stop the cookies, the secret one too, and the same wa
   await game.touch('baker'); await game.go(12_000); expect(await game.line()).toBe(en.allWays[1]); await game.touch('oven'); await game.go(12_000); expect(await game.line()).toBe(en.allWays[2]); expect((await game.run())!.ways).toHaveLength(5); game.clean()
 })
 for (const w of ch1.whatIfs) test(`WHAT IF gives a problem, not an answer, and the idea is the card's: ${w.id}`, async ({ game }) => {
-  await enter(game, 'yours'); await game.until('play'); await game.touch('lamp'); await game.go(300); await game.touch('what'); await listen(game); await game.touch(`if-${w.id}`); await game.go(8000); expect((await game.run())!.ways).toEqual([]); expect(await gone(game), 'she does it herself').toBe(''); expect(await heard(game)).toContain(w.line); expect(await game.page.locator('.point.on').count()).toBe(1)
+  const known = three(ch1, w.lock, 'baker'); await enter(game, 'yours', 77, known); await game.until('play'); await game.touch('lamp'); await game.go(300); await game.touch('what'); await listen(game); await game.touch(`if-${w.id}`); await game.go(8000); expect((await game.run())!.ways).toEqual(known.ways); expect(await gone(game), 'she does it herself').toBe(''); expect(await heard(game)).toContain(w.line); expect(await game.page.locator('.point.on').count()).toBe(1)
   await game.go(20_000); await game.touch(w.lock); await game.go(6000); const ideas = async () => (await game.saved()).players.duck!.ideas; expect(await ideas()).toMatchObject([{ level: '1', key: w.lock, own: false }]); await game.touch('baker'); await game.go(5000); expect((await ideas()).at(-1)).toMatchObject({ key: 'baker', own: true }); game.clean()
 })
 test('YOURS: she waits, and Kislap shows what she can touch', async ({ game }) => { await enter(game, 'yours'); await game.until('play'); await listen(game); await game.go(60_000); const h = (await heard(game)).join(); expect(h).toContain(en.team.take); expect(h).toContain(en.team.yours); expect((await game.run())!.ways).toEqual([]); expect(await gone(game)).toBe('') })

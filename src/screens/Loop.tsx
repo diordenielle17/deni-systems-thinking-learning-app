@@ -3,19 +3,19 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { best, camera } from '../art/camera'
 import { HILL_PLACES, hillHits, hillLand, hillScene, type HillWho } from '../art/hill'
 import { corner, gatePic, LANTERN, momentPic, RING_PLACES, ringHits, ringLine, ringScene, ringWord, sunPic, thingPic, type RingPlace } from '../art/ring'
-import { pic, shape, svg } from '../art/words'
+import { foundPic, pic, svg } from '../art/words'
 import { useRoom } from '../app/guard'
 import { HillWorld, RingWorld } from '../app/loops'
 import type { Room } from '../app/room'
 import { firefly, notYet, right as rightSound, press as pressSound, tune } from '../app/sound'
 import { pokeSound, wave, type HitId, type Hits } from '../app/ui'
 import { hush, wait } from '../app/voice'
-import { after, askCause, causeOf, keyOf, still } from '../flow/loop'
-import { answered, loopPlanOf, question } from '../flow/run'
+import { after, askCause, causeOf, helpHill, keyOf, still } from '../flow/loop'
+import { answered, enough, loopPlanOf, question } from '../flow/run'
 import { tales } from '../levels/tales'
 import type { LoopLevel, Moment } from '../levels/types'
 import { besideHer, en } from '../words/en'
-import { Playground, PlayScreen, QUIET, usePlay, type Card, type LevelProps } from './play'
+import { leftToFind, Playground, PlayScreen, QUIET, usePlay, type Card, type LevelProps } from './play'
 
 const HILL_STEPS = new Set(['why', 'look', 'guess0', 'guess1', 'try', 'tell', 'reason', 'yours'])
 const link = svg('<path d="M12 41H44V24L74 50L44 76V59H12Z" fill="#ffd23f" stroke="#0f2f38" stroke-width="6" stroke-linejoin="round"/>', '0 0 86 100').replace('<svg', '<svg class="chain"')
@@ -62,11 +62,11 @@ export function LoopScreen(props: LevelProps<LoopLevel>) {
       default: return [en.loop.yours, ringWord(true)]
     }
   }, [run.step, plan.mission, see])
-  const home = useCallback((s: AbortSignal) => { const n = latest().ways.length - level.waysToFind; return n < 0 ? speak(task, s, taskPics) : speak(en.allWays[n] ?? task, s) }, [level, latest, speak, task, taskPics])
+  const home = useCallback((s: AbortSignal) => { const { ways } = latest(); return speak(leftToFind(level, ways, task), s, ways.length < level.waysToFind ? taskPics : foundPic(ways.length)) }, [level, latest, speak, task, taskPics])
 
   // ---------- what her hands do ----------
   /** Counts every touch that did something, so a hint waits until she has been still for a while. */
-  const touched = useRef(0), suns = useRef(0), opened = useRef(0), joined = useRef(false), live = useRef(new Set<string>()), away = useRef(false)
+  const touched = useRef(0), suns = useRef(0), changes = useRef<HillWho[]>([]), opened = useRef(0), joined = useRef(false), live = useRef(new Set<string>()), away = useRef(false)
   /** What a "What if" card has set: it holds for a while. The idea is the card's until she changes that thing herself. */
   const lock = useRef<{ id: string; until: number; hers: boolean } | null>(null)
   /** Waits for her. After a quiet while it shows what she can do, again and again, but never does it for her. */
@@ -186,24 +186,44 @@ export function LoopScreen(props: LevelProps<LoopLevel>) {
           await speak(l, sig) }
         if (!sig.aborted) tune()
       } else if (step === 'yours' && d) {
-        // Everything is hers now. A way counts when a new day has really changed nothing.
-        d.setup(0); live.current = new Set(['sun', 'gate', 'cloud']); show({ phase: 'play' }); d.play('cloud-1', 'wiggle')
-        chatter(async (s) => { await speak(en.loop.free, s, sunPic + gatePic(false) + svg(shape.cloud())); await home(s) })
-        let asked = 0
-        const nudge = () => {
-          if (latest().ways.length >= level.waysToFind) return
-          const who = (['sun', 'gate', 'cloud'] as const)[asked++ % 3]!; d.point(who); d.play(who === 'cloud' ? 'cloud-1' : who, 'wiggle')
-          chatter(async (s) => { await speak(who === 'sun' ? en.loop.sun : who === 'gate' ? en.loop.gate : en.cloud, s, who === 'sun' ? sunPic : who === 'gate' ? gatePic(!d.gate) : svg(shape.cloud())); await home(s) })
+        // One try after the other: she changes something, touches the sun, and sees whether the circle still goes on.
+        const full = () => enough(level, latest()), sees = (who: HillWho) => (who === 'sun' ? sunPic : who === 'gate' ? gatePic(!d.gate) : pic('rain', d.rain))
+        /** What to do now, from how things stand: change something, or look what the new day brings. */
+        const lead = (again: boolean, poke = false): [string, string] => {
+          const who = helpHill(level, d.state, latest().ways), plain = !!d.gate && d.rain === 1, two = plain && who !== 'sun' && !latest().ways.length, next = { sun: again ? en.loop.sunAgain : en.loop.sun, gate: en.loop.gate, cloud: en.loop.cloud }[who]
+          if (two) d.point(who, who === 'gate' ? 'cloud' : 'gate'); else d.point(who)
+          if (poke) d.play(who === 'cloud' ? 'cloud-1' : who, 'wiggle')
+          return two ? [en.loop.change, gatePic(true) + pic('rain', 2)] : [next, sees(who)]
         }
+        const help = async (s: AbortSignal, again = false, poke = false) => { if (s.aborted) return; if (full()) return home(s); const [line, pics] = lead(again, poke); await speak(line, s, pics) }
+        const nudge = () => { if (!full()) chatter(async (s) => { await help(s, false, true); await home(s) }) }
+        d.setup(0); changes.current = []
+        if (!me.ways.length) {
+          // First she sees what "the circle" is: once around, a little faster than she makes the days pass herself.
+          await Promise.all([speak(en.loop.goes, sig, ringWord()), (async () => { for (let i = 0; i < 4 && !sig.aborted; i++) await d.day(sig, 1000) })()]); if (sig.aborted) return
+          await speak(en.loop.can, sig, ringWord(true)); if (sig.aborted) return
+        }
+        live.current = new Set(['sun', 'gate', 'cloud']); show({ phase: 'play' }); chatter(async (s) => { await home(s); if (!full()) await help(s) })
         while (!sig.aborted) {
-          const n = suns.current; await until(() => suns.current > n, nudge, sig); if (sig.aborted) return
-          quiet(); d.point(null); const was = d.moment; await d.day(sig); if (sig.aborted) return
-          if (d.moment !== was || !still(level, d.state)) { chatter((s) => speak(level.links[was], s, see(d.moment))); continue }
-          const k = keyOf(d.state), shut = !d.gate && (was === 1 || was === 3), stop = en.loop.stops[k]!
-          if (latest().ways.includes(k)) { notYet(); chatter(async (s) => { await speak(stop, s, see(was, shut)); await speak(en.oldWay, s, ringWord(true)); await home(s) }); continue }
-          const own = !lock.current || lock.current.hers, all = act({ do: 'way', key: k }).ways.length === level.waysToFind
-          onIdea(k, own); firefly(); d.play('goat', 'hop'); d.play('kid', 'hop')
-          chatter(async (s) => { await speak(stop, s, see(was, shut)); await (all ? cheer : speak)(k === level.secret ? en.loop.secret : en.newWay, s, see(was, shut) + ringWord(true)); if (all && !s.aborted) tune(); await home(s) })
+          const n = suns.current; await until(() => suns.current > n || changes.current.length > 0, nudge, sig); if (sig.aborted) return
+          quiet(); d.point(null)
+          const did = changes.current.at(-1); changes.current = []
+          if (suns.current === n && did) { chatter(async (s) => { await speak(did === 'gate' ? (d.gate ? en.loop.open : en.loop.shut) : en.loop.rains[d.rain]!, s, did === 'gate' ? gatePic(!d.gate) : pic('rain', d.rain)); await help(s) }); continue }
+          const was = d.moment; await d.day(sig); if (sig.aborted) return
+          changes.current = []
+          if (d.moment !== was || !still(level, d.state)) { chatter(async (s) => { await speak(level.links[was], s, see(d.moment)); await help(s, true) }); continue }
+          // It stands still. First she sees why. Then everything is as it was, so the next try is a fresh one.
+          const k = keyOf(d.state), shut = !d.gate && (was === 1 || was === 3), stop = en.loop.stops[k]!; show({ phase: 'show' })
+          if (latest().ways.includes(k)) { notYet(); await speak(stop, sig, see(was, shut)); await speak(en.oldWay, sig, ringWord(true)) }
+          else {
+            const own = !lock.current || lock.current.hers, all = act({ do: 'way', key: k }).ways.length === level.waysToFind
+            onIdea(k, own); firefly(); d.play('goat', 'hop'); d.play('kid', 'hop')
+            await speak(stop, sig, see(was, shut)); await (all ? cheer : speak)(k === level.secret ? en.loop.secret : en.newWay, sig, see(was, shut) + ringWord(true))
+            if (all && !sig.aborted) { tune(); await speak(en.loop.know[1]!, sig, ringWord(true)) }
+          }
+          if (sig.aborted) return
+          await Promise.all([speak(en.loop.again, sig, sunPic), d.anew(sig)]); if (sig.aborted) return
+          lock.current = null; show({ phase: 'play' }); chatter(home)
         }
       }
     }
@@ -263,7 +283,7 @@ export function LoopScreen(props: LevelProps<LoopLevel>) {
       if (telling) chatter(home)
       if (id === 'sun') { d.play('sun', 'pulse'); suns.current++; return }
       if (lock.current?.id === id) lock.current.hers = true
-      d.set(id === 'gate' ? { gate: d.gate ? 0 : 1 } : { rain: (d.rain + 1) % 3 }); d.point(null); return d.play('kid', 'hop')
+      d.set(id === 'gate' ? { gate: d.gate ? 0 : 1 } : { rain: (d.rain + 1) % 3 }); d.point(null); changes.current.push(id as HillWho); return d.play('kid', 'hop')
     }
     if (QUIET.has(run.step) && ui.phase === 'ask') return
     pokeSound(id); if (t) return t.shake(Number(id.slice(1)))
@@ -289,7 +309,7 @@ export function LoopScreen(props: LevelProps<LoopLevel>) {
   const joining = run.step === 'see' && ui.phase === 'play'
   return <PlayScreen {...{ box, art, room: r, here, scene, land, hits, night, talk, level, player, run, beside, cards, onHit, onJump, onLeave, log }} calm={QUIET.has(run.step) && ui.phase !== 'show'} right={question(level, run)?.right} onAnswer={(i) => void answer(i)} onThank={thank} replay={run.step === 'see'}
     over={joining && <Join room={r} place={circle} onStart={() => { touched.current++; pressSound() }} onJoin={() => { if (joined.current) return; touched.current++; log('join'); joined.current = true }} />}>
-    {run.step === 'yours' && <Playground {...{ level, talk, ways: run.ways, telling }} whatIf={(w) => void whatIf(w)} open={what} setOpen={setWhat} picture={(id) => (id === 'dry' ? pic('rain', 0) : id === 'wet' ? pic('rain', 2) : gatePic(true))} />}
+    {run.step === 'yours' && <Playground {...{ level, talk, run, telling }} note={besideHer.loop.yours} whatIf={(w) => void whatIf(w)} open={what} setOpen={setWhat} picture={(id) => (id === 'dry' ? pic('rain', 0) : id === 'wet' ? pic('rain', 2) : gatePic(true))} />}
   </PlayScreen>
 }
 

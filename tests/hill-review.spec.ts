@@ -3,7 +3,7 @@ import { ch4 } from '../src/levels/ch4'
 import { after } from '../src/flow/loop'
 import type { Moment } from '../src/levels/types'
 import { en } from '../src/words/en'
-import { expect, test, type Game } from './kit'
+import { expect, test, three, type Game } from './kit'
 import { enter, heard, listen, plan, right, seedFor } from './hill-kit'
 
 const phones = [[780, 360], [360, 780]] as const
@@ -46,15 +46,21 @@ for (const [width, height] of phones) test.describe(`${width} x ${height}`, () =
     await game.tryHill(ch4); game.clean()
   })
 })
+/** The way that each card leads to. */
+const WAY: Record<string, string> = { dry: '2', wet: '0', shut: '1' }
 for (const w of ch4.whatIfs) test(`a "What if" card always does something, also while a day passes: ${w.id}`, async ({ game }) => {
-  await enter(game, 'yours'); await game.until('play'); await game.go(900); await game.touch('sun'); await game.go(300); await game.touch('what'); await listen(game); await game.touch(`if-${w.id}`); await game.go(6000)
+  await enter(game, 'yours', 77, three(ch4)); await game.until('play'); await game.go(900); await game.touch('sun'); await game.go(300); await game.touch('what'); await listen(game); await game.touch(`if-${w.id}`); await game.go(6000)
   const c = (await game.page.locator('svg.play').getAttribute('class'))!.split(' '), set = { gate: 1, rain: 1, ...w.set }; expect(await game.moment()).toBe(0); expect(c.includes('gateO')).toBe(!!set.gate); expect(c.includes('rain1')).toBe(set.rain > 0); expect(c.includes('rain2')).toBe(set.rain > 1); expect((await heard(game)).slice(-2), 'her card has the last word').toEqual([w.line, en.loop.sun]); game.clean()
 })
 for (const w of ch4.whatIfs) test(`an idea from a card is not her own, however slowly she plays: ${w.id}`, async ({ game }) => {
-  await enter(game, 'yours'); await game.until('play'); await game.touch('what'); await game.touch(`if-${w.id}`); await game.go(26_000); for (let i = 0; i < 4 && !(await game.run())!.ways.length; i++) await game.day()
-  const got = async () => (await game.saved()).players.duck!.ideas.filter((i) => i.level === '4'); expect(await got()).toMatchObject([{ own: false }])
-  // What she changes herself afterwards is her own idea.
-  const k = (await got())[0]!.key; if (k !== '1') { await game.touch('cloud'); if (w.id === 'wet') await game.touch('cloud'); await game.day(); await game.touch('gate'); for (let i = 0; i < 4 && (await game.run())!.ways.length < 2; i++) await game.day(); expect((await got()).at(-1)).toMatchObject({ own: true }) } game.clean()
+  await enter(game, 'yours', 77, three(ch4, WAY[w.id]!)); await game.until('play'); await game.touch('what'); await game.touch(`if-${w.id}`); await game.go(26_000); for (let i = 0; i < 4 && (await game.run())!.ways.length < 4; i++) await game.day()
+  const got = async () => (await game.saved()).players.duck!.ideas.filter((i) => i.level === '4'); expect(await got()).toMatchObject([{ key: WAY[w.id], own: false }]); game.clean()
+})
+for (const w of ch4.whatIfs) test(`what she changes herself after a card is her own idea: ${w.id}`, async ({ game }) => {
+  await enter(game, 'yours', 77, three(ch4, WAY[w.id]!)); await game.until('play'); await game.touch('what'); await game.touch(`if-${w.id}`); await game.go(26_000)
+  // Once around with that thing, back to how the card left it: now she did it.
+  const id = w.lock === 'gate' ? 'gate' : 'cloud'; for (let i = 0; i < (id === 'gate' ? 2 : 3); i++) await game.touch(id); for (let i = 0; i < 4 && (await game.run())!.ways.length < 4; i++) await game.day()
+  expect((await game.saved()).players.duck!.ideas.filter((i) => i.level === '4')).toMatchObject([{ key: WAY[w.id], own: true }]); game.clean()
 })
 test('pictures on the cards keep still while she thinks', async ({ game }) => {
   await enter(game, 'happen', 77, { used: ch4.stories.filter((x) => x !== 'drink') }, { costume: 'firefly' }); await game.until('ask'); await game.go(500)

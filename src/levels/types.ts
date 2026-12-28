@@ -25,6 +25,8 @@ interface Base {
   stories: string[]
   waysToFind: number
   secret: string
+  /** The ways in the order in which Kislap helps her find them. The secret one comes last, so she may still find it herself. */
+  help: string[]
   whatIfs: { id: string; line: string; set: Record<string, number>; lock: string }[]
   dinner: string
   home: { title: string; steps: string[]; listen: string }

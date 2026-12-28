@@ -17,6 +17,23 @@ export const still = (level: LoopLevel, s: State) => momentOf(newDay(level, s)) 
 export const blocked = (s: State) => !s.controls.gate && (momentOf(s) === 1 || momentOf(s) === 3)
 /** One of her ways to stop the circle: the moment at which it stands still. */
 export const keyOf = (s: State) => String(momentOf(s))
+export type HillMove = 'sun' | 'gate' | 'cloud'
+const moved = (level: LoopLevel, s: State, m: HillMove): State => (m === 'sun' ? newDay(level, s) : { ...s, controls: { ...s.controls, ...(m === 'gate' ? { gate: s.controls.gate ? 0 : 1 } : { rain: (s.controls.rain! + 1) % 3 }) } })
+/** The next thing to touch on the shortest road to a way that she has not found yet. Kislap points at it when she waits, so nobody stays stuck.
+ *  What she has changed herself comes first: if it leads to a new way, she only needs the sun to see it. */
+export function helpHill(level: LoopLevel, s: State, ways: string[]): HillMove {
+  let on = s; for (let i = 0; i < MOMENTS.length && !still(level, on); i++) on = newDay(level, on)
+  if (still(level, on) && !ways.includes(keyOf(on))) return 'sun'
+  for (const key of level.help.filter((k) => !ways.includes(k))) {
+    const seen = new Set<string>(), line: { s: State; first?: HillMove }[] = [{ s }]
+    for (const at of line) for (const m of ['gate', 'cloud', 'sun'] as const) {
+      const first = at.first ?? m, next = moved(level, at.s, m), id = `${momentOf(next)}${next.controls.gate}${next.controls.rain}`
+      if (m === 'sun' && still(level, at.s)) { if (keyOf(at.s) === key) return first; continue }
+      if (!seen.has(id)) { seen.add(id); line.push({ s: next, first }) }
+    }
+  }
+  return 'sun'
+}
 /** A picture of a reason: a moment, with an x when the gate is closed. */
 export const causeOf = (c: string): { moment: Moment; gate: number } => ({ moment: Number(c[0]) as Moment, gate: c.endsWith('x') ? 0 : 1 })
 

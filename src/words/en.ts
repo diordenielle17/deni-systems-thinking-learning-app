@@ -51,6 +51,10 @@ export const en = {
   yours: 'Find 3 ways to keep it the same.',
   newWay: 'That is a new way!',
   oldWay: 'You know this one. Try a new way!',
+  /** What is left to find: one, or two. */
+  more: ['Find 1 more way!', 'Find 2 more ways!'],
+  /** The idea behind her three ways, when she has them all. */
+  idea: 'Same in, same out. It stays the same!',
   secret: 'A secret way! None in, none out.',
   /** Three ways, and one more when she goes on looking. */
   allWays: ['You found three ways!', 'You found four ways!', 'You found five ways!'],
@@ -85,8 +89,16 @@ export const en = {
     things: { ball: 'A ball.', cup: 'A cup of water.', pillow: 'A pillow.', rope: 'A jumping rope.', bucket: 'A bucket.', puddle: 'A puddle of mud.', tub: 'A bath tub.', wave: 'A big wave.', sun: 'The sun.', toys: 'Some toys.', box: 'A toy box.' } as Record<string, string>,
     like: 'It goes around, just like Goat hill!',
     know: ['The end makes the start happen again.', 'Stop one part, and it all stops.', 'Now turn around like a circle!'],
-    free: 'You can touch these!',
+    /** Level 5: first the whole circle, then what she can do. */
+    goes: 'Look! It goes around and around.',
+    can: 'Can you make it stop?',
     yours: 'Find 3 ways to stop the circle.',
+    change: 'Touch the gate or the cloud!',
+    cloud: 'Touch the cloud!',
+    /** What it is like after her touch. */
+    open: 'The gate is open.',
+    rains: ['No rain.', 'A little rain.', 'Lots of rain!'],
+    again: 'A new day! We start again.',
     /** Why it stands still, by the moment where it stopped. */
     stops: { 0: 'Lots of rain! Goat can stay.', 1: 'Goat cannot walk away!', 2: 'No rain. The grass cannot grow!', 3: 'Goat cannot come in!' } as Record<string, string>,
     secret: 'A secret way! Goat and grass both stay.',
@@ -97,6 +109,8 @@ export const en = {
     take: 'Touch one. It goes away!',
     works: 'It all works again!',
     all: 'Cookies need them all.',
+    /** She touches something that is made. Then Kislap points at who makes it. */
+    from: { eggs: 'The eggs come from the hen.', dough: 'The baker makes the dough.', cookies: 'The cookies come from the oven.' } as Record<string, string>,
     follow: 'Follow the arrow!',
     missing: 'What is missing?',
     /** What an answer card shows. */
@@ -132,11 +146,14 @@ export const besideHer = {
   title: 'For the grown-up',
   tell: 'Let her tell you why. Listen for two things: what went in, and what went out.',
   lesson: 'This is the idea she is learning: how much there is depends on what goes in and what goes out. It is the same for water, rice and money.',
+  yours: 'The goal: find 3 ways to keep the water the same. She changes the rain and the faucets. The arrow comes after 3 ways.',
   loop: {
+    yours: 'Goat eats, Goat leaves, the grass grows, Goat is back: a circle. The goal: find 3 ways to stop it. She changes the gate or the rain, then touches the sun. The arrow comes after 3 ways.',
     tell: 'Let her tell you why. Listen for what happened just before, and what it did.',
     lesson: 'This is the idea she is learning: the end of something can make the start happen again, like hungry and full, or clean and dirty.',
   },
   team: {
+    yours: 'The goal: find 3 ways to stop the cookies. She takes one thing away and sees what stops. The arrow comes after 3 ways.',
     tell: 'Let her tell you why. Listen for what was gone, and what needed it.',
     lesson: 'This is the idea she is learning: things need each other. When one part is gone, what needs it stops too, like at home or in a team.',
   },

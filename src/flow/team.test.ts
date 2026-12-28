@@ -13,6 +13,7 @@ function play(seed: number, choose: Chooser): Run {
     if (i > 200) throw new Error(`dead end at ${run.step}, seed ${seed}`)
     const q = question(ch1, run)
     if (q && !run.tried.includes(q.right)) run = move(ch1, run, { do: 'answer', card: choose(run, [0, 1, 2].filter((c) => !run.tried.includes(c)), r) })
+    else if (run.step === 'yours' && run.ways.length < 3) run = move(ch1, run, { do: 'way', key: ch1.help[Math.floor(r() * ch1.help.length)]! })
     else run = move(ch1, run, run.step === 'try' ? { do: 'did', took: solves(ch1, teamPlanOf(ch1, run).mission)[0]! } : { do: 'next' })
   }
   return run

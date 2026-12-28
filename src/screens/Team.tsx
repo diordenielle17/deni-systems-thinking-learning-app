@@ -3,20 +3,22 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { best } from '../art/camera'
 import { BAKERY_PLACES, bakeryHits, bakeryLand, bakeryScene, gonePic, partPic, stoppedPic, stopsPic, thenPic } from '../art/bakery'
 import { crewDark, crewGap, crewGone, crewHits, crewPic, CREW_PLACES, crewScene, crewSign, crewStops, handsPic } from '../art/crew'
-import { pic } from '../art/words'
+import { foundPic, pic } from '../art/words'
 import { useRoom } from '../app/guard'
 import { room } from '../app/room'
 import { firefly, notYet, right as rightSound, press as pressSound, tune } from '../app/sound'
 import { BakeryWorld, CrewWorld } from '../app/teams'
 import { pokeSound, wave, type HitId, type Hits } from '../app/ui'
 import { hush, wait } from '../app/voice'
-import { answered, question, teamPlanOf } from '../flow/run'
+import { answered, enough, question, teamPlanOf } from '../flow/run'
 import { askGone, solves, stopped } from '../flow/team'
 import { crews } from '../levels/crews'
 import type { TeamLevel } from '../levels/types'
 import { besideHer, en } from '../words/en'
-import { Playground, PlayScreen, QUIET, usePlay, type Card, type LevelProps } from './play'
+import { leftToFind, Playground, PlayScreen, QUIET, usePlay, type Card, type LevelProps } from './play'
 
+/** Who makes it: what Kislap points at when she touches the thing itself. */
+const MAKER: Record<string, string> = { eggs: 'hen', dough: 'baker', cookies: 'oven' }
 const CREW_STEPS = new Set(['place', 'happen', 'change', 'know'])
 
 export function TeamScreen(props: LevelProps<TeamLevel>) {
@@ -71,7 +73,7 @@ export function TeamScreen(props: LevelProps<TeamLevel>) {
   }, [run.step, plan.mission, goal])
   /** "No driver, no ride, so no beach." */
   const tail = see(tale.chain[0].id, 'gone') + see(tale.chain[1].id, 'off') + thenPic + see(tale.chain[2].id, 'off')
-  const home = useCallback((s: AbortSignal) => { const n = latest().ways.length - level.waysToFind; return n < 0 ? speak(task, s, taskPics) : speak(en.allWays[n] ?? task, s, taskPics) }, [level, latest, speak, task, taskPics])
+  const home = useCallback((s: AbortSignal) => speak(leftToFind(level, latest().ways, task), s, enough(level, latest()) ? foundPic(latest().ways.length) : taskPics), [level, latest, speak, task, taskPics])
   /** The same three steps as the words: "No hen, no eggs, so no cookies." */
   const chain = useCallback((id: string) => { const path = stopped(level, id); return gonePic(id) + (path.length > 1 ? stoppedPic(path[0]!) : '') + thenPic + stoppedPic(path.at(-1)!) }, [level])
 
@@ -195,14 +197,14 @@ export function TeamScreen(props: LevelProps<TeamLevel>) {
       } else if (step === 'yours' && b) {
         // Everything is hers now. A way counts when the cookies have really stopped.
         b.setup(); b.wood(true, me.ways.includes('wood')); const ids = [...level.parts, 'wood', level.extra]; live.current = new Set(ids); show({ phase: 'play' })
-        chatter(async (s) => { await speak(en.loop.free, s, partPic('hen') + partPic('water') + partPic('wood')); await home(s) })
         /** What a "What if" card has shown her. She still does it herself, but the idea was the card's. */
         const shown = new Set<string>()
         let asked = 0
-        const nudge = () => {
-          const left = ids.filter((id) => id !== level.extra && !latest().ways.includes(id)); if (latest().ways.length >= level.waysToFind || !left.length) return
-          const id = left[asked++ % left.length]!; b.point(id); b.play(id, 'wiggle'); chatter(async (s) => { await speak(en.team.take, s, partPic(id)); await home(s) })
-        }
+        /** Something whose turn has not come yet. */
+        const lead = async (s: AbortSignal) => { const { ways } = latest(), left = level.help.filter((id) => !ways.includes(id)); if (enough(level, latest()) || !left.length || s.aborted) return; const id = left[asked++ % left.length]!; b.point(id); b.play(id, 'wiggle'); await speak(en.team.take, s, partPic(id)) }
+        const nudge = () => { if (!enough(level, latest())) chatter(async (s) => { await lead(s); await home(s) }) }
+        // First what they do together, then what she can do.
+        chatter(async (s) => { if (!me.ways.length) await speak(en.team.all, s, partPic('hen') + partPic('water') + partPic('oven') + partPic('cookies')); await home(s); await lead(s) })
         while (!sig.aborted) {
           const { id, line } = await next(nudge); if (sig.aborted) return
           quiet(); b.point(null)
@@ -217,7 +219,7 @@ export function TeamScreen(props: LevelProps<TeamLevel>) {
           if (latest().ways.includes(id)) { notYet(); chatter(async (s) => { await speak(so, s, pics); await speak(en.oldWay, s, pics); await home(s) }); continue }
           const whole = act({ do: 'way', key: id }).ways.length === level.waysToFind
           onIdea(id, !shown.has(id)); firefly(); b.play('kid', 'hop')
-          chatter(async (s) => { await speak(so, s, pics); await (whole ? cheer : speak)(id === level.secret ? en.team.secret : en.newWay, s, gonePic(id)); if (whole && !s.aborted) tune(); await home(s) })
+          chatter(async (s) => { await speak(so, s, pics); await (whole ? cheer : speak)(id === level.secret ? en.team.secret : en.newWay, s, gonePic(id)); if (whole && !s.aborted) { tune(); await speak(en.team.know[0]!, s, pics) } await home(s) })
         }
       }
     }
@@ -277,7 +279,9 @@ export function TeamScreen(props: LevelProps<TeamLevel>) {
     if (QUIET.has(run.step) && ui.phase === 'ask') return
     pokeSound(id); if (t) return t.shake(Number(id.slice(1)))
     if (id !== b?.gone) b?.play(id, 'hop')
-  }, [chatter, home, log, run.step, telling, ui.phase])
+    // She cannot take away what is made, only what makes it. So a touch on the cookies gets an answer, and not only a hop.
+    const maker = MAKER[id]; if (run.step === 'yours' && ui.phase === 'play' && b && maker && !b.busy && !b.gone) { touched.current++; chatter(async (s) => { b.point(maker); b.play(maker, 'wiggle'); await speak(en.team.from[id]!, s, partPic(maker) + thenPic + partPic(id)); await home(s) }) }
+  }, [chatter, home, log, run.step, speak, telling, ui.phase])
   const whatIf = async (w: TeamLevel['whatIfs'][number]) => {
     setWhat(false); const b = bakery.current, sig = signal(); if (!b || !sig) return
     pressSound(); log(`what-if ${w.id}`)
@@ -294,6 +298,6 @@ export function TeamScreen(props: LevelProps<TeamLevel>) {
         : plan.guesses[run.step === 'guess0' ? 0 : 1].choices.map((id, i) => ({ html: (i === over ? stoppedPic : partPic)(id), kind: 'one' as const, say: [en.team.things[id]!] }))
   const hits = useMemo((): Hits => (isBakery ? bakeryHits(stall, free) : run.step === 'place' ? crewHits(hall) : []), [isBakery, stall, hall, free, run.step])
   return <PlayScreen {...{ box, art, room: r, here, scene, land, hits, night, talk, level, player, run, beside, cards, onHit, onJump, onLeave, log }} calm={QUIET.has(run.step) && ui.phase !== 'show'} right={question(level, run)?.right} onAnswer={(i) => void answer(i)} onThank={thank} replay={run.step === 'see'}>
-    {free && <Playground {...{ level, talk, ways: run.ways, telling }} whatIf={(w) => void whatIf(w)} open={what} setOpen={setWhat} picture={(id) => gonePic(id)} />}
+    {free && <Playground {...{ level, talk, run, telling }} note={besideHer.team.yours} whatIf={(w) => void whatIf(w)} open={what} setOpen={setWhat} picture={(id) => gonePic(id)} />}
   </PlayScreen>
 }

@@ -12,7 +12,7 @@ Do this yourself, without her, before she plays. Write down what is not right.
    Then swipe Back once. Does it ask "Are you sure?" and does No keep your place?
 8. Close the tab. Open it again and touch your picture. Are you in the same place?
    Then touch the level bar, pick level 1 and say No. Is everything as it was? Now say Yes. Do the green checks stay?
-9. Find three ways to keep the water the same. Do three fireflies light up?
+9. Level 5, in all three games: is there no arrow at first? Do you see what to do without reading? Do three places fill with a picture and a check, and does the arrow come then?
    Then go to the island and touch Goat hill. Touch the sun: does the goat eat, and does the grass get short? Close the gate and touch the sun twice: does Kislap say why nothing changes?
    In "Join the end to the start", slide your finger from the last picture to the first. Does the last arrow come? Leave in the middle, touch the drum, then the hill again: is each one where you left it?
    Then touch the bakery. Take the lamp away: does everything go on? Take the hen away: do the eggs, the dough and the cookies stop one after another? Can you bring the hen back with a touch?

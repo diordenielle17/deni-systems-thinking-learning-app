@@ -1,5 +1,5 @@
 // Found by the second reviewer: pictures that said something untrue, quick double touches, and a page that stays open for days.
-import { expect, NOW, player, runAt, save, test, type Game } from './kit'
+import { expect, NOW, player, runAt, save, test, three, type Game } from './kit'
 
 const FACE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
 const hide = (game: Game, h: boolean) => game.page.evaluate((v) => { Object.defineProperty(document, 'hidden', { value: v, configurable: true }); document.dispatchEvent(new Event('visibilitychange')) }, h)
@@ -34,7 +34,7 @@ test('a button that appears by itself works at once', async ({ game }) => {
   await game.open(save({ duck: player({ run: runAt('why') }) })); await game.login(); await game.until('done'); await game.touch('go'); expect(await game.step()).toBe('look'); game.clean()
 })
 test('a double touch opens a list or a question, and it stays open', async ({ game }) => {
-  await game.open(save({ duck: player({ run: runAt('yours') }) })); await game.login(); await game.until('play'); await game.go(1500)
+  await game.open(save({ duck: player({ run: { ...runAt('yours'), ...three() } }) })); await game.login(); await game.until('play'); await game.go(1500)
   await twice(game, 'what'); expect(await game.has('if-dry'), 'the what-if cards wait for her').toBe(true); await game.touch('if-dry')
   await twice(game, 'levels'); expect(await game.page.locator('[data-cover=list]').count(), 'the level list').toBe(1); await game.touch('stay')
   await twice(game, 'leave'); expect(await game.page.locator('[data-cover=sure]').count(), 'the question').toBe(1); await game.touch('no'); game.clean()
@@ -47,7 +47,7 @@ test('the page stays open overnight: her picture first, then the reminder, and n
   expect(await game.has('pic-duck'), 'the pictures to log in').toBe(true); await game.login(); await game.touch('no-photo'); expect(await game.step()).toBe('reminder'); game.clean()
 })
 test('time with a locked phone does not make the island go to sleep', async ({ game }) => {
-  await game.open(save({ duck: player({ run: runAt('yours') }) })); await game.login(); await game.until('play'); await game.untilLine('Find 3 ways to keep it the same.')
+  await game.open(save({ duck: player({ run: { ...runAt('yours'), ...three() } }) })); await game.login(); await game.until('play'); await game.untilLine('You found three ways!')
   await hide(game, true); await game.page.clock.fastForward(20 * 60_000); await hide(game, false); await game.go(3000)
   await game.touch('go'); await game.go(3000); await game.touch('go'); expect(await game.step()).toBe('end'); expect(await said(game)).not.toContain('Good night'); game.clean()
 })
@@ -61,7 +61,7 @@ test('the camera goes off when the phone locks, and when nobody takes a photo', 
 })
 
 for (const id of ['left', 'right', 'rain'] as const) test(`a friend never blocks what she plays with: ${id}`, async ({ game }) => {
-  await game.open(save({ duck: player({ run: runAt('yours') }) })); await game.login(); await game.until('play'); await game.go(1500); await game.touch('friends'); await game.touch('add-frog')
+  await game.open(save({ duck: player({ run: { ...runAt('yours'), ...three() } }) })); await game.login(); await game.until('play'); await game.go(1500); await game.touch('friends'); await game.touch('add-frog')
   const cdp = await game.page.context().newCDPSession(game.page), [x, y] = await mid(game, 'sticker-0'), [tx, ty] = await mid(game, id), at = (px: number, py: number) => [{ x: px, y: py, id: 0 }]
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(x, y) }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at((x + tx) / 2, (y + ty) / 2) }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(tx, ty) }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
   await game.go(500); await game.touch(id); game.clean()
@@ -73,7 +73,7 @@ for (const place of ['wide', 'mid', 'tall'] as const) test(`a friend saved on a 
 })
 test('eight friends are there: a new one still comes', async ({ game }) => {
   const stickers = Array.from({ length: 8 }, (_, i) => ({ k: 'frog', x: 300 + i * 140, y: 740, c: 0, place: 'wide' }))
-  await game.open(save({ duck: player({ run: runAt('yours'), stickers }) })); await game.login(); await game.until('play'); await game.go(1500); await game.touch('friends'); await game.page.locator('.tray .tap').last().waitFor(); const id = (await game.page.locator('.tray .tap').last().getAttribute('data-id'))!
+  await game.open(save({ duck: player({ run: { ...runAt('yours'), ...three() }, stickers }) })); await game.login(); await game.until('play'); await game.go(1500); await game.touch('friends'); await game.page.locator('.tray .tap').last().waitFor(); const id = (await game.page.locator('.tray .tap').last().getAttribute('data-id'))!
   await game.touch(id); const s = (await game.saved()).players.duck!.stickers; expect(s.length).toBe(8); expect(s.at(-1)!.k).toBe(id.slice(4)); game.clean()
 })
 

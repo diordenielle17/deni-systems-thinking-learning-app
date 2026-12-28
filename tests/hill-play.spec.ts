@@ -7,7 +7,7 @@ import { loopPlanOf } from '../src/flow/run'
 import type { Moment } from '../src/levels/types'
 import { besideHer, en } from '../src/words/en'
 import * as ring from '../src/art/ring'
-import { covered, expect, look, NOW, player, runAt, save, test, type Game } from './kit'
+import { covered, expect, look, NOW, player, runAt, save, test, three, type Game } from './kit'
 import { arrows, enter, finger, heard, listen, mid, PLAY, plan, right, seedFor } from './hill-kit'
 
 test('the whole hill, from the map to the green check', async ({ game }) => {
@@ -80,15 +80,17 @@ test('KNOW: three pictures, one after the other', async ({ game }) => { await en
 test('YOURS: three ways to stop it, and the same way does not count twice', async ({ game }) => {
   await enter(game, 'yours'); await game.until('play'); await game.go(1500)
   await game.touch('gate'); await game.day(); expect((await game.run())!.ways, 'the day still changed something').toEqual([]); await game.day(); expect((await game.run())!.ways).toEqual(['1']); expect(await game.line()).toBe(en.loop.stops['1'])
-  await game.day(); expect((await game.run())!.ways).toEqual(['1']); await game.touch('gate'); await game.day(); expect(await game.moment()).toBe(2)
-  await game.touch('cloud'); await game.touch('cloud'); await game.day(); expect((await game.run())!.ways).toEqual(['1', '2']); expect(await game.line()).toBe(en.loop.stops['2'])
-  await game.touch('cloud'); await game.day(); await game.day(); expect(await game.moment()).toBe(0); await game.touch('cloud'); await game.day(); expect((await game.run())!.ways).toEqual(['1', '2', '0']); await game.go(3000)
+  await game.until('play'); await game.touch('gate'); await game.day(); await game.day(); expect((await game.run())!.ways, 'the same way').toEqual(['1'])
+  await game.until('play'); await game.touch('cloud'); await game.touch('cloud'); await game.day(); await game.day(); expect(await game.moment()).toBe(2); expect((await game.run())!.ways).toEqual(['1']); await game.day(); expect((await game.run())!.ways).toEqual(['1', '2']); expect(await game.line()).toBe(en.loop.stops['2'])
+  await game.until('play'); expect(await game.moment()).toBe(0); await game.touch('cloud'); await game.day(); expect((await game.run())!.ways).toEqual(['1', '2', '0']); await game.go(3000)
   expect(await game.page.locator('.slot.lit').count()).toBe(3); expect(await game.page.locator('.slot.secret.lit').count()).toBe(1); expect((await game.saved()).players.duck!.ideas.map((i) => i.level + i.key)).toEqual(['41', '42', '40'])
   await game.go(12_000); expect(await game.line()).toBe(en.allWays[0]); game.clean()
 })
 test('YOURS: the fourth way works too', async ({ game }) => { await enter(game, 'yours', 77, { ways: ['1', '2', '0'] }); await game.until('play'); await game.day(); await game.day(); await game.day(); expect(await game.moment()).toBe(3); await game.touch('gate'); await game.day(); expect((await game.run())!.ways).toEqual(['1', '2', '0', '3']); await game.go(9000); expect(await game.line()).toBe(en.allWays[1]); game.clean() })
-for (const w of ch4.whatIfs) test(`WHAT IF gives a problem, not an answer: ${w.id}`, async ({ game }) => { await enter(game, 'yours'); await game.until('play'); await game.touch('what'); await game.touch(`if-${w.id}`); await game.go(7000); expect((await game.run())!.ways).toEqual([]); const before = await game.page.locator('svg.play').getAttribute('class'); await game.touch(w.lock === 'gate' ? 'gate' : 'cloud'); expect(await game.page.locator('svg.play').getAttribute('class'), 'it holds for a while').toBe(before); await game.day(); game.clean() })
-test('YOURS: she waits, and Kislap shows what she can touch', async ({ game }) => { await enter(game, 'yours'); await game.until('play'); await listen(game); await game.go(60_000); const h = (await heard(game)).join(); expect(h).toContain(en.loop.sun); expect(h).toContain(en.loop.gate); expect(h).toContain('cloud'); expect(h).toContain(en.loop.yours); expect((await game.run())!.ways).toEqual([]) })
+for (const w of ch4.whatIfs) test(`WHAT IF gives a problem, not an answer: ${w.id}`, async ({ game }) => { await enter(game, 'yours', 77, three(ch4)); await game.until('play'); await game.touch('what'); await game.touch(`if-${w.id}`); await game.go(7000); expect((await game.run())!.ways).toEqual(three(ch4).ways); const before = await game.page.locator('svg.play').getAttribute('class'); await game.touch(w.lock === 'gate' ? 'gate' : 'cloud'); expect(await game.page.locator('svg.play').getAttribute('class'), 'it holds for a while').toBe(before); await game.day(); game.clean() })
+test('YOURS: she waits, and Kislap shows what she can touch', async ({ game }) => { await enter(game, 'yours'); await game.until('play'); await listen(game); await game.go(60_000); const h = (await heard(game)).join(); expect(h).toContain(en.loop.change); expect(h).toContain(en.loop.yours); expect((await game.run())!.ways).toEqual([])
+  // The gate is closed now, and again she waits: only the sun is missing.
+  await game.touch('gate'); await game.go(3000); await listen(game); await game.go(30_000); expect((await heard(game)).join()).toContain(en.loop.sun); expect((await game.run())!.ways).toEqual([]); game.clean() })
 
 for (const s of PLAY) test(`the list opens, time stands still, and "No" puts her back: ${s}`, async ({ game }) => {
   await enter(game, s); await game.go(900); const run = await game.run(), line = await game.page.locator('.say').innerText()

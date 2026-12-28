@@ -19,7 +19,7 @@ for (const [width, height] of sizes) test.describe(`${width} x ${height}`, () =>
     await game.go(700); await check('first line'); await game.until('ask', 'done', 'tell', 'play'); await game.go(1500); await check('ready')
     if ((await game.phase()) === 'ask') { const r = await right(game); await game.touch(`card-${(r + 1) % 3}`); await game.go(1500); await look(game, `${s}, she sees what happens`); await game.until('ask'); await check('not yet'); await game.touch(`card-${r}`); await game.until('done'); await check('right') }
     if (s === 'look') { await game.touch('lamp'); await game.until('watch'); await game.until('play'); await check('the lamp is gone') }
-    if (s === 'yours') { await game.touch('hen'); await game.go(900); await check('the eggs stop'); await game.go(5000); await check('the hen is gone'); await game.touch('wood'); await game.go(6000); await check('the secret'); await game.touch('what'); await look(game, 'what if') }
+    if (s === 'yours') { await game.touch('hen'); await game.go(900); await check('the eggs stop'); await game.go(5000); await check('the hen is gone'); await game.touch('wood'); await game.go(6000); await check('the secret'); await game.findWay(); await game.untilLine(en.allWays[0]!); await check('three ways'); await game.touch('what'); await look(game, 'what if') }
     expect((await game.saved()).reports, 'it fits without a repair').toEqual([]); game.clean()
   })
   test(`what she knows, the map, the list and the idea book fit: ${width} x ${height}`, async ({ game }) => {

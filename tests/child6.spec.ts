@@ -1,5 +1,5 @@
 // Found by the reviewer who played 0.6.0 as a child would. Each test failed first.
-import { expect, look, NOW, player, runAt, save, test, type Game } from './kit'
+import { expect, look, NOW, player, runAt, save, test, three, type Game } from './kit'
 import type { Step } from '../src/flow/run'
 
 const enter = async (g: Game, step: Step, more = {}) => { await g.open(save({ duck: player({ run: runAt(step), ...more }) })); await g.login() }
@@ -43,7 +43,7 @@ test('the grown-up opens their page during the greeting: it stays open', async (
 })
 test("the phone's Back closes the What if cards and the friends first", async ({ game }) => {
   const back = async () => { await game.page.evaluate(() => history.back()); await game.go(700) }
-  await enter(game, 'yours'); await game.until('play'); await game.go(1000); for (const [id, open] of [['what', '.what'], ['friends', '.tray']] as const) { await game.touch(id); await game.go(600); expect(await game.page.locator(open).count()).toBe(1); await back(); expect(await game.page.locator(open).count(), id).toBe(0); expect(await game.page.locator('.cover').count(), 'no question yet').toBe(0) }
+  await enter(game, 'yours', { run: { ...runAt('yours'), ...three() } }); await game.until('play'); await game.go(1000); for (const [id, open] of [['what', '.what'], ['friends', '.tray']] as const) { await game.touch(id); await game.go(600); expect(await game.page.locator(open).count()).toBe(1); await back(); expect(await game.page.locator(open).count(), id).toBe(0); expect(await game.page.locator('.cover').count(), 'no question yet').toBe(0) }
   await back(); expect(await game.page.locator('.cover').getAttribute('data-cover'), 'now it asks').toBe('sure'); await back(); expect(await game.page.locator('.cover').count()).toBe(0); await game.go(1500); await back(); expect(await game.page.locator('.cover').count()).toBe(1); game.clean()
 })
 test('a picture that cannot be opened is explained to the grown-up', async ({ game }) => {

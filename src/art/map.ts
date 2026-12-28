@@ -1,12 +1,12 @@
 // The island map: every place that is awake has its own drawing, and only the one for now glows.
 import type { AnyLevel } from '../levels/types'
-import { ideaOf, partArt, partPic } from './bakery'
+import { gonePic, ideaOf, partArt, partPic } from './bakery'
 import { duck, parolSmall } from './friends'
-import { goat, grass } from './hill'
+import { gate, goat, grass } from './hill'
 import { at, halo, INK as k, P } from './paint'
 import type { MapPlace } from './places'
 import { momentPic, stopPic } from './ring'
-import { waterPic, wayPic } from './words'
+import { flowSign, pic, waterPic, wayPic } from './words'
 
 const zzz = `<g class="sleeper">${P('M-70 30 C-84 -50 -40 -90 0 -90 C40 -90 84 -50 70 30Z', 'sleep')}<path d="M-34 -22q12 10 24 0M10 -22q12 10 24 0" stroke="#a9d3d3" stroke-width="6" fill="none" stroke-linecap="round"/></g>`
 /** Each drawing stands inside a circle of about 115 around 0, -10. */
@@ -26,3 +26,11 @@ export const mapScene = (spots: (MapSpot | undefined)[], place: MapPlace) => pla
 export const placePic = (kind: AnyLevel['kind']) => (kind === 'loop' ? momentPic('hill', 0) : kind === 'team' ? partPic('cookies') : waterPic(0.6))
 /** One of her ways, as a picture. */
 export const ideaPic = (kind: AnyLevel['kind'], key: string) => (kind === 'loop' ? stopPic(key) : kind === 'team' ? ideaOf(key) : wayPic(key))
+/** What she did to stop the circle: the gate is closed with the goat inside or outside, no rain, or a lot of rain. */
+const HILL_WAY: Record<string, () => string> = {
+  1: () => `<svg viewBox="0 0 200 190" aria-hidden="true">${at(100, 184, gate('shut'), 1.04)}</svg>`,
+  2: () => pic('rain', 0), 0: () => pic('rain', 2),
+  3: () => `<svg viewBox="0 0 200 190" aria-hidden="true">${at(112, 118, goat(), 0.6)}${at(100, 186, gate('shut'), 0.8)}</svg>`,
+}
+/** One of her ways in level 5, small enough for its place beside the words: only what she did. */
+export const wayArt = (kind: AnyLevel['kind'], key: string) => { if (kind === 'loop') return HILL_WAY[key]!(); if (kind === 'team') return gonePic(key); const [rain = 0, left = 0, right = 0] = key.split('-').map(Number); return flowSign(rain, left, right) }

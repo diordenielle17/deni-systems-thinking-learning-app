@@ -12,6 +12,8 @@ export const NOW = new Date('2027-01-10T09:00:00Z').getTime()
 export const player = (p: Partial<Player> = {}): Player => ({ name: '', costume: 'firefly', lastSeen: NOW - 60_000, plays: 0, done: [], ideas: [], results: [], reminders: [], stories: [], stickers: [], ...p })
 export const save = (players: Save['players'], more: Partial<Save> = {}): Save => ({ v: 2, sound: true, players, reports: [], ...more })
 /** A game that has reached this step, played through the real rules. */
+/** Three ways are found: now the go button, the What if cards and the friends are there. `but`: a way that the test finds itself. */
+export const three = (level: AnyLevel = ch3b, ...but: string[]) => ({ ways: level.help.filter((k) => !but.includes(k)).slice(0, 3) })
 export function runAt(step: Step, seed = 77, level: AnyLevel = ch3b): Run {
   let r = start(level, seed, [])
   for (let i = 0; i < 60 && r.step !== step; i++) {
@@ -19,7 +21,7 @@ export function runAt(step: Step, seed = 77, level: AnyLevel = ch3b): Run {
     if (r.step === 'try' && level.kind === 'loop') r = move(level, r, { do: 'did' })
     else if (r.step === 'try' && level.kind === 'team') r = move(level, r, { do: 'did', took: solves(level, teamPlanOf(level, r).mission)[0]! })
     else if (r.step === 'try') { const m = planOf(ch3b, r).mission; r = move(ch3b, r, { do: 'did', flows: m.way === 'up' ? { in: m.rain, out: 0 } : m.way === 'down' ? { in: m.rain, out: 2 } : { in: m.rain, out: m.rain }, trace: [m.start, (m.start + m.star) / 2, m.star] }) }
-    else { if (q) r = move(level, r, { do: 'answer', card: q.right }); r = move(level, r, { do: 'next' }) }
+    else { if (q) r = move(level, r, { do: 'answer', card: q.right }); if (r.step === 'yours') for (const key of level.help.slice(0, level.waysToFind)) r = move(level, r, { do: 'way', key }); r = move(level, r, { do: 'next' }) }
   }
   return r
 }
@@ -99,6 +101,23 @@ export class Game {
     }
     expect(await this.step()).not.toBe('try')
   }
+  /** Finds one more way in level 5, with real touches: the first one of the list that she does not know yet. */
+  async findWay() {
+    await this.until('play'); const run = (await this.run())!, level = levelOf(run.level)!, key = level.help.find((k) => !run.ways.includes(k))!, n = run.ways.length
+    if (level.kind === 'team') await this.touch(key)
+    else if (level.kind === 'loop') {
+      // From the start of the circle: what she changes, and when.
+      if (key === '1') await this.touch('gate'); if (key === '2') { await this.touch('cloud'); await this.touch('cloud') } if (key === '0') await this.touch('cloud')
+      if (key === '3') { await this.day(); await this.day(); await this.touch('gate') }
+      for (let i = 0; i < 5 && (await this.run())!.ways.length === n; i++) await this.day()
+    } else {
+      const [rain, left, right] = key.split('-').map(Number), has = async (c: string) => new RegExp(`\\b${c}\\b`).test((await this.page.locator('svg.play').getAttribute('class')) ?? ''), wet = async () => ((await has('rain2')) ? 2 : (await has('rain1')) ? 1 : 0)
+      for (let i = 0; i < 3 && (await wet()) !== rain; i++) await this.touch('rain')
+      if ((await has('oL')) !== !!left) await this.touch('left'); if ((await has('oR')) !== !!right) await this.touch('right')
+    }
+    for (let i = 0; i < 30 && (await this.run())!.ways.length === n; i++) await this.go(300)
+    expect((await this.run())!.ways, `the way ${key}`).toHaveLength(n + 1)
+  }
   line = () => this.page.locator('.say span').last().innerText({ timeout: 3000 })
   /** Waits until this line is on the screen: Kislap says what is there first, and the question or goal comes last. */
   async untilLine(want: string | RegExp) {
@@ -117,7 +136,7 @@ export class Game {
     if (s === 'place' && loop && (await this.until('play', 'done')) === 'play') for (const i of [0, 1, 2, 3]) { await this.touch(`l${i}`); await this.go(300) }
     if (s === 'place' && team && (await this.until('play', 'done')) === 'play') for (const i of [0, 1, 2]) { await this.touch(`l${i}`); await this.go(800) }
     if (s === 'tell') { await this.until('tell'); await this.touch('go'); for (let i = 0; i < 30 && (await this.step()) === 'tell'; i++) await this.go(300); return expect(await this.step(), 'after the thank-you the next question comes').toBe('reason') }
-    if (s === 'yours') { await this.until('play'); await this.untilLine(loop ? 'Find 3 ways to stop the circle.' : team ? 'Find 3 ways to stop the cookies.' : 'Find 3 ways to keep it the same.'); await this.touch('go'); await this.go(3000); return this.touch('go') }
+    if (s === 'yours') { for (let i = 0; i < 3 && !(await this.has('go')) && (await this.run())!.ways.length < level.waysToFind; i++) await this.findWay(); await this.untilLine(/^You found (three|four|five) ways!$/); await this.touch('go'); await this.go(3000); return this.touch('go') }
     const q = question(level, (await this.run())!)
     if (q) {
       await this.until('ask', 'done')
@@ -155,8 +174,13 @@ export async function look(g: Game, where: string) {
     for (const e of document.querySelectorAll('.say .pics:has(svg)')) if (![...e.querySelectorAll('svg')].some((x) => x.getBoundingClientRect().width >= 14)) out.push('a bubble without its picture')
     for (const e of document.querySelectorAll('.say .pics svg')) { if (getComputedStyle(e).display === 'none') continue; const b = e.getBoundingClientRect(), t = e.closest('.say>div')!.getBoundingClientRect(); if (b.right > t.right || b.left < t.left || b.bottom > t.bottom || b.top < t.top) out.push('a picture leaves the bubble') }
     const say = document.querySelector('.say>div')?.getBoundingClientRect(); if (say) for (const e of document.querySelectorAll('.hello .pick,.hello .slot')) { const b = e.getBoundingClientRect(); if (Math.min(b.right, say.right) - Math.max(b.left, say.left) > 2 && Math.min(b.bottom, say.bottom) - Math.max(b.top, say.top) > 2) out.push('words cover her picture') }
-    for (const s of document.querySelectorAll<SVGSVGElement>('.card svg,.idea svg,.word svg,.pics svg')) { if (s.closest('.mark') || s.querySelector('[clip-path="url(#pic280)"]')) continue; const v = s.viewBox.baseVal, b = s.getBBox(); if (v && (b.x < v.x - 1 || b.x + b.width > v.x + v.width + 1 || b.y + b.height > v.y + v.height + 1)) out.push('a picture word is cut') }
+    for (const s of document.querySelectorAll<SVGSVGElement>('.card svg,.idea svg,.word svg,.pics svg,.slot>svg')) { if (s.closest('.mark') || s.querySelector('[clip-path="url(#pic280)"]')) continue; const v = s.viewBox.baseVal, b = s.getBBox(); if (v && (b.x < v.x - 1 || b.x + b.width > v.x + v.width + 1 || b.y + b.height > v.y + v.height + 1)) out.push('a picture word is cut') }
     const me = document.querySelector('[data-p=kid] image, [data-p=kid] circle[cy="-98"]')?.getBoundingClientRect(); if (me) for (const e of document.querySelectorAll('.word,.result')) { const b = e.getBoundingClientRect(); if (Math.min(me.right, b.right) - Math.max(me.left, b.left) > 4 && Math.min(me.bottom, b.bottom) - Math.max(me.top, b.top) > 4) out.push('a picture word hides her face') }
+    // The note for the grown-up, her places for the ways, and the words lie beside each other, never on each other.
+    if (!cover) { const on = (a: DOMRect, b: DOMRect) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2, note = document.querySelector('.beside')?.getBoundingClientRect(), line = document.querySelector<HTMLElement>('.level .say>div'), slots = [...document.querySelectorAll('.slots:not(.still) .slot')].filter((e) => getComputedStyle(e).visibility !== 'hidden').map((e) => e.getBoundingClientRect())
+      if (note && (note.left < 0 || note.top < 0 || note.right > W || note.bottom > H)) out.push('the note leaves the screen')
+      if (note && slots.some((b) => on(b, note))) out.push('the note lies on her ways')
+      for (const [i, b] of slots.entries()) { if (line && getComputedStyle(line).visibility !== 'hidden' && on(b, line.getBoundingClientRect())) out.push(`the words lie on way ${i + 1}`); for (const { id, b: t } of boxes) if (on(b, t)) out.push(`${id} lies on way ${i + 1}`) } }
     // On the free play screen the buttons must not lie on the flower or its faucet, or on the goat and the sun.
     const tools = document.querySelector('.tools'); if (tools) for (const p of document.querySelector('[data-p=goat]') ? ['[data-p=goat-head]', '[data-p=sun]', '[data-p=gate]'] : document.querySelector('[data-p=oven]') ? ['[data-p=oven]', '[data-p=wood]', '[data-p=lamp]', '[data-p=hen]'] : ['.flor .bloom', '[data-p=wheel-right]']) { const f = document.querySelector(p)!.getBoundingClientRect(); for (const { id, b } of boxes) if (['what', 'friends', 'go'].includes(id) && Math.min(f.right, b.right) - Math.max(f.left, b.left) > 24 && Math.min(f.bottom, b.bottom) - Math.max(f.top, b.top) > 24) out.push(`${id} covers ${p}`) }
     return [...new Set(out)]

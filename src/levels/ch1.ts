@@ -36,6 +36,7 @@ export const ch1: TeamLevel = {
   stories: ['ride', 'show', 'sail', 'nest', 'gym'],
   waysToFind: 3,
   secret: 'wood',
+  help: ['hen', 'water', 'oven', 'baker', 'wood'],
   whatIfs: [
     { id: 'hen', line: 'What if there is no hen?', set: { hen: 0 }, lock: 'hen' },
     { id: 'water', line: 'What if there is no water?', set: { water: 0 }, lock: 'water' },

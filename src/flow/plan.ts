@@ -65,3 +65,13 @@ export function askWhy(did: Flows, seed: number): { choices: Flows[]; right: num
   const choices = mix([did, ...WAYS.filter((w) => w !== way).map((w) => pick(pool[w], r))], r)
   return { choices, right: choices.indexOf(did) }
 }
+
+export type DrumMove = 'rain' | 'left' | 'right'
+/** The next thing to touch on the way to a water level that stays the same and that she has not found yet: the nearest one, and the secret only when nothing else is left.
+ *  A faucet is opened before another one is closed, so a hint never begins with undoing what she did.
+ *  Nothing: she only has to wait and look. */
+export function helpDrum(level: Level, now: { rain: number; left: number; right: number }, ways: string[]): DrumMove | null {
+  const open = level.help.filter((k) => !ways.includes(k)); if (!open.length || open.includes(`${now.rain}-${now.left}-${now.right}`)) return null
+  const steps = (k: string): DrumMove[] => { const [rain = 0, l, r] = k.split('-').map(Number); const turn = (on: number): DrumMove[] => (['left', 'right'] as const).filter((w) => now[w] !== (w === 'left' ? l : r) && now[w] === on); return [...turn(0), ...Array<DrumMove>((rain - now.rain + 3) % 3).fill('rain'), ...turn(1)] }
+  const plain = open.filter((k) => k !== level.secret), near = (plain.length ? plain : open).map(steps).reduce((a, b) => (b.length < a.length ? b : a)); return near[0] ?? null
+}

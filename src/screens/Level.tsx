@@ -4,7 +4,7 @@ import { best, camera } from '../art/camera'
 import { DRUM_PLACES, drumHits, drumKeep, drumPlay, TALE_PLACES, type DrumPlace, type Who } from '../art/places'
 import { at } from '../art/paint'
 import { drumScene, STICKERS, storyScene } from '../art/scenes'
-import { amount, bathPic, boxPic, countPic, flows, goesIn, goesOut, knowPic, likePic, moves, pairCard, pic, shape, storyPic, svg, waterPic, wayPic, whoPic, whyPic } from '../art/words'
+import { amount, bathPic, boxPic, countPic, flows, foundPic, goesIn, goesOut, knowPic, likePic, moves, pairCard, pic, shape, storyPic, svg, waterPic, wayPic, whoPic, whyPic } from '../art/words'
 import { DrumWorld, StoryWorld } from '../app/worlds'
 import { useRoom } from '../app/guard'
 import type { Room } from '../app/room'
@@ -15,11 +15,11 @@ import { useBack } from '../app/phoneBack'
 import { hush, wait } from '../app/voice'
 import { stories } from '../levels/stories'
 import { wayOf, type Flows, type Level, type Way } from '../levels/types'
-import { askWhy, HAVE, WAYS } from '../flow/plan'
+import { askWhy, HAVE, helpDrum, WAYS } from '../flow/plan'
 import { framesOf, turnsIn, whatMattered, type Frame } from '../flow/replay'
-import { answered, planOf, question } from '../flow/run'
+import { answered, enough, planOf, question } from '../flow/run'
 import { besideHer, en, happen, pair, reason, want } from '../words/en'
-import { Playground, PlayScreen, QUIET, usePlay, type Card, type LevelProps } from './play'
+import { leftToFind, Playground, PlayScreen, QUIET, usePlay, type Card, type LevelProps } from './play'
 
 const DRUM_STEPS = new Set(['why', 'look', 'guess0', 'guess1', 'try', 'see', 'tell', 'reason', 'lesson', 'yours'])
 const inOut = (f: Flows) => pic('in', f.in) + pic('out', f.out)
@@ -71,7 +71,13 @@ export function LevelScreen(props: LevelProps<Level>) {
     t.play('cue-out', 'pulse'); await speak(en.countOut[f.out - 1]!, s, countPic(plan.story, f.out, 'out', costume, player.face, `0 0 ${190 + 62 * f.out} 100`))
   }, [speak, plan.story, costume, player.face])
   /** Back to the goal, or to what she has reached. */
-  const home = useCallback((s: AbortSignal) => { const n = latest().ways.length - level.waysToFind; return n < 0 ? speak(task, s, taskPics) : speak(en.allWays[n] ?? task, s) }, [level, latest, speak, task, taskPics])
+  const home = useCallback((s: AbortSignal) => { const { ways } = latest(); return speak(leftToFind(level, ways, task), s, ways.length < level.waysToFind ? taskPics : foundPic(ways.length)) }, [level, latest, speak, task, taskPics])
+  /** Level 5: the next thing on the way to a water level that she has not found yet. */
+  const next = useCallback(async (s: AbortSignal, cloudy = false) => {
+    const d = drum.current; if (!d || s.aborted || enough(level, latest())) return
+    const { rain = 0, left = 0, right = 0 } = d.state.controls, who = helpDrum(level, { rain, left, right }, latest().ways), at = who && cloudy ? 'rain' : who; if (!at) return
+    d.point(at); d.play(at === 'rain' ? 'cloud-1' : `wheel-${at}`, 'wiggle'); await speak(at === 'rain' ? en.cloud : en.faucet, s, svg(at === 'rain' ? shape.cloud() : shape.faucet()))
+  }, [level, latest, speak])
 
   // Each step has a small script. Leaving the step stops it at once.
   useEffect(() => {
@@ -201,12 +207,12 @@ export function LevelScreen(props: LevelProps<Level>) {
         done()
       } else if (step === 'yours' && d) {
         d.set({ rain: 1, left: 0, right: 0 }, 0.5); d.setLine([0.5]); d.running = true; d.on('busy', true)
-        show({ phase: 'play' }); d.play('cloud-1', 'wiggle'); chatter(async (s) => { await speak(en.free, s, pic('in', 1)); await home(s) })
+        show({ phase: 'play' }); chatter(async (s) => { if (!me.ways.length) await speak(en.free, s, pic('in', 1)); await home(s); await next(s) })
       }
     }
     void go()
     return () => { ac.abort(); hush() }
-  }, [run.step, key, scene, level, plan, act, shower, speak, ask, cheer, chatter, quiet, begin, latest, home, around, count, task, taskPics, costume, player.face])
+  }, [run.step, key, scene, level, plan, act, shower, speak, ask, cheer, chatter, quiet, begin, latest, home, next, around, count, task, taskPics, costume, player.face])
 
   const thank = () => void talk.thank(() => { drum.current?.play('duckIn', 'hop'); drum.current?.play('kid', 'hop') })
 
@@ -253,6 +259,7 @@ export function LevelScreen(props: LevelProps<Level>) {
     const d = drum.current, t = tale.current; if (ui.phase === 'show') return
     if (d && free && ui.phase === 'play' && (id === 'left' || id === 'right' || (id === 'rain' && run.step === 'yours'))) {
       touched.current++; log(`touch ${id}`)
+      if (run.step === 'yours') { d.point(null); played.current = true }
       if (run.step === 'look' && d.state.controls[id]) return d.play(`wheel-${id}`, 'wiggle')
       if (lock.current?.id === id && performance.now() < lock.current.until) { d.play(id === 'rain' ? 'cloud-1' : `wheel-${id}`, 'wiggle'); return pokeSound('duck') }
       const v = d.state.controls[id]!; pressSound(); d.set({ [id]: id === 'rain' ? (v + 1) % 3 : v ? 0 : 1 }); if (telling) chatter(home); return d.play('kid', 'hop')
@@ -264,14 +271,15 @@ export function LevelScreen(props: LevelProps<Level>) {
   }, [chatter, free, home, log, run.step, telling, ui.phase])
 
   // FIND 3 WAYS: a way counts when the water has really stayed the same for a moment.
-  const ways = run.ways, away = useRef(false)
+  const away = useRef(false), played = useRef(false)
   useEffect(() => { away.current = what || tray; told.current = telling; if (latest().step === 'yours') touched.current++ }, [what, tray, telling, latest])
   useEffect(() => {
     const d = drum.current; if (run.step !== 'yours' || !d) return
+    played.current = false
     let idle = 0, seen = touched.current, asked = 0, edge = false, spilling = false
     const lead = (line: string, pics: string) => chatter(async (s) => { await speak(line, s, pics); await home(s) })
     d.onTick = (_, dt) => {
-      if (seen !== touched.current || away.current) { seen = touched.current; idle = 0 } else idle += dt
+      if (seen !== touched.current || away.current) { seen = touched.current; idle = 0; if (played.current) asked = 0 } else idle += dt
       // While she tells about her island, nobody talks. After a idle while the goal comes back.
       if (told.current) { if (idle > 18) { idle = 0; chatter(home) } }
       else if (!away.current) {
@@ -281,12 +289,11 @@ export function LevelScreen(props: LevelProps<Level>) {
         edge = !!at
       }
       // A idle while: show her a part she can touch. The first times soon, then rarely.
-      if (!told.current && (idle > [9, 11][asked]! || idle > 20)) {
+      if (!told.current && (idle > [played.current ? 7 : 9, 11][asked]! || idle > 20)) {
         // After three ways she may stop: Kislap only waves, and the go button glows.
         if (latest().ways.length >= level.waysToFind) { idle = 0; asked = 2; return wave() }
-        const cloudy = asked % 2 === 1; idle = 0; asked++
-        d.play(cloudy ? 'cloud-1' : d.flows.in > d.flows.out && !d.state.controls.right ? 'wheel-right' : 'wheel-left', 'wiggle'); wave()
-        lead(cloudy ? en.cloud : en.faucet, svg(cloudy ? shape.cloud() : shape.faucet()))
+        // The cloud is new here. A child who has not touched anything yet sees it soon. Once she plays, Kislap points only at what brings her to a new way.
+        const cloudy = asked % 2 === 1 && !played.current; idle = 0; asked++; wave(); chatter(async (s) => { await next(s, cloudy); await home(s) })
       }
       const c = d.state.controls, key = `${c.rain}-${c.left}-${c.right}`, s = same.current
       if (d.flows.in !== d.flows.out) { same.current = { key: '', time: 0, told: '' }; return d.hold(0) }
@@ -299,10 +306,10 @@ export function LevelScreen(props: LevelProps<Level>) {
       if (latest().ways.includes(key)) { notYet(); return lead(en.oldWay, amount('same')) }
       const own = !(lock.current && performance.now() < lock.current.until)
       const n = act({ do: 'way', key }); onIdea(key, own); firefly(); d.play('duckIn', 'hop'); d.play('kid', 'hop')
-      chatter(async (s) => { await (n.ways.length === level.waysToFind ? cheer : speak)(key === level.secret ? en.secret : en.newWay, s, key === level.secret ? flows(0, 0, 0) : wayPic(key)); if (n.ways.length === level.waysToFind && !s.aborted) tune(); await home(s) })
+      chatter(async (s) => { await (n.ways.length === level.waysToFind ? cheer : speak)(key === level.secret ? en.secret : en.newWay, s, key === level.secret ? flows(0, 0, 0) : wayPic(key)); if (n.ways.length === level.waysToFind && !s.aborted) { tune(); await speak(en.idea, s, amount('same')) } await home(s) })
     }
     return () => { d.onTick = null }
-  }, [run.step, scene, act, onIdea, speak, cheer, chatter, home, latest, signal, level])
+  }, [run.step, scene, act, onIdea, speak, cheer, chatter, home, next, latest, signal, level])
   const whatIf = (w: Level['whatIfs'][number]) => {
     setWhat(false); const d = drum.current; if (!d) return
     pressSound(); log(`what-if ${w.id}`); d.set(w.set, 0.5); d.setLine([0.5]); lock.current = { id: w.lock, until: performance.now() + 14000 }
@@ -318,7 +325,7 @@ export function LevelScreen(props: LevelProps<Level>) {
   const hits = useMemo(() => { const k = camera(here.view, r.w, r.h, r.edge).scale; return isDrum ? drumHits(spot, k) : [['kid', 'You', corner.kid[0] - 80, corner.kid[1] - 226, 160, 240]] as Hits }, [here, spot, corner, isDrum, r.w, r.h, r.edge.l, r.edge.r, r.edge.t, r.edge.b]) // eslint-disable-line react-hooks/exhaustive-deps -- the four edges stand for the edge
   return <PlayScreen {...{ box, art, room: r, here, scene, hits, night, talk, level, player, run, beside, cards, onHit, onJump, onLeave, log }} calm={(QUIET.has(run.step) && ui.phase !== 'show') || run.step === 'see'} right={rightCard} onAnswer={(i) => void answer(i)} onThank={thank} hidden={tray} replay={run.step === 'see'}
     over={run.step === 'yours' && <Stickers room={r} place={spot} list={player.stickers} change={onStickers} />}>
-    {run.step === 'yours' && <Playground {...{ level, talk, ways, telling, whatIf }} hidden={tray} open={what} setOpen={setWhat} friends={() => setTray(!tray)} onGo={() => setTray(false)} picture={(id) => (id === 'dry' ? pic('in', 0) : id === 'wet' ? pic('in', 2) : bathPic())}>
+    {run.step === 'yours' && <Playground {...{ level, talk, run, telling, whatIf }} note={besideHer.yours} hidden={tray} open={what} setOpen={setWhat} friends={() => setTray(!tray)} onGo={() => setTray(false)} picture={(id) => (id === 'dry' ? pic('in', 0) : id === 'wet' ? pic('in', 2) : bathPic())}>
       {tray && <Tray onClose={() => setTray(false)}>{Object.entries(STICKERS).map(([k, f]) => <Tap key={k} id={`add-${k}`} label={`Add ${k}`} on={() => { const old = player.stickers.slice(-7); pressSound(); onStickers([...old, { k, ...freeSpot(box.current!, old, r, spot), c: 0 }]); setTray(false) }}><Art html={svg(at(50, 54, f(), 0.52))} /></Tap>)}</Tray>}
     </Playground>}
   </PlayScreen>

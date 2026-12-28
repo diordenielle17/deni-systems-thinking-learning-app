@@ -62,3 +62,5 @@ Approved by the parent on 27 Dec 2026 (direction B). The island is made of glowi
 **For the grown-up** Two small notes beside the picture, when she explains and when the app explains. They are never read aloud.
 
 **Original only** No known cartoon, game, brand or song.
+
+**Her three ways** (28 Dec 2026, level 5) An empty place is dark with a dashed cream edge and a cream "?". A way she found is a paper card with its own picture and a green check; the secret one glows purple. The places stand beside the words, upright below them, and on a very low screen below the note. What Kislap points at has the dashed ring; two rings mean "one of these". The go button comes only when the third place is full.

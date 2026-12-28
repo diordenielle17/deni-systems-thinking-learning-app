@@ -33,7 +33,7 @@ describe('going from one place to another', () => {
     const q = goTo(ch4, p, 0, roll()); expect(q.run!.level).toBe('4'); expect(q.run!.step).toBe('why'); expect(reached(q.run!)).toBe(1); expect(q.parked).toEqual(p.parked)
   })
   it('finishing one place keeps the other play', () => {
-    let run = at(ch4, 'yours'); run = move(ch4, run, { do: 'next' })
+    let run: Run = { ...at(ch4, 'yours'), ways: ['1', '2', '0'] }; run = move(ch4, run, { do: 'next' }); expect(run.step).toBe('home')
     const p = finish(child({ run, parked: { '3B': at(ch3b, 'try') } }), run, storyOf(ch4, run), 9)
     expect(p.done).toEqual(['4']); expect(p.run).toBeUndefined(); expect(p.parked!['3B']!.step).toBe('try')
   })

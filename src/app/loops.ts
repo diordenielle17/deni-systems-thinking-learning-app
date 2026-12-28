@@ -54,14 +54,14 @@ export class HillWorld extends World {
   /** The sun goes down and comes up again. 0 is day, 1 is the darkest moment. */
   private sky(n: number) { this.p('dusk').style.opacity = (n * 0.5).toFixed(3); this.p('sun-way').setAttribute('transform', `translate(0 ${(n * 60).toFixed(1)})`); this.p('sun-way').style.opacity = (1 - n * 0.75).toFixed(3) }
   /** One new day. She sees what happens and why: the goat eats, the rain makes the grass grow, or somebody walks. */
-  async day(signal?: AbortSignal) {
+  async day(signal?: AbortSignal, ms = 0) {
     if (this.busy) return
     this.busy = true
     const from = this.moment, next = newDay(this.level, this.state), to = momentOf(next), eats = from < 2 && (from === 0 || !this.gate) && (from === 0 || this.rain > 0), stuck = from === to
     this.on('paused', false); this.p('sun').classList.remove('pulse'); note(392, 0, 0.5, 0.08)
     if (from === 1 && !stuck) this.turn(true)
     if (stuck && !this.gate && (from === 1 || from === 3)) this.play('gate', 'wiggle')
-    await tween(eats || !stuck ? 2300 : 1900, (q) => {
+    await tween(ms || (eats || !stuck ? 2300 : 1900), (q) => {
       this.sky(Math.sin(Math.PI * Math.min(1, Math.max(0, q))) ** 2)
       const e = mid(q, 0.2, 0.85), bump = Math.sin(Math.PI * e)
       // How high the grass is.
@@ -77,7 +77,15 @@ export class HillWorld extends World {
     this.busy = false; if (signal?.aborted) return
     this.state = next; this.on('paused', true); this.rest(); note(523, 0, 0.3, 0.1)
   }
-  point(who: HillWho | null) { for (const s of ['sun', 'gate', 'cloud'] as const) this.p(`point-${s}`).classList.toggle('on', s === who) }
+  /** Night comes, and in the new morning everything is as it was at the start: the gate is open, and it rains a little. */
+  async anew(signal?: AbortSignal) {
+    if (this.busy) return
+    this.busy = true; let fresh = false; const start = () => { fresh = true; this.setup(0) }
+    await tween(1500, (q) => { if (!fresh && q >= 0.5) start(); this.sky(Math.sin(Math.PI * Math.min(1, Math.max(0, q)))) }, signal)
+    this.busy = false; if (!signal?.aborted) { if (!fresh) start(); this.sky(0) }
+  }
+  /** One thing to touch, or two to choose from. */
+  point(...who: (HillWho | null)[]) { this.hint(who[0] ?? null); for (const s of ['sun', 'gate', 'cloud'] as const) this.p(`point-${s}`).classList.toggle('on', who.includes(s)) }
 }
 
 /** Four lanterns. First they hang in a row, like a story. Then the row bends, and the end meets the start. */

@@ -38,6 +38,7 @@ export const ch4: LoopLevel = {
   stories: ['drink', 'nap', 'mud', 'beach', 'toybox'],
   waysToFind: 3,
   secret: '0',
+  help: ['1', '2', '3', '0'],
   whatIfs: [
     { id: 'dry', line: 'What if it never rains?', set: { rain: 0 }, lock: 'rain' },
     { id: 'wet', line: 'What if it rains a lot?', set: { rain: 2 }, lock: 'rain' },

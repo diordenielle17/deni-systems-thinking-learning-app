@@ -263,4 +263,17 @@ The grown-up asked: "can we explain the options?", and then: "let kislap explain
 
 **Final checks of 0.7.0** (28 Dec 2026, on the exact files of the private page): 185 engine and word checks; 1,291 browser checks at the A54's size (one was out of date: it expected the bakery to be asleep; corrected, passes); 579 on the small phone, tablet and upright shapes; 1,000 random touches on every step at all four shapes (204 screens, all passed); all three games played once at normal speed inside a strict frame like the private page's (bakery 3 min 10 s, Goat hill 2 min 50 s, drum 2 min 35 s; the bakery also upright), no errors. Not tried: a real A54, a real tablet, a real camera.
 
-Next: test 0.7.0 on the real phone. Wait for a yes, then the Rain path ("It rained, so the plants grew, so the hens ate.").
+## Level 5 can no longer be skipped, and its goal is shown (28 Dec 2026, version 0.7.1)
+The grown-up played Goat hill: "level 5 of goat, the player can just press next and finish it without answering the question. and honestly i am confused with what the objective is".
+Cause: level 5 was a free playground with a goal in one spoken line. The go button glowed from the first second, and nothing in the rules asked for the three ways. The same in all three games.
+- The rule sits in the game itself (`enough` in src/flow/run.ts): "go on" does nothing before three ways. The go button, the What if cards and the friends come after the third way. An older play that already has three ways can go on at once.
+- Goat hill first shows the circle once around ("Look! It goes around and around."), then asks "Can you make it stop?", then points at the gate and the cloud.
+- Every change is named ("The gate is closed.", "Lots of rain!"), then comes "Touch the sun!". When it stops she sees why, and everything goes back to the start, so each try is a fresh one.
+- Three empty places with a "?" stand beside the words. Each way she finds puts its own picture there, with a check. Kislap says what is left: "Find 2 more ways!"
+- Nobody stays stuck: `helpHill` and `helpDrum` know the next touch on the way to a way she has not found. A test starts from every situation and only follows the pointing.
+- While the arrow is not there, a small note tells the grown-up the goal and when the arrow comes.
+- `three.spec.ts` fails on 0.7.0 and passes on 0.7.1. Older checks that used the buttons in level 5 now start with three ways found, and ask for the same things as before. `look` now also finds a note, a place or words lying on each other; that showed the note on her places on very low screens, fixed.
+- The child-reviewer agent could not end level 5 early in any game. It found these, all fixed: the gate hint in Goat hill could go round forever (Kislap now points only at what brings something new); the drum's hints began by undoing her success and came late; a touch on the cookies, the dough or the eggs got no answer (now: "The cookies come from the oven.", and he points at it); "Now it goes around again." did not match the picture (now: "A new day! We start again."); the small drum pictures looked the same; the note was a thin strip on a wide tablet; "You found three ways!" had no picture.
+- Left as it is: on a very small phone (640 x 320) the three places are about 32 px. The check and the count still tell her how many she has.
+
+Next: test 0.7.1 on the real phone. Waiting for two answers: may level 2 of the bakery sometimes ask "What still works?", and may the Rain path start now? Wait for a yes, then the Rain path ("It rained, so the plants grew, so the hens ate.").

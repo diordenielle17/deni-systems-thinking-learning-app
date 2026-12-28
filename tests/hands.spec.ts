@@ -1,8 +1,8 @@
 // Small hands: sliding, pressing long, touching twice, a thumb that rests on the glass.
-import { expect, player, runAt, save, test, type Game } from './kit'
+import { expect, player, runAt, save, test, three, type Game } from './kit'
 async function fingers(g: Game) { const c = await g.page.context().newCDPSession(g.page); return (type: string, ...p: [number, number, number][]) => c.send('Input.dispatchTouchEvent', { type: type as 'touchStart', touchPoints: p.map(([x, y, id]) => ({ x, y, id })) }) }
 const mid = async (g: Game, id: string): Promise<[number, number]> => { const b = (await g.page.locator(`[data-id="${id}"]`).first().boundingBox())!; return [b.x + b.width / 2, b.y + b.height / 2] }
-const open = async (g: Game, s: 'try' | 'yours' | 'guess0' = 'yours') => { await g.open(save({ duck: player({ run: runAt(s) }) })); await g.login(); await g.until(s === 'guess0' ? 'ask' : 'play'); await g.go(2500) }
+const open = async (g: Game, s: 'try' | 'yours' | 'guess0' = 'yours') => { await g.open(save({ duck: player({ run: { ...runAt(s), ...(s === 'yours' ? three() : {}) } }) })); await g.login(); await g.until(s === 'guess0' ? 'ask' : 'play'); await g.go(2500) }
 const isOpen = (g: Game) => g.page.locator('svg.play').getAttribute('class').then((c) => /oL/.test(c ?? ''))
 
 test('a finger that slides still counts', async ({ game }) => { await open(game); const f = await fingers(game), [x, y] = await mid(game, 'left'); await f('touchStart', [x, y, 0]); await f('touchMove', [x + 50, y + 40, 0]); await f('touchEnd'); await game.go(200); expect(await isOpen(game)).toBe(true); game.clean() })

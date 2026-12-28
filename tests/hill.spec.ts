@@ -1,5 +1,6 @@
 // Goat hill, the second place, on every screen: nothing is cut, small, covered or too tight.
 import { covered, expect, look, test, tight } from './kit'
+import { en } from '../src/words/en'
 import { enter, PLAY, right } from './hill-kit'
 
 // The same 13 screens as the water drum: phones, tablets, and what is left when the browser's own bars take a part.
@@ -12,7 +13,7 @@ for (const [width, height] of sizes) test.describe(`${width} x ${height}`, () =>
     await game.go(700); await check('first line'); await game.until('ask', 'done', 'tell', 'play'); await game.go(1500); await check('ready')
     if ((await game.phase()) === 'ask') { const r = await right(game); await game.touch(`card-${(r + 1) % 3}`); await game.go(1500); await look(game, `${s}, she sees what happens`); await game.until('ask'); await check('not yet'); await game.touch(`card-${r}`); await game.until('done'); await check('right') }
     if (s === 'see') { await game.touch('join-end'); await look(game, 'one end held'); await game.touch('join-start'); await game.until('done'); await check('joined') }
-    if (s === 'yours') { await game.touch('gate'); await game.day(); await game.day(); await check('the gate is closed'); await game.touch('what'); await look(game, 'what if') }
+    if (s === 'yours') { await game.touch('gate'); await game.day(); await game.day(); await check('the gate is closed'); await game.findWay(); await game.go(900); await check('no rain'); await game.findWay(); await game.untilLine(en.allWays[0]!); await game.go(900); await check('three ways'); await game.touch('what'); await look(game, 'what if') }
     expect((await game.saved()).reports, 'it fits without a repair').toEqual([]); game.clean()
   })
   test(`what she knows, the map and the idea book fit: ${width} x ${height}`, async ({ game }) => {
@@ -27,10 +28,6 @@ for (const [width, height] of sizes) test.describe(`${width} x ${height}`, () =>
 // Found by random touches: the longest sentence with its two pictures hung over the edge of the phone.
 sizes.forEach(([width, height]) => test(`what Kislap says about each way fits: ${width} x ${height}`, async ({ game }) => {
   await game.page.setViewportSize({ width, height }); await enter(game, 'yours'); await game.until('play'); await game.go(1200)
-  for (const [key, touches] of [['0', 1], ['2', 1]] as const) {
-    for (let i = 0; i < touches; i++) await game.touch('cloud')
-    for (let i = 0; i < 6 && !(await game.run())!.ways.includes(key); i++) await game.day()
-    expect((await game.run())!.ways).toContain(key); for (let i = 0; i < 12; i++) { await look(game, `way ${key}, ${await game.line()}`); await game.go(700) }
-  }
+  for (const n of [1, 2, 3, 4]) { await game.findWay(); const key = (await game.run())!.ways.at(-1); for (let i = 0; i < 14; i++) { await look(game, `way ${key}, ${await game.line()}`); await game.go(700) } expect((await game.run())!.ways).toHaveLength(n) }
   expect((await game.saved()).reports, 'no repair was needed').toEqual([]); game.clean()
 }))

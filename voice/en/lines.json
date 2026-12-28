@@ -383,6 +383,24 @@
   "voice": "dea76126",
   "sha256": "77e2cc4d868b12cca4e18af26054ee752bdc53eec9574f014e438ea2c3a5d2ae"
  },
+ "Find 1 more way!": {
+  "file": "find-1-more-way.mp3",
+  "ms": 1311,
+  "voice": "dea76126",
+  "sha256": "9769a3d2accedee4e391d6612687ebe7156d4de269d41f28f59b248d38ae3ffb"
+ },
+ "Find 2 more ways!": {
+  "file": "find-2-more-ways.mp3",
+  "ms": 1338,
+  "voice": "dea76126",
+  "sha256": "6dada80f751b15d9eb557b170ed75ae1164dd1eb4b233d735a262990cee0a6cf"
+ },
+ "Same in, same out. It stays the same!": {
+  "file": "same-in-same-out-it-stays-the-same.mp3",
+  "ms": 2910,
+  "voice": "dea76126",
+  "sha256": "bfa69c1162a4fe7951daa073c479e8e741131364c93849be239432de9db0a3e0"
+ },
  "A secret way! None in, none out.": {
   "file": "a-secret-way-none-in-none-out.mp3",
   "ms": 2605,
@@ -665,17 +683,65 @@
   "voice": "dea76126",
   "sha256": "9ae7006f67b94cd9bb0f1f1e87cb23b92b8090d36560cbde9baa44f46d26a594"
  },
- "You can touch these!": {
-  "file": "you-can-touch-these.mp3",
-  "ms": 1045,
+ "Look! It goes around and around.": {
+  "file": "look-it-goes-around-and-around.mp3",
+  "ms": 2196,
   "voice": "dea76126",
-  "sha256": "f2476ad4e8682dc58319e2de6e635ede4a3cb0bbb2ddbef084cda0bb2614691c"
+  "sha256": "1a0884d0754b3ea42d731b52e1940db178ecb11f8674f43f4ad802ecb56bd16f"
+ },
+ "Can you make it stop?": {
+  "file": "can-you-make-it-stop.mp3",
+  "ms": 1184,
+  "voice": "dea76126",
+  "sha256": "b4d8166c3e66750e44d599fb95943dc5859454a02e0a543289a9ea8da6d4db48"
  },
  "Find 3 ways to stop the circle.": {
   "file": "find-3-ways-to-stop-the-circle.mp3",
   "ms": 1974,
   "voice": "dea76126",
   "sha256": "5d39ea57f1550482b7797b4bc28c1bd73f25c8ec78d83bb176524cf6f63f1737"
+ },
+ "Touch the gate or the cloud!": {
+  "file": "touch-the-gate-or-the-cloud.mp3",
+  "ms": 1684,
+  "voice": "dea76126",
+  "sha256": "64939952c4ec34604f6cb82bf3d57b70aad190d2e88fa7c223035adacfd5d2e9"
+ },
+ "Touch the cloud!": {
+  "file": "touch-the-cloud.mp3",
+  "ms": 984,
+  "voice": "dea76126",
+  "sha256": "3be26528d4559b21f27b5224199c5dff86c31eb40fec2cc0f80fd522691213c0"
+ },
+ "The gate is open.": {
+  "file": "the-gate-is-open.mp3",
+  "ms": 1187,
+  "voice": "dea76126",
+  "sha256": "a4221c244eeed18c56106bd2b5a16a25591b0ce3bcf1d99ac473e8dd5bb5c9ea"
+ },
+ "No rain.": {
+  "file": "no-rain.mp3",
+  "ms": 852,
+  "voice": "dea76126",
+  "sha256": "32ae7c9ce28f3becb80a7eee6ea0c3449c5ded4fa9e246a4b4c538bf940aa345"
+ },
+ "A little rain.": {
+  "file": "a-little-rain.mp3",
+  "ms": 874,
+  "voice": "dea76126",
+  "sha256": "a794d130f009019f5e3124461a848ce6fdb66c6e33af2d90da752aa4282e16a1"
+ },
+ "Lots of rain!": {
+  "file": "lots-of-rain.mp3",
+  "ms": 972,
+  "voice": "dea76126",
+  "sha256": "cec406ac1f0d424580fe65d1379c4a3b750e256058acbe102b0ad47907071b16"
+ },
+ "A new day! We start again.": {
+  "file": "a-new-day-we-start-again.mp3",
+  "ms": 2082,
+  "voice": "dea76126",
+  "sha256": "34d072483716d404a37a2536d3a1b6d880a8c361220013f64ff1933ea8459d8c"
  },
  "Lots of rain! Goat can stay.": {
   "file": "lots-of-rain-goat-can-stay.mp3",
@@ -730,6 +796,24 @@
   "ms": 1170,
   "voice": "dea76126",
   "sha256": "9aa553a79c9b0a0b6724f7d1d047d9499ba8c5c3f65ab86f7b04e762de0b8e4b"
+ },
+ "The eggs come from the hen.": {
+  "file": "the-eggs-come-from-the-hen.mp3",
+  "ms": 1609,
+  "voice": "dea76126",
+  "sha256": "376e293c534640b540dc4547c8fabf224a00cfab60ddffcecef3c9ca61088aec"
+ },
+ "The baker makes the dough.": {
+  "file": "the-baker-makes-the-dough.mp3",
+  "ms": 1516,
+  "voice": "dea76126",
+  "sha256": "9acfb4aec146837f63090d4afa8ec19b17b77a7bbc4f82b9ad7f2a30c3f214de"
+ },
+ "The cookies come from the oven.": {
+  "file": "the-cookies-come-from-the-oven.mp3",
+  "ms": 1698,
+  "voice": "dea76126",
+  "sha256": "9a3649c7f1fc5ad2af1c6d58294110b9e2f8b6ea5b6a700ebdfc697e5f5cb2a3"
  },
  "Follow the arrow!": {
   "file": "follow-the-arrow.mp3",
@@ -886,12 +970,6 @@
   "ms": 2108,
   "voice": "dea76126",
   "sha256": "c04cec0078dee0280ea2e2b99af0f41d5b94f42eaf291c2469240fd417a95934"
- },
- "Same in, same out. It stays the same!": {
-  "file": "same-in-same-out-it-stays-the-same.mp3",
-  "ms": 2910,
-  "voice": "dea76126",
-  "sha256": "bfa69c1162a4fe7951daa073c479e8e741131364c93849be239432de9db0a3e0"
  },
  "More goes out than in. Down!": {
   "file": "more-goes-out-than-in-down.mp3",

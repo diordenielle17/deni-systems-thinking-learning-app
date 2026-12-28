@@ -18,7 +18,7 @@ test('a play with many misses still ends well', async ({ game }) => {
 })
 for (const s of STEPS.slice(0, -1)) test(`nothing is cut, small or covered: ${s}`, async ({ game }) => {
   await game.open(save({ duck: player({ run: runAt(s) }) })); await game.login(); await game.go(200); await look(game, `${s}, start`); await game.go(2500); await look(game, `${s}, middle`)
-  if (s === 'yours') { await game.touch('friends'); await look(game, 'friends tray'); await game.touch('add-crab'); expect((await game.saved()).players.duck!.stickers).toHaveLength(1); await game.touch('sticker-0'); await game.touch('what'); await look(game, 'what if'); await game.touch('if-dry'); await game.go(9000); await look(game, 'after what if') }
+  if (s === 'yours') { for (let i = 0; i < 3; i++) { await game.findWay(); await look(game, `yours, way ${i + 1}`) } await game.untilLine('You found three ways!'); await look(game, 'yours, all found'); await game.touch('friends'); await look(game, 'friends tray'); await game.touch('add-crab'); expect((await game.saved()).players.duck!.stickers).toHaveLength(1); await game.touch('sticker-0'); await game.touch('what'); await look(game, 'what if'); await game.touch('if-dry'); await game.go(9000); await look(game, 'after what if') }
   else if (s !== 'try') { if (s === 'look') { await game.until('play'); await look(game, 'look, her turn'); await game.touch('left') } await game.until('ask', 'done', 'tell'); await look(game, `${s}, ready`); if ((await game.phase()) === 'ask') { await game.touch('card-0'); await game.go(1500); await look(game, `${s}, showing`); await game.until('ask', 'done'); await look(game, `${s}, marked`) } }
   game.clean()
 })

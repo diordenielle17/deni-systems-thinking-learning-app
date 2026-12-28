@@ -35,6 +35,8 @@ export abstract class World {
   protected p(n: string) { return this.parts.get(n)! }
   protected spot(n: string, t: string) { this.el.querySelector(`[data-g="${n}"]`)?.setAttribute('transform', t) }
   on(c: string, v: boolean) { this.el.classList.toggle(c, v); this.worn.add(c) }
+  /** What Kislap shows her now. The tests read it, and follow it like a child who does only that. */
+  protected hint(id: string | null) { if (id) this.el.dataset.hint = id; else delete this.el.dataset.hint }
   /** Restarts a short movement such as a hop or a wiggle. */
   play(part: string, c: 'hop' | 'wiggle' | 'pulse' | 'wave') { const e = this.parts.get(part); if (!e) return; e.classList.remove('hop', 'wiggle', 'pulse', 'wave'); void e.getBoundingClientRect(); e.classList.add(c) }
   protected head(id: string, x: number, y: number, deg: number) { this.p(id).querySelectorAll('.tip').forEach((e) => e.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${deg.toFixed(1)})`)) }
@@ -50,7 +52,7 @@ export abstract class World {
     this.head(id, ...w.tip)
   }
   /** The drawing is used again for the next scene, so nothing of this one may stay on it: an open gate, or somebody who spins. */
-  destroy() { this.el.classList.remove(...this.worn); delete this.el.dataset.moment }
+  destroy() { this.el.classList.remove(...this.worn); delete this.el.dataset.moment; this.hint(null) }
 }
 
 export class DrumWorld extends World {
@@ -123,7 +125,7 @@ export class DrumWorld extends World {
   }
   star(v: number | null) { this.on('hasStar', v !== null); if (v !== null) this.p('star').setAttribute('transform', `translate(0 ${(waterY(v) - 22).toFixed(1)})`) }
   hold(q: number) { const r = 2 * Math.PI * 62, e = this.p('hold'); e.style.strokeDasharray = `${r}`; e.style.strokeDashoffset = `${r * (1 - q)}`; e.style.opacity = q > 0.01 ? '1' : '0' }
-  point(side: 'left' | 'right' | null) { for (const s of ['left', 'right'] as const) this.p(`point-${s}`).classList.toggle('on', s === side) }
+  point(who: 'left' | 'right' | 'rain' | null) { this.hint(who); for (const s of ['left', 'right', 'rain'] as const) this.p(`point-${s}`).classList.toggle('on', s === who) }
   /** Kislap flies along every link that is working, or only what goes in or out. Each link plays one note. */
   async trail(signal?: AbortSignal, only?: 'in' | 'out') {
     if (only !== 'out') this.clearTrail()

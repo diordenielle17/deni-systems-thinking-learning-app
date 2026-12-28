@@ -1,9 +1,9 @@
 // What every place on the island shares: Kislap's voice, the phases of a step, the cards and their marks, the level bar,
 // the go button, the free play screen, and the guard for a moment that does not move on. The game itself is in the file of that place.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { at } from '../art/paint'
+import { at, query } from '../art/paint'
 import type { Focus } from '../art/camera'
-import { kislap } from '../art/friends'
+import { wayArt } from '../art/map'
 import { pic, shape, svg } from '../art/words'
 import { STICKERS } from '../art/scenes'
 import { repairs, useStuck } from '../app/guard'
@@ -15,7 +15,7 @@ import { Art, hearAgain, icon, Kislap, Mark, shape as frame, Stage, Tap, Turn, u
 import { useBack } from '../app/phoneBack'
 import { call, hush, say, settled, wait } from '../app/voice'
 import type { AnyLevel } from '../levels/types'
-import { move, stops, type Move, type Run } from '../flow/run'
+import { enough, move, stops, type Move, type Run } from '../flow/run'
 import { besideHer, en } from '../words/en'
 import { LevelBar } from './LevelBar'
 
@@ -121,13 +121,20 @@ export function PlayScreen({ box, art, room: r, here, scene, land, hits, calm, n
   </div>
 }
 
-/** The free play screen: one firefly for each way she found, the "What if" cards, and the button that asks for her story. */
-export function Playground({ level, talk, ways, telling, hidden = false, picture, whatIf, open, setOpen, friends, onGo, children }: { level: AnyLevel; talk: Talk; ways: string[]; telling: boolean; hidden?: boolean; picture: (id: string) => string; whatIf: (w: AnyLevel['whatIfs'][number]) => void; open: boolean; setOpen: (v: boolean) => void; friends?: () => void; onGo?: () => void; children?: ReactNode }) {
+/** Level 5 always tells what is left: the goal, one or two more ways, or how many she has. */
+export const leftToFind = (level: AnyLevel, ways: string[], goal: string) => { const n = ways.length - level.waysToFind; return n >= 0 ? (en.allWays[n] ?? goal) : ways.length ? en.more[-n - 1]! : goal }
+
+const ASK = svg(at(50, 50, query(1.9, '#ffe9a8')))
+/** Level 5. Every way has its own place: an empty one asks, a full one shows what she did. The go button, the "What if" cards and the friends
+ *  come when she has found them all. Until then the grown-up can read there what the goal is. */
+export function Playground({ level, talk, run, note, telling, hidden = false, picture, whatIf, open, setOpen, friends, onGo, children }: { level: AnyLevel; talk: Talk; run: Run; note: string; telling: boolean; hidden?: boolean; picture: (id: string) => string; whatIf: (w: AnyLevel['whatIfs'][number]) => void; open: boolean; setOpen: (v: boolean) => void; friends?: () => void; onGo?: () => void; children?: ReactNode }) {
+  const { ways } = run, all = enough(level, run)
   return <>
-    <div className="slots" aria-hidden="true" style={hidden ? { visibility: 'hidden' } : undefined}>{Array.from({ length: Math.max(level.waysToFind, ways.length) }, (_, i) => <Art key={i} className={`slot ${ways[i] ? 'lit' : ''} ${ways[i] === level.secret ? 'secret' : ''}`} html={svg(`<g transform="translate(50 46) scale(.62)">${kislap()}</g>`)} />)}</div>
-    <div className="tools"><Tap id="what" label="What if?" className="round quiet" on={() => { onGo?.(); setOpen(true) }}><Art html={pic('guess')} /></Tap>
+    <div className="slots" aria-hidden="true" style={hidden ? { visibility: 'hidden' } : undefined}>{Array.from({ length: Math.max(level.waysToFind, ways.length) }, (_, i) => <Art key={i} className={`slot ${ways[i] ? 'lit' : ''} ${ways[i] === level.secret ? 'secret' : ''}`} html={ways[i] ? wayArt(level.kind, ways[i]) + `<i class="tick">${icon.check}</i>` : ASK} />)}</div>
+    {!all && <aside className={`beside aim ${level.kind}`}><b>{besideHer.title}</b>{note}</aside>}
+    {all && talk.ui.phase === 'play' && <div className="tools"><Tap id="what" label="What if?" className="round quiet" on={() => { onGo?.(); setOpen(true) }}><Art html={pic('guess')} /></Tap>
       {friends && <Tap id="friends" label="Add friends" className="round quiet" on={friends}><Art html={svg(at(50, 56, STICKERS.frog!(), 0.6))} /></Tap>}
-      <Tap id="go" label="I am done" className="round go" on={() => { onGo?.(); if (telling) return talk.next(); talk.chatter((s) => talk.speak(en.story, s, svg(shape.talk()))) }}><Art html={telling ? svg(shape.talk()) : icon.go} /></Tap></div>
+      <Tap id="go" label="I am done" className="round go" on={() => { onGo?.(); if (telling) return talk.next(); talk.chatter((s) => talk.speak(en.story, s, svg(shape.talk()))) }}><Art html={telling ? svg(shape.talk()) : icon.go} /></Tap></div>}
     {children}
     {open && <Sheet onClose={() => setOpen(false)}>{level.whatIfs.map((w) => <Tap key={w.id} id={`if-${w.id}`} label={w.line} on={() => whatIf(w)}><Art html={picture(w.id)} /><span className="txt">{w.line}</span></Tap>)}</Sheet>}
   </>

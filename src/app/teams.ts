@@ -97,7 +97,7 @@ export class BakeryWorld extends Team {
   wood(there: boolean, known: boolean) { this.on('wooded', there); const c = this.p('wood-oven').classList; c.toggle('on', known); c.toggle('there', known); if (known) this.bend('wood-oven', arrowWay(this.place, 'wood', 'oven')) }
   override async take(id: string, signal?: AbortSignal, ms?: number) { if (id === 'wood') this.wood(true, true); await super.take(id, signal, ms) }
   private pointed: string | null = null
-  point(id: string | null) { this.pointed = id; if (id) { const [x, y] = this.place.at[id as PartId]; this.spot('point', `translate(${x} ${y})`) } this.p('point').classList.toggle('on', !!id) }
+  point(id: string | null) { this.pointed = id; this.hint(id); if (id) { const [x, y] = this.place.at[id as PartId]; this.spot('point', `translate(${x} ${y})`) } this.p('point').classList.toggle('on', !!id) }
 }
 
 /** The same in another place: three lanterns that carry each other, and two that need none of them. */

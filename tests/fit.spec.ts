@@ -1,6 +1,6 @@
 // The guards. Each test breaks something on purpose, like real life does, and checks that the app repairs it by itself.
 import { STEPS } from '../src/flow/run'
-import { drawn, expect, look, NOW, player, runAt, save, test, type Game } from './kit'
+import { drawn, expect, look, NOW, player, runAt, save, test, three, type Game } from './kit'
 
 const old = { done: ['3B'], ideas: [{ level: '3B', key: '1-1-0', own: true }], results: [{ level: '3B', at: NOW - 86400_000, grade: 'alone' as const, first: {}, story: 'eggs', seed: 4 }] }
 const repairs = async (g: Game) => (await g.saved()).reports.filter((r) => r.fixed).map((r) => r.message)
@@ -110,7 +110,7 @@ test('the rain falls into the drum, never beside it', async ({ game }) => {
   game.clean()
 })
 test('the new friends are big enough to touch at every size', async ({ game }) => {
-  await game.open(save({ duck: player({ run: runAt('yours') }) })); await game.login(); await game.until('play'); await game.touch('friends')
+  await game.open(save({ duck: player({ run: { ...runAt('yours'), ...three() } }) })); await game.login(); await game.until('play'); await game.touch('friends')
   for (const [width, height] of [[780, 360], [740, 320], [667, 375], [640, 320], [800, 240], [360, 780], [390, 600], [1280, 800]] as const) { await game.page.setViewportSize({ width, height }); await game.go(400); expect(await game.page.locator('.tray .tap').count()).toBe(5); await look(game, `friends at ${width} x ${height}`) }
   await game.touch('add-crab'); expect((await game.saved()).players.duck!.stickers).toHaveLength(1); game.clean()
 })
