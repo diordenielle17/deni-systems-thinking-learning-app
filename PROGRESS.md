@@ -148,3 +148,4 @@ The grown-up asked for markers that show which level this is, an option to go ba
 - After a break of more than an hour without having learned the idea, the lesson starts at level 1 again as before, but now the checks stay.
 - Her three ways moved from the left column to a place beside the words.
 - Voice: 8 new lines, all understood by the computer that listens.
+- Found by the full run and fixed: (1) the guard against "nothing moves" kept counting although a sentence had started again after the level list closed, so playing with the list restarted the step for no reason; now every pause starts the count again. (2) "A secret way! None in, none out." had no room beside the three fireflies on a phone lying down, and the whole screen shrank; its picture is shorter now. (3) Her wing touched the edge on a nearly square screen.
