@@ -261,4 +261,6 @@ The grown-up asked: "can we explain the options?", and then: "let kislap explain
 
 **The voice**: 387 lines, all in voice A. "Jeepney" and "dough" are spelled differently for the voice maker (`SAY` in `scripts/voice.py`), because they sounded like "cheap knee" and "toe".
 
+**Final checks of 0.7.0** (28 Dec 2026, on the exact files of the private page): 185 engine and word checks; 1,291 browser checks at the A54's size (one was out of date: it expected the bakery to be asleep; corrected, passes); 579 on the small phone, tablet and upright shapes; 1,000 random touches on every step at all four shapes (204 screens, all passed); all three games played once at normal speed inside a strict frame like the private page's (bakery 3 min 10 s, Goat hill 2 min 50 s, drum 2 min 35 s; the bakery also upright), no errors. Not tried: a real A54, a real tablet, a real camera.
+
 Next: test 0.7.0 on the real phone. Wait for a yes, then the Rain path ("It rained, so the plants grew, so the hens ate.").
