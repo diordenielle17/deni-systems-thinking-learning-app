@@ -5,7 +5,7 @@ import { ch3b } from '../levels/ch3b'
 import { wayOf } from '../levels/types'
 import { again, comeBack, finish, freshSeed, goTo, HOUR, learned, remind, WEEK } from './back'
 import { makePlan } from './plan'
-import { grade, PARTS, partOf, planOf, start, STEPS, stops, type Run } from './run'
+import { grade, move, PARTS, partOf, planOf, question, start, STEPS, stops, type Run } from './run'
 
 const T = 1_800_000_000_000
 const player = (x: Partial<Player> = {}): Player => ({ ...newPlayer(T), costume: 'frog', ...x })
@@ -84,4 +84,40 @@ describe('the level bar', () => {
   })
   it('she has learned it, also when she went back to the start since then', () => { const b = goTo(ch3b, player({ run: run('place') }), 0, r); expect(partOf(b.run!.step)).toBe(0); expect(learned(b)).toBe(true); expect(comeBack(b, T + 3 * HOUR).kind).toBe('ask') })
   it('a level that starts again after a long break keeps its checks', () => { const b = again(ch3b, player({ run: run('try') }), r); expect(b.run!.step).toBe('why'); expect(mark(b)).toBe('dho d-o --o --- ---') })
+})
+
+// Found by the reviewer of the level bar (28 Dec 2026). Everything here is played through the real rules.
+describe('going back is honest, and kind', () => {
+  const r = random(23), flat = (f: { in: number; out: number }) => `${f.in}-${f.out}`
+  /** Plays on until this step, with so many wrong cards first on each question. */
+  const on = (p: Player, until: Run['step'], wrong: Partial<Record<Run['step'], number>> = {}): Player => {
+    let x = p.run!
+    for (let i = 0; i < 60 && x.step !== until; i++) {
+      const q = question(ch3b, x), m = planOf(ch3b, x).mission
+      if (q) for (const card of [...[0, 1, 2].filter((c) => c !== q.right).slice(0, wrong[x.step] ?? 0), q.right]) x = move(ch3b, x, { do: 'answer', card })
+      x = x.step === 'try' ? move(ch3b, x, { do: 'did', flows: { in: m.rain, out: m.rain }, trace: [0.5] }) : move(ch3b, x, { do: 'next' })
+    }
+    return { ...p, run: x }
+  }
+  const begin = (seed = 5) => player({ run: start(ch3b, seed, []) }), end = (p: Player) => { const q = on(p, 'home'); return finish(q, q.run!, planOf(ch3b, q.run!).story, T) }, close = (p: Player, wrong = {}) => end(on(p, 'yours', wrong)).results[0]!
+  it('two misses, then back to learn, then both right at once: that is "with help", not "not yet"', () => { const b = goTo(ch3b, on(begin(), 'change', { happen: 2 }), 2, r); expect(close(b)).toMatchObject({ grade: 'help', first: { happen: false, change: true } }) })
+  it('one miss in each of two tries does not add up to "not yet"', () => { const b = goTo(ch3b, on(begin(), 'know', { happen: 1 }), 3, r); expect(close(b, { happen: 1 }).grade).toBe('help') })
+  it('two misses in the newest try are still "not yet"', () => { const b = goTo(ch3b, on(begin(), 'know'), 3, r); expect(close(b, { happen: 2 }).grade).toBe('notyet') })
+  it('what she missed is remembered through every time she goes back', () => {
+    let p = on(begin(), 'know', { guess0: 1, happen: 1 }); for (const to of [0, 1, 2, 3]) p = goTo(ch3b, p, to, r)
+    expect(close(p)).toMatchObject({ grade: 'help', first: { guess0: false, guess1: true, reason: true, happen: false, change: true } })
+  })
+  it('a level again never asks a question that she has just answered', () => {
+    for (let i = 0; i < 400; i++) {
+      const a = on(begin(i), 'try'), b = goTo(ch3b, a, 1, r), old = planOf(ch3b, a.run!).guesses.map((q) => flat(q.flows))
+      for (const q of planOf(ch3b, b.run!).guesses) expect(old, `seed ${i}`).not.toContain(flat(q.flows))
+    }
+  })
+  it('the result names the place where she answered, and a place she never saw stays new', () => {
+    for (let i = 0; i < 100; i++) {
+      const a = on(begin(i), 'yours'), was = planOf(ch3b, a.run!).story, b = goTo(ch3b, a, 4, r), never = planOf(ch3b, b.run!).story, p = end(b); expect(never).not.toBe(was)
+      expect(p.results[0]).toMatchObject({ grade: 'alone', story: was, seed: a.run!.seed }); expect(p.stories).toEqual([was])
+      expect(goTo(ch3b, b, 4, r).stories, 'also when she picks level 5 again').toEqual([was])
+    }
+  })
 })

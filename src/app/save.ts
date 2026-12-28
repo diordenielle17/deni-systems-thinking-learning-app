@@ -1,4 +1,4 @@
-import { PARTS, STEPS, type Grade, type Run } from '../flow/run'
+import { PARTS, QUESTIONS, STEPS, type Grade, type Run } from '../flow/run'
 // Everything stays on this device. There is no server and no network call anywhere in the app.
 export const VERSION = 2
 export const VERSION_NAME = '0.4.0'
@@ -49,6 +49,10 @@ function game(x: unknown): Run | undefined {
   if (!thing(x) || !num(x.seed) || !STEPS.includes(x.step as Run['step']) || x.step === 'home') return undefined
   const r = x as unknown as Run, run: Run = { level: text(r.level) ? r.level : '3B', seed: r.seed, step: r.step, used: list(r.used, text), tried: list(r.tried, num), misses: thing(r.misses) ? r.misses : {}, ways: list(r.ways, text) }
   if (num(r.far) && r.far > 0) run.far = Math.min(PARTS.length - 1, Math.floor(r.far))
+  if (thing(r.before) && thing(r.before.misses)) {
+    const b = r.before, misses = Object.fromEntries(Object.entries(b.misses).filter(([q, n]) => QUESTIONS.includes(q as Run['step']) && num(n)))
+    if (Object.keys(misses).length) run.before = { misses, missed: list(b.missed, (q) => QUESTIONS.includes(q as Run['step'])), ...(text(b.story) ? { story: b.story } : {}), ...(num(b.seed) ? { seed: b.seed } : {}) }
+  }
   if (flows(r.did)) run.did = r.did!
   if (Array.isArray(r.trace) && r.trace.length && r.trace.every(num)) run.trace = r.trace
   if (Array.isArray(r.open) && r.open.every((o) => Array.isArray(o) && o.length === 2 && o.every(num))) run.open = r.open

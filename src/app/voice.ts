@@ -1,13 +1,21 @@
 // Kislap's voice is built into the app (made by "npm run voice"). If a line has none, the device's own voice reads it.
 // Never an English voice for another language: no voice means silence plus pictures.
 import index from '../../voice/en/lines.json'
-import { forget, held, hold, whenFree } from './pause'
+import { forget, held, hold, onStill, still, whenFree } from './pause'
 import { playClip, soundOn, stopClip } from './sound'
+/** Waits this long, counting only the time in which she can see the game move. So a mark never comes before the scene it belongs to. */
 export const wait = (ms: number, signal?: AbortSignal) => new Promise<void>((done) => {
   if (signal?.aborted) return done()
-  const t = setTimeout(() => whenFree(end), ms)
-  function end() { clearTimeout(t); forget(end); signal?.removeEventListener('abort', end); done() }
-  signal?.addEventListener('abort', end)
+  let left = ms, since: number | null = null, t: ReturnType<typeof setTimeout> | undefined
+  const turn = () => {
+    clearTimeout(t); if (since !== null) left -= performance.now() - since; since = null
+    if (still()) return
+    if (left <= 0) return end()
+    since = performance.now(); t = setTimeout(turn, left)
+  }
+  const off = onStill(turn)
+  function end() { clearTimeout(t); off(); signal?.removeEventListener('abort', end); done() }
+  signal?.addEventListener('abort', end); turn()
 })
 const synth = (): SpeechSynthesis | null => (typeof speechSynthesis === 'undefined' ? null : speechSynthesis)
 export function findVoice(lang = 'en'): SpeechSynthesisVoice | null {
@@ -62,6 +70,8 @@ export function stand(): () => void {
   if (j) { clearTimeout(j.timer); j.u = undefined; j.token = undefined; job = null; parked = j; cancel() }
   return () => { hush(); const p = parked; if (j && p === j) { parked = null; job = p; begin(p) } go() }
 }
+/** She goes somewhere else: the line that waits belongs to the place she leaves, so it is not said again. */
+export function leaveBehind() { const p = parked; parked = null; p?.done(); hush() }
 /** Waits while the game stands still. */
 const free = (signal?: AbortSignal) => new Promise<void>((go) => { const f = () => { signal?.removeEventListener('abort', f); forget(f); go() }; if (!held()) return go(); signal?.addEventListener('abort', f); whenFree(f) })
 /** Says one line. Always ends. While the game stands still, only the question above it (`over`) may speak. */
@@ -84,8 +94,11 @@ export async function greet(h: { audio: string; ms: number }, signal?: AbortSign
 let extra: Promise<void> | null = null
 /** Done when a line she asked to hear again has ended. The story waits for this before its next line. */
 export const settled = async () => { while (extra) await extra }
-/** Hear it again: the whole line from its start. The story waits for it and never skips ahead. */
-export function again(text: string, signal?: AbortSignal) {
-  if (job?.text !== text) { const p: Promise<void> = say(text, signal).then(() => { if (extra === p) extra = null }); extra = p; return }
+/** Hear it again: the whole line from its start. The story waits for it and never skips ahead. `over` is for the question above a game that stands still. */
+export function again(text: string, signal?: AbortSignal, over = false) {
+  if (job?.text !== text) {
+    if (over) return void say(text, signal, true)
+    const p: Promise<void> = say(text, signal).then(() => { if (extra === p) extra = null }); extra = p; return
+  }
   job.u = undefined; job.token = undefined; cancel(); begin(job)
 }

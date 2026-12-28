@@ -89,6 +89,11 @@ test('a huge picture becomes a small square', async ({ game }) => {
   const big = Buffer.from((await game.page.evaluate(() => { const c = document.createElement('canvas'); c.width = 6000; c.height = 4000; const g = c.getContext('2d')!; g.fillStyle = '#ffd0a3'; g.fillRect(0, 0, 6000, 4000); return c.toDataURL('image/png') })).split(',')[1]!, 'base64')
   await game.page.setInputFiles('input[type=file]', { name: 'big.png', mimeType: 'image/png', buffer: big }); await game.page.waitForSelector('[data-id=keep]'); await game.touch('keep'); expect((await game.saved()).players.duck!.face!.length).toBeLessThan(60_000); game.clean()
 })
+test('the same place breaks twice: it starts fresh, and the green checks stay', async ({ game }) => {
+  await game.open(save({ duck: player({ run: runAt('change') }) })); await game.login()
+  for (let i = 0; i < 2; i++) { await game.until('ask'); await game.page.evaluate(() => { window.dispatchEvent(new ErrorEvent('error', { error: new Error('broken') })) }); await game.go(300); if (!i) await game.touch('place-2') }
+  expect(await game.page.locator('.way .stop.done').count(), 'on the island').toBe(3); await game.touch('place-2'); expect(await game.step()).toBe('why'); expect(await game.page.locator('.way .stop.done').count()).toBe(3)
+})
 test('a level breaks: back to the island, safe, with a clean report', async ({ game }) => {
   await game.open(save({ duck: player({ done: ['3B'], ideas: [{ level: '3B', key: '1-1-0', own: true }], run: runAt('guess0') }) })); await game.login(); await game.until('ask')
   const boom = () => game.page.evaluate(() => { window.dispatchEvent(new ErrorEvent('error', { error: new Error('broken at data:image/jpeg;base64,AAAA') })) })

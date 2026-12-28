@@ -63,11 +63,11 @@ export function App() {
   const broke = useCallback((e: unknown) => {
     const step = (who && store.data.players[who]?.run?.step) || screen
     const message = String(e instanceof Error ? e.message : e).replace(/data:[^\s"')]+/g, '[picture]').slice(0, 200)
-    const again = store.data.reports.filter((r) => !r.fixed && r.step === step && Date.now() - r.at < 10 * 60_000).length > 0
+    const twice = store.data.reports.filter((r) => !r.fixed && r.step === step && Date.now() - r.at < 10 * 60_000).length > 0
     store.write((d) => {
       d.reports = keep([...d.reports, { at: Date.now(), version: VERSION_NAME, level: level.id, step, actions: actions.current, message }])
-      // The same place broke twice: start that level fresh so she is never stuck. Ideas and results stay.
-      const p = who && d.players[who]; if (again && p) delete p.run
+      // The same place broke twice: start fresh so she is never stuck. Her green checks, ideas and results stay.
+      const p = who && d.players[who]; if (twice && p && p.run) d.players[who] = again(level, p, seedNow)
     })
     if (!who && ++stops.current > 2) return setFatal(e instanceof Error ? e : new Error(message))
     hush(); if (screen === 'map') setWho(null); setScreen(who && screen !== 'map' ? 'map' : 'login'); setBreaks((n) => n + 1)
