@@ -132,3 +132,5 @@ The grown-up played it on a phone and said: the turn-the-phone picture is a nuis
 - Found by the new tests while building: the "never ends" guard slept while Kislap was talking; the rain fell beside the drum after the clouds moved.
 - On a screen under about 230 px high the buttons are smaller than 96 px (84 px, the way home 55 px), because two of them have to fit above each other.
 - The random touches and the whole play now also run upright (project `up`, 390 x 700).
+- Final check of this version (81a0ee2): 57 engine and save tests, 583 browser tests and 84 random-touch screens (1,000 touches each, four screen shapes) pass. 60 frames per second upright and lying down with the processor slowed 4 times. One whole play in real time, upright, inside a page like the private test page.
+- Never tried: a real A54 or tablet, a real camera photo, a real child.
