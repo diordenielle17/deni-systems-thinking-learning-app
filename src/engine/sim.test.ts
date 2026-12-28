@@ -65,3 +65,24 @@ describe('ready for later stages', () => {
     expect(v.reduce((a, b) => a + b) / 1000).toBeCloseTo(0.5, 1)
   })
 })
+
+describe('a switch: something that is full turns a control on, and off again when it is empty', () => {
+  // Grass and a goat, but the engine does not know that: an amount that grows, and something that eats it.
+  const sys: System = {
+    stocks: [{ id: 'grass', min: 0, max: 1, start: 1 }],
+    flows: [{ id: 'grow', to: 'grass', rate: 1, control: 'rain' }, { id: 'eat', from: 'grass', rate: 2, control: 'goat' }],
+    switches: [{ control: 'goat', stock: 'grass', needs: 'gate' }],
+  }
+  const days = (n: number, c: Record<string, number>, grass: number) => { let s = begin(sys, c, { grass }); const out: string[] = []; for (let i = 0; i < n; i++) { s = step(sys, s, 1); out.push(`${s.stocks.grass}${s.controls.goat}`) } return out }
+  it('goes around in a circle of four, for ever', () => {
+    expect(days(8, { rain: 1, gate: 1, goat: 1 }, 1)).toEqual(['01', '00', '10', '11', '01', '00', '10', '11'])
+  })
+  it('stops when the gate is closed, on either side', () => {
+    expect(days(3, { rain: 1, gate: 0, goat: 1 }, 1)).toEqual(['01', '01', '01'])
+    expect(days(3, { rain: 1, gate: 0, goat: 0 }, 0)).toEqual(['10', '10', '10'])
+  })
+  it('stops without rain, and also when as much grows as is eaten', () => {
+    expect(days(4, { rain: 0, gate: 1, goat: 1 }, 1)).toEqual(['01', '00', '00', '00'])
+    expect(days(3, { rain: 2, gate: 1, goat: 1 }, 1)).toEqual(['11', '11', '11'])
+  })
+})

@@ -23,7 +23,10 @@ export interface Flow {
 
 export interface Chance { control: string; every: number; odds: { value: number; weight: number }[] }
 
-export interface System { stocks: Stock[]; flows: Flow[]; chance?: Chance[] }
+/** A full stock turns the control on, and an empty one turns it off again. In between nothing changes. `needs` is a control that must be open for this. */
+export interface Switch { control: string; stock: string; needs?: string }
+
+export interface System { stocks: Stock[]; flows: Flow[]; chance?: Chance[]; switches?: Switch[] }
 
 export interface State {
   t: number
@@ -81,6 +84,15 @@ export function step(sys: System, st: State, dt: number, seed?: number): State {
     }
   }
 
+  // A switch looks at how things were when this step began, and works from the next step on.
+  const turned: Record<string, number> = {}
+  for (const w of sys.switches ?? []) {
+    const k = sys.stocks.find((x) => x.id === w.stock)
+    if (!k || (w.needs !== undefined && !st.controls[w.needs])) continue
+    if (st.stocks[k.id]! >= k.max) turned[w.control] = 1
+    else if (st.stocks[k.id]! <= k.min) turned[w.control] = 0
+  }
+
   // What comes in from outside or through a delay arrives first, so it can flow straight out again.
   const arriving: Record<string, number> = {}
   for (const p of st.pipe) {
@@ -110,5 +122,6 @@ export function step(sys: System, st: State, dt: number, seed?: number): State {
     if (v > k.max) next.spill[k.id] = (v - k.max) / (dt || 1)
     next.stocks[k.id] = Math.min(k.max, Math.max(k.min, v))
   }
+  Object.assign(next.controls, turned)
   return next
 }

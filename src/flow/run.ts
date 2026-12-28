@@ -1,4 +1,5 @@
-import type { Flows, Level } from '../levels/types'
+import type { AnyLevel, Flows, Level, LoopLevel } from '../levels/types'
+import { askCause, makeLoopPlan, type LoopPlan } from './loop'
 import { askWhy, makePlan, type Plan } from './plan'
 
 export const STEPS = ['why', 'look', 'guess0', 'guess1', 'try', 'see', 'tell', 'reason', 'lesson', 'place', 'happen', 'change', 'know', 'yours', 'home'] as const
@@ -30,10 +31,17 @@ export interface Run {
   before?: { misses: Partial<Record<Step, number>>; missed: Step[]; story?: string; seed?: number }
 }
 
-export const start = (level: Level, seed: number, used: string[]): Run => ({ level: level.id, seed, used, step: 'why', tried: [], misses: {}, ways: [] })
+export const start = (level: AnyLevel, seed: number, used: string[]): Run => ({ level: level.id, seed, used, step: 'why', tried: [], misses: {}, ways: [] })
 export const planOf = (level: Level, run: Run): Plan => makePlan(level, run.seed, run.used)
+export const loopPlanOf = (level: LoopLevel, run: Run): LoopPlan => makeLoopPlan(level, run.seed, run.used)
+/** The new place of this play. */
+export const storyOf = (level: AnyLevel, run: Run): string => (level.kind === 'loop' ? loopPlanOf(level, run) : planOf(level, run)).story
 
-export function question(level: Level, run: Run): { count: number; right: number } | null {
+export function question(level: AnyLevel, run: Run): { count: number; right: number } | null {
+  if (level.kind === 'loop') {
+    const p = loopPlanOf(level, run), right = { guess0: p.guesses[0].right, guess1: p.guesses[1].right, reason: askCause(p.mission, run.seed).right, happen: p.happen.right, change: p.change.right }[run.step as string]
+    return right === undefined ? null : { count: 3, right }
+  }
   const p = planOf(level, run)
   switch (run.step) {
     case 'guess0': return { count: 3, right: p.guesses[0]!.right }
@@ -45,12 +53,12 @@ export function question(level: Level, run: Run): { count: number; right: number
   }
 }
 
-export type Move = { do: 'next' } | { do: 'answer'; card: number } | { do: 'did'; flows: Flows; trace: number[]; open?: [number, number][] } | { do: 'way'; key: string }
+export type Move = { do: 'next' } | { do: 'answer'; card: number } | { do: 'did'; flows?: Flows; trace?: number[]; open?: [number, number][] } | { do: 'way'; key: string }
 
 const forward = (run: Run): Run => ({ ...run, step: STEPS[Math.min(STEPS.length - 1, STEPS.indexOf(run.step) + 1)]!, tried: [] })
 
 /** The rules of the level. The screens only show what this says. */
-export function move(level: Level, run: Run, m: Move): Run {
+export function move(level: AnyLevel, run: Run, m: Move): Run {
   const q = question(level, run)
   switch (m.do) {
     case 'answer': {
@@ -59,12 +67,12 @@ export function move(level: Level, run: Run, m: Move): Run {
       return { ...run, tried: [...run.tried, m.card], misses: { ...run.misses, [run.step]: (run.misses[run.step] ?? 0) + miss } }
     }
     case 'next': return q && !run.tried.includes(q.right) ? run : run.step === 'try' ? run : forward(run)
-    case 'did': return run.step === 'try' ? forward({ ...run, did: m.flows, trace: m.trace, ...(m.open ? { open: m.open } : {}) }) : run
+    case 'did': return run.step === 'try' ? forward({ ...run, ...(m.flows ? { did: m.flows } : {}), ...(m.trace ? { trace: m.trace } : {}), ...(m.open ? { open: m.open } : {}) }) : run
     case 'way': return run.step === 'yours' && !run.ways.includes(m.key) ? { ...run, ways: [...run.ways, m.key] } : run
   }
 }
 
-export const answered = (level: Level, run: Run) => { const q = question(level, run); return !!q && run.tried.includes(q.right) }
+export const answered = (level: AnyLevel, run: Run) => { const q = question(level, run); return !!q && run.tried.includes(q.right) }
 
 export const partOf = (step: Step) => PARTS.findIndex((p) => p.includes(step))
 /** The furthest level she has reached, also when she has gone back since. */

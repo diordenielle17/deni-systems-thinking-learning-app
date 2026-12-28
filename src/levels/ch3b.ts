@@ -1,8 +1,12 @@
 import type { Level } from './types'
 
 export const ch3b: Level = {
+  kind: 'drum',
   id: '3B',
   chapter: 3,
+  place: 2,
+  name: 'The water drum',
+  practised: 'She practised seeing what goes in and what goes out, and what that does to the amount.',
   goal: 'Explain why the amount of something goes up, goes down or stays the same.',
   proof: 'She says both what goes in and what goes out, about something outside the app.',
   gameMove: 'She guesses first, then opens and shuts faucets to move the duck where it should be.',

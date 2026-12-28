@@ -1,7 +1,8 @@
+import { levelOf } from '../levels'
 import { PARTS, QUESTIONS, STEPS, type Grade, type Run } from '../flow/run'
 // Everything stays on this device. There is no server and no network call anywhere in the app.
-export const VERSION = 2
-export const VERSION_NAME = '0.4.3'
+export const VERSION = 3
+export const VERSION_NAME = '0.5.0'
 export const KEY = 'kislap'
 export type PicId = 'gumamela' | 'duck' | 'carabao' | 'bangka'
 export const PICS: PicId[] = ['gumamela', 'duck', 'carabao', 'bangka']
@@ -22,7 +23,10 @@ export interface Player {
   hello?: Hello
   lastSeen: number
   plays: number
+  /** The play in the place where she was last. */
   run?: Run
+  /** Unfinished plays in the other places, by level. */
+  parked?: Record<string, Run>
   done: string[]
   ideas: Idea[]
   results: Result[]
@@ -47,7 +51,8 @@ const text = (x: unknown): x is string => typeof x === 'string', num = (x: unkno
 const flows = (x: unknown): x is Run['did'] => thing(x) && num(x.in) && num(x.out)
 function game(x: unknown): Run | undefined {
   if (!thing(x) || !num(x.seed) || !STEPS.includes(x.step as Run['step']) || x.step === 'home') return undefined
-  const r = x as unknown as Run, run: Run = { level: text(r.level) ? r.level : '3B', seed: r.seed, step: r.step, used: list(r.used, text), tried: list(r.tried, num), misses: thing(r.misses) ? r.misses : {}, ways: list(r.ways, text) }
+  const r = x as unknown as Run, level = text(r.level) ? r.level : '3B'; if (!levelOf(level)) return undefined
+  const run: Run = { level, seed: r.seed, step: r.step, used: list(r.used, text), tried: list(r.tried, num), misses: thing(r.misses) ? r.misses : {}, ways: list(r.ways, text) }
   if (num(r.far) && r.far > 0) run.far = Math.min(PARTS.length - 1, Math.floor(r.far))
   if (thing(r.before) && thing(r.before.misses)) {
     const b = r.before, misses = Object.fromEntries(Object.entries(b.misses).filter(([q, n]) => QUESTIONS.includes(q as Run['step']) && num(n)))
@@ -77,6 +82,9 @@ export function read(raw: string | null): { save: Save; trouble: boolean } {
       if (isFace(p.face)) q.face = p.face
       if (isHello(p.hello)) q.hello = { audio: p.hello.audio, ms: p.hello.ms }
       const run = game(p.run); if (run) q.run = run
+      // Version 3 keeps one unfinished play for each place.
+      const parked = Object.fromEntries(Object.entries(thing(p.parked) ? p.parked : {}).flatMap(([id, g]) => { const r = game(g); return r && r.level === id && id !== run?.level ? [[id, r]] : [] }))
+      if (Object.keys(parked).length) q.parked = parked
       q.plays = Number(p.plays) || 0
       q.done = list(p.done, text); q.stories = list(p.stories, text); q.reminders = list<Reminder>(p.reminders, thing)
       q.results = list<Result>(p.results, thing).map((r) => ({ ...r, first: thing(r.first) ? r.first : {} })); q.stickers = list<Sticker>(p.stickers, (s) => thing(s) && text(s.k) && num(s.x) && num(s.y)).map((s) => ({ ...s, c: num(s.c) ? s.c : 0 })).slice(0, 8)

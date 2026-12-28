@@ -7,7 +7,7 @@ export const mix = <T,>(list: readonly T[], r: () => number): T[] => {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j]!, a[i]!] }
   return a
 }
-const pick = <T,>(list: readonly T[], r: () => number): T => list[Math.floor(r() * list.length)]!
+export const pick = <T,>(list: readonly T[], r: () => number): T => list[Math.floor(r() * list.length)]!
 
 export interface Question { flows: Flows; choices: Way[]; right: number }
 export interface FixQuestion { goal: Way; choices: Flows[]; right: number }
