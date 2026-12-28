@@ -2,6 +2,7 @@
 import { useRef, useState } from 'react'
 import { PICS, type Hello, type PicId, type Save, type Trouble } from '../app/save'
 import { openHello } from '../app/hello'
+import { useBack } from '../app/phoneBack'
 import { wake } from '../app/sound'
 import { Art } from '../app/ui'
 import { greet } from '../app/voice'
@@ -21,6 +22,7 @@ export function Grown({ save, trouble, voice, level, version, current, onSound, 
   const [typed, setTyped] = useState(''), [sure, setSure] = useState<PicId | 'all' | null>(null), [report, setReport] = useState<string | null>(null)
   const file = useRef<HTMLInputElement>(null), [said, setSaid] = useState('')
   const played = PICS.filter((p) => save.players[p]), [who, setWho] = useState<PicId | null>(current ?? played[0] ?? null)
+  useBack(onClose)
   // Three wrong answers close the page, so a child pressing buttons does not get in by luck.
   const digit = (d: string) => {
     const t = typed + d

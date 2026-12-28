@@ -18,6 +18,8 @@ export function wake() {
 }
 export const setSound = (v: boolean) => { on = v; if (!v) flowing(0) }
 export const soundOn = () => on
+/** After a locked phone: only what was already playing may start again. */
+export const rouse = () => { try { void ctx?.resume() } catch { /* fine */ } }
 export const sleep = () => { try { void ctx?.suspend() } catch { /* fine */ } }
 let talking: AudioBufferSourceNode | null = null, turn = 0
 export function stopClip() { turn++; const t = talking; talking = null; try { t?.stop() } catch { /* it had ended */ } }

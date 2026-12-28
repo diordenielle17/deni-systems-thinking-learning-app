@@ -10,6 +10,7 @@ import { held } from '../app/pause'
 import type { Player } from '../app/save'
 import { notYet, press, right as rightSound, tune } from '../app/sound'
 import { repairs, useRoom, useStuck } from '../app/guard'
+import { useBack } from '../app/phoneBack'
 import { Art, hearAgain, icon, Kislap, Mark, pokeSound, shape as frame, Stage, Tap, Turn, type Hits } from '../app/ui'
 import { hush, say, wait } from '../app/voice'
 import { StoryWorld } from '../app/worlds'
@@ -48,19 +49,19 @@ export function IslandMap({ player, done, late, night, onPlay, onBook, onClothes
 
 /** One easy picture question about what she did before. She answers, the scene plays, then the mark appears. */
 export function ReminderScreen({ player, q, story, long, onAnswer, onGo, onReplay }: { player: Player; q: Question; story: string; long: boolean; onAnswer: (right: boolean) => void; onGo: () => void; onReplay: () => void }) {
-  const box = useRef<HTMLDivElement>(null), art = useRef<SVGSVGElement>(null), world = useRef<StoryWorld | null>(null), ac = useRef<AbortController | null>(null)
+  const box = useRef<HTMLDivElement>(null), art = useRef<SVGSVGElement>(null), world = useRef<StoryWorld | null>(null), ac = useRef<AbortController | null>(null), told = useRef(false)
   const [phase, setPhase] = useState<'hello' | 'ask' | 'show' | 'done' | 'offer'>('hello'), [line, setLine] = useState(en.again), [picked, setPicked] = useState<number | null>(null), [mark, setMark] = useState(false)
   const scene = useMemo(() => storyScene(story, player.costume ?? 'raincoat', player.face), [story, player.costume, player.face])
   const tell = (l: string) => { const s = ac.current?.signal; if (!s || s.aborted) return Promise.resolve(); setLine(l); return say(l, s) }
   useLayoutEffect(() => { if (!art.current) return; const w = new StoryWorld(art.current, story); world.current = w; w.fill(stories[story]!.start); w.cue(q.flows); return () => w.destroy() }, [scene, story, q])
   useEffect(() => {
-    const a = new AbortController(); ac.current = a
-    void (async () => { setLine(en.again); await say(en.again, a.signal); await wait(900, a.signal); if (a.signal.aborted) return; setPhase('ask'); setLine(stories[story]!.line); await say(stories[story]!.line, a.signal); if (a.signal.aborted) return; setLine(happen(stories[story]!.things)); await say(happen(stories[story]!.things), a.signal) })()
+    const a = new AbortController(); ac.current = a; told.current = false
+    void (async () => { setLine(en.again); await say(en.again, a.signal); await wait(900, a.signal); if (a.signal.aborted) return; setPhase('ask'); setLine(stories[story]!.line); await say(stories[story]!.line, a.signal); if (a.signal.aborted || told.current) return; setLine(happen(stories[story]!.things)); await say(happen(stories[story]!.things), a.signal) })()
     return () => { a.abort(); hush() }
   }, [story])
   const answer = async (i: number) => {
     const sig = ac.current?.signal, w = world.current; if (phase !== 'ask' || !sig || !w) return
-    hush(); press(); setPicked(i); setPhase('show'); const good = i === q.right; onAnswer(good)
+    told.current = true; hush(); press(); setPicked(i); setPhase('show'); setLine(happen(stories[story]!.things)); const good = i === q.right; onAnswer(good)
     w.fill(stories[story]!.start); await w.run(2, sig); if (sig.aborted) return
     if (good) rightSound(); else notYet()
     setMark(true); if (!good) await tell(en.notYet)
@@ -98,8 +99,10 @@ export function EndScreen({ player, late, onHome, onGrown }: { player: Player; l
 export function IdeaBook({ player, level, onClose }: { player: Player; level: Level; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null), r = useRoom(box, { words: false }), mine = player.ideas.filter((i) => i.level === level.id), line = mine.length ? en.book : en.noBook, empty = Math.max(0, level.waysToFind - mine.length)
   useLine(line)
+  const close = () => { hush(); press(); onClose() }
+  useBack(close)
   return <div ref={box} {...frame(r, 'book')} data-step="book"><Stage scene="" view={ALL} room={r} night={0.3} calm /><h1 className="title">{line}</h1><div className="sheet"><div className="ideas">
     {mine.map((i) => <div key={i.key} className="idea" data-id={`idea-${i.key}`}><Art className="fly" html={bug(true)} /><Art html={wayPic(i.key)} /></div>)}
     {Array.from({ length: empty }, (_, i) => <div key={i} className="idea none"><Art className="fly" html={bug(true)} /><Art html={pic('guess')} /></div>)}</div></div>
-    <Tap id="leave" label="Back to the island" className="round quiet leave" on={() => { hush(); press(); onClose() }}><Art html={icon.home} /></Tap><Hear line={line} /></div>
+    <Tap id="leave" label="Back to the island" className="round quiet leave" on={close}><Art html={icon.home} /></Tap><Hear line={line} /></div>
 }

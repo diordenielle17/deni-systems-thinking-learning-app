@@ -6,6 +6,7 @@ import { at } from '../art/paint'
 import { boxPic, pic, shape, svg, waterPic } from '../art/words'
 import type { Room } from '../app/room'
 import { press } from '../app/sound'
+import { useBack } from '../app/phoneBack'
 import { Art, icon, pokeSound, Tap } from '../app/ui'
 import { say, stand } from '../app/voice'
 import type { Stop } from '../flow/run'
@@ -41,6 +42,7 @@ export function LevelBar({ stops, room, out, onJump }: { stops: Stop[]; room: Ro
     pokeSound('duck'); if (asleep.i >= 0) void say(en.sleeping, undefined, true); setAsleep((a) => ({ i, n: a.n + 1 }))
   }
   const leave = () => { press(); show({ out: true }) }
+  useBack(() => (open ? close() : leave()))
   return <>
     {!room.low && <Tap id="leave" label={out.label} className="round quiet leave" on={leave}><Art html={out.art} /></Tap>}
     <Tap id="levels" label={`${label}. Pick a level`} className="way" on={() => { press(); show({ list: true }) }}><div className="bar"><b>{label}</b><div className="stops">{stops.map((s, i) => <Sign key={i} s={s} n={i + 1} fresh={i === here - 1} />)}</div></div></Tap>

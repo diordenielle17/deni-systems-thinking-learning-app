@@ -49,7 +49,7 @@ export function Face({ player, onDone }: { player: Player; onDone: (face: string
   const [mode, setMode] = useState<'choose' | 'live' | 'place'>('choose')
   const [shot, setShot] = useState<Shot | null>(null), [p, setP] = useState<Placed>({ x: 0, y: 0, zoom: 1.2 })
   const video = useRef<HTMLVideoElement>(null), stream = useRef<MediaStream | null>(null), file = useRef<HTMLInputElement>(null), canvas = useRef<HTMLCanvasElement>(null)
-  const drag = useRef<{ id: number; x: number; y: number; from: Placed } | null>(null), alive = useRef(true)
+  const drag = useRef<{ id: number; x: number; y: number; from: Placed } | null>(null), alive = useRef(true), asking = useRef(false)
   const off = () => { stream.current?.getTracks().forEach((t) => t.stop()); stream.current = null }
   useEffect(() => { alive.current = true; return () => { alive.current = false; off() } }, [])
   const line = mode === 'place' ? en.move : en.face
@@ -69,11 +69,14 @@ export function Face({ player, onDone }: { player: Player; onDone: (face: string
   const open = async () => {
     press()
     if (!cameraAllowed()) return file.current?.click()
+    // A second touch while the phone still asks would open a second camera, and that one would stay on.
+    if (asking.current) return
+    asking.current = true
     try {
       const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 960 } }, audio: false })
       if (!alive.current) return s.getTracks().forEach((t) => t.stop())
       stream.current = s; setMode('live')
-    } catch { if (alive.current) setMode('choose') }
+    } catch { if (alive.current) setMode('choose') } finally { asking.current = false }
   }
   const snap = () => {
     const v = video.current; press()

@@ -8,11 +8,12 @@ import { EndScreen, IdeaBook, IslandMap, ReminderScreen } from '../screens/Islan
 import { Grown } from '../screens/Grown'
 import { LevelScreen } from '../screens/Level'
 import { Clothes, Face, Login } from '../screens/Start'
-import { empty, keep, newPlayer, openStore, VERSION_NAME, type PicId, type Player } from './save'
-import { setSound, sleep, wake } from './sound'
+import { empty, keep, KEY, newPlayer, openStore, VERSION_NAME, type PicId, type Player } from './save'
+import { rouse, setSound, sleep, wake } from './sound'
 import { offerUpdate } from './update'
-import { greet, hush, voiceReady } from './voice'
+import { greet, hush, stand, voiceReady } from './voice'
 import { repairs, watchSeen } from './guard'
+import { usePhoneBack } from './phoneBack'
 
 const level = ch3b
 type Screen = 'login' | 'clothes' | 'face' | 'remind' | 'map' | 'level' | 'end' | 'book' | 'grown'
@@ -45,14 +46,24 @@ export function App() {
 
   useEffect(() => { setSound(store.data.sound); void voiceReady().then(setVoice) }, [store])
   useEffect(() => offerUpdate(() => screen === 'login'), [screen])
-  // The phone locks, a call comes in, or she looks at another app: be silent, then carry on.
+  // The phone locks, a call comes in, or she looks at another app: the game stands still, and then the line she missed is said again.
   useEffect(() => {
-    const f = () => { if (document.hidden) { hush(); sleep() } else if (who) wake() }
+    let go: (() => void) | null = null
+    const f = () => { if (document.hidden) { go ??= stand(); sleep() } else { rouse(); go?.(); go = null } }
     const no = (e: Event) => e.preventDefault()
     document.addEventListener('visibilitychange', f); document.addEventListener('contextmenu', no); document.addEventListener('dragstart', no)
-    return () => { document.removeEventListener('visibilitychange', f); document.removeEventListener('contextmenu', no); document.removeEventListener('dragstart', no) }
-  }, [who])
+    return () => { document.removeEventListener('visibilitychange', f); document.removeEventListener('contextmenu', no); document.removeEventListener('dragstart', no); go?.() }
+  }, [])
 
+  // The app is open twice and she played on the other page: this page starts again at her picture, with the newest game.
+  useEffect(() => {
+    const look = () => { if (!store.catchUp()) return; hush(); setWho(null); setScreen('login'); redraw((n) => n + 1) }
+    const f = () => { if (!document.hidden) look() }, g = (e: StorageEvent) => { if (e.key === KEY || e.key === null) look() }
+    document.addEventListener('visibilitychange', f); addEventListener('storage', g)
+    return () => { document.removeEventListener('visibilitychange', f); removeEventListener('storage', g) }
+  }, [store])
+
+  usePhoneBack(who !== null || screen === 'grown')
   // What the guards repaired by themselves, for the grown-up's page. The newest ten.
   useEffect(() => {
     watchSeen()

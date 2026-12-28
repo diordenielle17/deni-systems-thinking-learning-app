@@ -30,8 +30,10 @@ export const readTime = (text: string) => 700 + text.split(/\s+/).length * 330
 /** The line that is being said now. Only one at a time. */
 interface Job { text: string; done: () => void; timer: ReturnType<typeof setTimeout> | undefined; u?: SpeechSynthesisUtterance | undefined; token?: object | undefined }
 let job: Job | null = null
-/** The line that waits while the game stands still. It is said again from its start. */
-let parked: Job | null = null
+/** The line that waits while the game stands still. It is said again from its start.
+ *  The phone can lock while a question is open, so one stop can lie on top of another. Each keeps its own line. */
+interface Stop { line: Job | null }
+const stops: Stop[] = []
 const cancel = () => { stopClip(); try { synth()?.cancel() } catch { /* fine */ } }
 /** On a slow connection the first line waits for the voice, at most 4 seconds and only once. */
 let patient = true
@@ -58,9 +60,17 @@ function begin(j: Job) {
 export function hush() { const j = job; job = null; if (j) j.u = undefined; cancel(); j?.done() }
 /** Stops the game and its words. What it gives back lets both go on. */
 export function stand(): () => void {
-  const go = hold(), j = job
-  if (j) { clearTimeout(j.timer); j.u = undefined; j.token = undefined; job = null; parked = j; cancel() }
-  return () => { hush(); const p = parked; if (j && p === j) { parked = null; job = p; begin(p) } go() }
+  const go = hold(), j = job, me: Stop = { line: j }
+  stops.push(me)
+  if (j) { clearTimeout(j.timer); j.u = undefined; j.token = undefined; job = null; cancel() }
+  return () => {
+    const i = stops.indexOf(me); if (i < 0) return
+    stops.splice(i, 1)
+    // Something else still stops the game: its end gives this line back.
+    const above = stops[i]; if (above) { if (above.line) me.line?.done(); else above.line = me.line }
+    else { hush(); if (me.line) { job = me.line; begin(me.line) } }
+    go()
+  }
 }
 /** Waits while the game stands still. */
 const free = (signal?: AbortSignal) => new Promise<void>((go) => { const f = () => { signal?.removeEventListener('abort', f); forget(f); go() }; if (!held()) return go(); signal?.addEventListener('abort', f); whenFree(f) })
@@ -70,7 +80,7 @@ export async function say(text: string, signal?: AbortSignal, over = false): Pro
   if (signal?.aborted) return
   hush()
   await new Promise<void>((res) => {
-    const stop = () => { if (job === j) hush(); else if (parked === j) { parked = null; j.done() } }
+    const stop = () => { if (job === j) hush(); else for (const s of stops) if (s.line === j) { s.line = null; j.done() } }
     const j: Job = { text, timer: undefined, done: () => { clearTimeout(j.timer); if (job === j) job = null; signal?.removeEventListener('abort', stop); res() } }
     signal?.addEventListener('abort', stop); job = j; begin(j)
   })

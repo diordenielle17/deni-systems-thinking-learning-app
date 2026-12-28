@@ -88,10 +88,13 @@ export type Trouble = 'none' | 'blocked' | 'full' | 'damaged'
 export class Store {
   data: Save
   trouble: Trouble = 'none'
+  /** What this page last saw on the device. If something else stands there now, another page of the app has played on. */
+  private known: string | null = null
   constructor(private box: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null) {
     let raw: string | null = null
     try { raw = box ? box.getItem(KEY) : null } catch { this.box = null }
     if (!this.box) this.trouble = 'blocked'
+    this.known = raw
     lost = 0
     const r = read(raw)
     if (lost && !r.trouble) try { this.box?.setItem(`${KEY}.damaged`, bare(raw!)) } catch { /* keep going */ }
@@ -101,15 +104,27 @@ export class Store {
     try { v = raw ? Number((JSON.parse(raw) as Save).v) || 0 : 0 } catch { /* already handled */ }
     if (raw && v > VERSION) try { this.box?.setItem(`${KEY}.newer`, raw) } catch { /* keep going */ }
   }
-  /** Called after every step. If the device refuses, the game goes on and only the grown-up is told. */
+  /** Another page of the app saved something newer, or erased a player: this page takes that over. True when it did. */
+  catchUp(): boolean {
+    try {
+      const raw = this.box ? this.box.getItem(KEY) : null
+      if (!this.box || raw === this.known) return false
+      const r = read(raw); this.known = raw
+      if (r.trouble) return false
+      this.data = r.save; return true
+    } catch { return false }
+  }
+  /** Called after every step. If the device refuses, the game goes on and only the grown-up is told.
+   *  An old page that is still open must never undo newer progress, or bring back a photo that was erased. */
   write(change: (d: Save) => void) {
-    change(this.data)
+    this.catchUp(); change(this.data)
     if (!this.box) return
-    try { this.box.setItem(KEY, JSON.stringify(this.data)); if (this.trouble !== 'damaged') this.trouble = 'none' } catch { this.trouble = 'full' }
+    const text = JSON.stringify(this.data)
+    try { this.box.setItem(KEY, text); this.known = text; if (this.trouble !== 'damaged') this.trouble = 'none' } catch { this.trouble = 'full' }
   }
   /** Removes everything, also the copies kept for repair. */
   erase() {
-    this.data = empty(); this.trouble = this.box ? 'none' : 'blocked'
+    this.data = empty(); this.trouble = this.box ? 'none' : 'blocked'; this.known = null
     for (const k of [KEY, `${KEY}.damaged`, `${KEY}.newer`]) try { this.box?.removeItem(k) } catch { /* keep going */ }
   }
 }
