@@ -23,6 +23,8 @@ const shift = ([x, y, w, h]: Box, [dx, dy]: readonly [number, number]): Box => [
 /** The middle of the left and the right spout. */
 export const spouts = (p: DrumPlace) => [640 - p.spout, 960 + p.spout] as const
 export type Who = 'duck' | 'cara' | 'flor' | 'kid' | 'left' | 'right' | 'rain'
+/** What she plays with in the drum scene: both faucets and the cloud. */
+export const drumPlay = (p: DrumPlace): Box[] => drumKeep(p).slice(0, 3)
 /** Touch areas for small hands, in world units. Later ones lie on top. On a small screen they grow to a finger's size. */
 export function drumHits(p: DrumPlace, scale: number): [Who, string, ...Box][] {
   const [l, r] = spouts(p), [kx, ky, ks] = p.kid, [c1, c2] = p.clouds, need = 100 / scale

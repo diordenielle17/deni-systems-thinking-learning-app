@@ -1,7 +1,7 @@
 import { PARTS, STEPS, type Grade, type Run } from '../flow/run'
 // Everything stays on this device. There is no server and no network call anywhere in the app.
 export const VERSION = 2
-export const VERSION_NAME = '0.4.0'
+export const VERSION_NAME = '0.4.1'
 export const KEY = 'kislap'
 export type PicId = 'gumamela' | 'duck' | 'carabao' | 'bangka'
 export const PICS: PicId[] = ['gumamela', 'duck', 'carabao', 'bangka']
@@ -97,12 +97,14 @@ export class Store {
     this.known = raw
     lost = 0
     const r = read(raw)
+    // The grown-up is told that something was left out.
+    if (lost && !r.trouble) r.save.reports = keep([...r.save.reports, { at: Date.now(), version: VERSION_NAME, level: '', step: 'save', actions: [], message: `${lost} damaged ${lost === 1 ? 'line' : 'lines'} in the save left out`, fixed: true }])
     if (lost && !r.trouble) try { this.box?.setItem(`${KEY}.damaged`, bare(raw!)) } catch { /* keep going */ }
     this.data = r.save
     if (r.trouble) { this.trouble = 'damaged'; try { this.box?.setItem(`${KEY}.damaged`, bare(raw!)) } catch { /* keep going */ } }
     let v = 0
     try { v = raw ? Number((JSON.parse(raw) as Save).v) || 0 : 0 } catch { /* already handled */ }
-    if (raw && v > VERSION) try { this.box?.setItem(`${KEY}.newer`, raw) } catch { /* keep going */ }
+    if (raw && v > VERSION) try { this.box?.setItem(`${KEY}.newer`, bare(raw)) } catch { /* keep going */ }
   }
   /** Another page of the app saved something newer, or erased a player: this page takes that over. True when it did. */
   catchUp(): boolean {
@@ -122,10 +124,21 @@ export class Store {
     const text = JSON.stringify(this.data)
     try { this.box.setItem(KEY, text); this.known = text; if (this.trouble !== 'damaged') this.trouble = 'none' } catch { this.trouble = 'full' }
   }
-  /** Removes everything, also the copies kept for repair. */
+  /** Removes one player, also from the copies kept for repair. A copy that cannot be read is removed whole. */
+  forget(id: PicId) {
+    this.write((d) => { delete d.players[id] })
+    for (const k of [`${KEY}.damaged`, `${KEY}.newer`]) try {
+      const raw = this.box?.getItem(k); if (!raw) continue
+      let copy: Partial<Save> | null = null; try { copy = JSON.parse(raw) as Partial<Save> } catch { /* it goes */ }
+      if (!copy?.players) { this.box!.removeItem(k); continue }
+      delete copy.players[id]; if (Object.keys(copy.players).length) this.box!.setItem(k, JSON.stringify(copy)); else this.box!.removeItem(k)
+    } catch { /* keep going */ }
+  }
+  /** Removes everything, also the copies kept for repair, and also when this page plays without the save. */
   erase() {
+    let box = this.box; if (!box) try { box = window.localStorage } catch { /* the browser keeps nothing */ }
     this.data = empty(); this.trouble = this.box ? 'none' : 'blocked'; this.known = null
-    for (const k of [KEY, `${KEY}.damaged`, `${KEY}.newer`]) try { this.box?.removeItem(k) } catch { /* keep going */ }
+    for (const k of [KEY, `${KEY}.damaged`, `${KEY}.newer`]) try { box?.removeItem(k) } catch { /* keep going */ }
   }
 }
 /** The very last way out: play without the save. It stays on the device untouched, for the next time the app opens. */

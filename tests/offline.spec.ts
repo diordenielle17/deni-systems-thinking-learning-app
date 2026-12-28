@@ -14,17 +14,19 @@ const serve = async () => {
 }
 const ready = (p: import('@playwright/test').Page) => p.evaluate(async () => { await navigator.serviceWorker.ready; for (let i = 0; i < 50 && !navigator.serviceWorker.controller; i++) await new Promise((r) => setTimeout(r, 100)); return !!navigator.serviceWorker.controller })
 
+/** As fast as a child can: a button that has just appeared is not ready for the first moment. */
+const tap = async (p: import('@playwright/test').Page, id: string) => { const b = p.locator(`[data-id=${id}]`); await b.waitFor(); await p.waitForTimeout(450); await b.tap() }
 test('starts and plays with no internet at all', async ({ page }) => {
   const s = await serve(), bad: string[] = []; page.on('pageerror', (e) => bad.push(e.message))
   await page.goto(s.url); expect(await ready(page)).toBe(true); s.down(); await page.reload()
-  await page.locator('[data-id=pic-duck]').tap(); await page.locator('[data-id=wear-frog]').tap(); await page.locator('[data-id=no-photo]').tap(); await page.locator('[data-id=place-2]').tap(); await expect(page.locator('[data-step=why]')).toBeVisible()
+  await tap(page, 'pic-duck'); await tap(page, 'wear-frog'); await tap(page, 'no-photo'); await tap(page, 'place-2'); await expect(page.locator('[data-step=why]')).toBeVisible()
   expect(await page.evaluate(() => document.fonts.check('700 20px Andika'))).toBe(true); expect(bad).toEqual([]); s.close()
 })
 test('an update waits while she plays, then keeps her progress', async ({ page }) => {
   const s = await serve(); await page.goto(s.url); await ready(page); await page.reload()
-  await page.locator('[data-id=pic-duck]').tap(); await page.locator('[data-id=wear-frog]').tap(); await page.locator('[data-id=no-photo]').tap()
+  await tap(page, 'pic-duck'); await tap(page, 'wear-frog'); await tap(page, 'no-photo')
   writeFileSync(join(s.dir, 'index.html'), readFileSync(join(s.dir, 'index.html'), 'utf8').replace('<title>', '<title>New ')); writeFileSync(join(s.dir, 'sw.js'), readFileSync(join(s.dir, 'sw.js'), 'utf8').replace(/kislap-\w+/, 'kislap-newer'))
   await page.evaluate(async () => { const r = (await navigator.serviceWorker.getRegistration())!; await r.update(); for (let i = 0; i < 50 && !r.waiting; i++) await new Promise((d) => setTimeout(d, 100)) })
   await page.waitForTimeout(3500); expect(await page.title(), 'no change while she is on the island').toBe('Kislap Island')
-  await page.locator('[data-id=leave]').tap(); await page.waitForTimeout(700); await page.locator('[data-id=yes]').tap(); await expect(page).toHaveTitle('New Kislap Island', { timeout: 10_000 }); expect(await page.evaluate(() => (JSON.parse(localStorage.getItem('kislap')!) as { players: { duck: { costume: string } } }).players.duck.costume)).toBe('frog'); s.close()
+  await tap(page, 'leave'); await page.waitForTimeout(700); await tap(page, 'yes'); await expect(page).toHaveTitle('New Kislap Island', { timeout: 10_000 }); expect(await page.evaluate(() => (JSON.parse(localStorage.getItem('kislap')!) as { players: { duck: { costume: string } } }).players.duck.costume)).toBe('frog'); s.close()
 })

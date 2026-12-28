@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { best, camera } from '../art/camera'
-import { DRUM_PLACES, drumHits, drumKeep, TALE_PLACES, type DrumPlace } from '../art/places'
+import { DRUM_PLACES, drumHits, drumKeep, drumPlay, TALE_PLACES, type DrumPlace } from '../art/places'
 import { kislap } from '../art/friends'
 import { at } from '../art/paint'
 import { drumScene, STICKERS, storyScene } from '../art/scenes'
@@ -11,7 +11,7 @@ import { held } from '../app/pause'
 import type { Room } from '../app/room'
 import type { Player, Sticker } from '../app/save'
 import { firefly, notYet, right as rightSound, press as pressSound, tune } from '../app/sound'
-import { Art, hearAgain, icon, Kislap, Mark, pokeSound, shape as frame, Stage, Tap, Turn, wave, type HitId, type Hits } from '../app/ui'
+import { Art, hearAgain, icon, Kislap, Mark, pokeSound, shape as frame, Stage, Tap, Turn, useReady, wave, type HitId, type Hits } from '../app/ui'
 import { greet, hush, say, settled, wait } from '../app/voice'
 import { stories } from '../levels/stories'
 import { wayOf, type Flows, type Level, type Way } from '../levels/types'
@@ -92,7 +92,7 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
     t.play('cue-out', 'pulse'); await speak(en.countOut[f.out - 1]!, s, countPic(plan.story, f.out, 'out', costume, player.face, `0 0 ${190 + 62 * f.out} 100`))
   }, [speak, plan.story, costume, player.face])
   /** Back to the goal, or to what she has reached. */
-  const home = useCallback((s: AbortSignal) => (now.current.ways.length < level.waysToFind ? speak(task, s, taskPics) : speak(en.allWays, s)), [level, speak, task, taskPics])
+  const home = useCallback((s: AbortSignal) => (now.current.ways.length < level.waysToFind ? speak(task, s, taskPics) : speak(en.allWays[now.current.ways.length - level.waysToFind] ?? task, s)), [level, speak, task, taskPics])
 
   // Each step has a small script. Leaving the step stops it at once.
   useEffect(() => {
@@ -103,7 +103,7 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
     const done = () => show({ phase: 'done' })
     const over = answered(level, me), did = me.did ?? { in: 1, out: 1 }, frames = framesOf(me)
     const go = async () => {
-      if (d) { d.clearTrail(); d.star(null); d.hold(0); d.point(null); d.on('hush', false); d.on('lined', step === 'see'); d.on('paused', true); d.running = false }
+      if (d) { d.clearTrail(); d.star(null); d.hold(0); d.point(null); d.on('hush', false); d.on('lined', step === 'see'); d.running = false }
       if (step === 'why' && d) {
         // No rain and almost no water: this is why they need her.
         d.setup({ in: 0, out: 0 }, 0.08)
@@ -112,7 +112,7 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
       } else if (step === 'look' && d) {
         // Rain fills the drum. Then she opens a faucet herself, and hears what the water is for and what the job is.
         const l = level.look
-        d.setup({ in: 1, out: 0 }, 0.3); d.running = true; d.on('paused', false); d.play('cloud-1', 'wiggle')
+        d.setup({ in: 1, out: 0 }, 0.3); d.running = true; d.play('cloud-1', 'wiggle')
         await speak(l.rain, sig, pic('in', 1)); d.play('duckIn', 'hop'); await speak(l.duck, sig, amount('up'))
         if (sig.aborted) return
         d.set({ rain: 0 }); d.running = false; d.on('busy', true); touched.current = 0; show({ phase: 'play' })
@@ -125,7 +125,7 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
         const left = d.state.controls.left! > 0
         await speak(left ? l.bath : l.drink, sig, whoPic(left ? 'cara' : 'flor')); d.play('duckIn', 'hop'); await speak(l.down, sig, amount('down'))
         if (sig.aborted) return
-        d.running = false; d.on('paused', true); d.on('busy', false); d.play('drum', 'hop'); done(); await speak(l.job, sig, amount('same'))
+        d.running = false; d.on('busy', false); d.play('drum', 'hop'); done(); await speak(l.job, sig, amount('same'))
       } else if ((step === 'guess0' || step === 'guess1') && d) {
         const q = plan.guesses[step === 'guess0' ? 0 : 1]!
         d.setup(q.flows, 0.5)
@@ -167,9 +167,9 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
             }
             if (m.way === 'up' ? v >= m.star && wayOf(f) === 'up' : m.way === 'down' ? v <= m.star && wayOf(f) === 'down' : steady >= 3.5) { finished = true; trace.push(frame(v)); end() }
           }
-          d.running = true; d.on('paused', false); d.on('busy', true)
+          d.running = true; d.on('busy', true)
         })
-        d.onTick = null; d.running = false; d.on('busy', false); d.on('paused', true); d.point(null)
+        d.onTick = null; d.running = false; d.on('busy', false); d.point(null)
         if (sig.aborted) return
         chat.current?.abort(); show({ phase: 'watch' }); rightSound(); d.play('duckIn', 'hop'); d.play('kid', 'hop')
         await cheer(en.didIt, sig)
@@ -179,7 +179,7 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
         // It shows what she did and where the water went. The reason is still hers to find.
         const a = frames[0]!
         d.set({ rain: did.in, left: a.l, right: a.r }, a.v); d.setLine([a.v])
-        await speak(en.look, sig); d.on('paused', false); await d.replay(frames, Math.min(4200, 2200 + 250 * Math.max(0, turnsIn(frames) - 4)), sig); await d.trail(sig)
+        await speak(en.look, sig); await d.replay(frames, Math.min(4200, 2200 + 250 * Math.max(0, turnsIn(frames) - 4)), sig); await d.trail(sig)
         if (sig.aborted) return
         done(); d.play('duckIn', 'hop'); await speak(en.went[wayOf(did)], sig, amount(wayOf(did)))
       } else if (step === 'tell' && d) {
@@ -195,8 +195,8 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
         d.set({ rain: did.in, left: z.l, right: z.r }, w === 'up' ? 0.3 : w === 'down' ? 0.8 : 0.5)
         await Promise.all([speak(en.rain[did.in]!, sig, pic('in', did.in)), d.trail(sig, 'in')]); if (sig.aborted) return
         await Promise.all([speak(en.faucets[did.out]!, sig, pic('out', did.out)), d.trail(sig, 'out')]); if (sig.aborted) return
-        d.running = true; d.on('paused', false); await Promise.all([speak(level.phrase[w], sig, flows(did.in, z.l, z.r) + amount(w)), wait(2600, sig)]); if (sig.aborted) return
-        d.running = false; d.on('paused', true); done(); await speak(en.lesson, sig, svg(goesIn()) + svg(goesOut()))
+        d.running = true; await Promise.all([speak(level.phrase[w], sig, flows(did.in, z.l, z.r) + amount(w)), wait(2600, sig)]); if (sig.aborted) return
+        d.running = false; done(); await speak(en.lesson, sig, svg(goesIn()) + svg(goesOut()))
       } else if (step === 'place' && t) {
         // A new story: what is in it, who brings the things, and who takes them.
         const st = stories[plan.story]!
@@ -223,7 +223,7 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
         if (!sig.aborted) tune()
         done()
       } else if (step === 'yours' && d) {
-        d.set({ rain: 1, left: 0, right: 0 }, 0.5); d.setLine([0.5]); d.running = true; d.on('paused', false); d.on('busy', true)
+        d.set({ rain: 1, left: 0, right: 0 }, 0.5); d.setLine([0.5]); d.running = true; d.on('busy', true)
         show({ phase: 'play' }); d.play('cloud-1', 'wiggle'); chatter(async (s) => { await speak(en.free, s, pic('in', 1)); await home(s) })
       }
     }
@@ -250,11 +250,11 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
     // Show first, mark second: she sees the result with her own eyes before the mark appears.
     if (d && (step === 'guess0' || step === 'guess1')) {
       const g = plan.guesses[step === 'guess0' ? 0 : 1]!
-      d.setup(g.flows, 0.5); d.running = true; d.on('paused', false); await wait(3800, sig); d.running = false; d.on('paused', true)
+      d.setup(g.flows, 0.5); d.running = true; await wait(3800, sig); d.running = false
       if (good && !sig.aborted) await praise(reason(g.flows, wayOf(g.flows)), inOut(g.flows))
     } else if (d && step === 'reason') {
       const did = after.did ?? { in: 1, out: 1 }
-      d.on('hush', false); d.on('paused', false); await d.trail(sig)
+      d.on('hush', false); await d.trail(sig)
       if (good && !sig.aborted) await praise(en.yes, amount(wayOf(did)), true)
     } else if (t) {
       const f = step === 'happen' ? plan.happen.flows : plan.change.choices[card]!
@@ -378,8 +378,8 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
       <div className="tools"><Tap id="what" label="What if?" className="round quiet" on={() => { setTray(false); setWhat(true) }}><Art html={pic('guess')} /></Tap>
         <Tap id="friends" label="Add friends" className="round quiet" on={() => setTray(!tray)}><Art html={svg(at(50, 56, STICKERS.frog!(), 0.6))} /></Tap>
         <Tap id="go" label="I am done" className="round go" on={() => { setTray(false); if (telling) return next(); chatter((s) => speak(en.story, s, svg(shape.talk()))) }}><Art html={telling ? svg(shape.talk()) : icon.go} /></Tap></div>
-      {tray && <div className="tray">{Object.entries(STICKERS).map(([k, f]) => <Tap key={k} id={`add-${k}`} label={`Add ${k}`} on={() => { if (player.stickers.length < 8) { pressSound(); onStickers([...player.stickers, { k, ...freeSpot(box.current!, player.stickers, r, spot), c: 0 }]) } setTray(false) }}><Art html={svg(at(50, 54, f(), 0.52))} /></Tap>)}</div>}
-      {what && <div className="what" onPointerUp={(e) => { if (e.target === e.currentTarget) setWhat(false) }}>{level.whatIfs.map((w) => <Tap key={w.id} id={`if-${w.id}`} label={w.line} on={() => whatIf(w)}><Art html={w.id === 'dry' ? pic('in', 0) : w.id === 'wet' ? pic('in', 2) : bathPic()} /><span className="txt">{w.line}</span></Tap>)}</div>}
+      {tray && <div className="tray">{Object.entries(STICKERS).map(([k, f]) => <Tap key={k} id={`add-${k}`} label={`Add ${k}`} on={() => { const old = player.stickers.slice(-7); pressSound(); onStickers([...old, { k, ...freeSpot(box.current!, old, r, spot), c: 0 }]); setTray(false) }}><Art html={svg(at(50, 54, f(), 0.52))} /></Tap>)}</div>}
+      {what && <Sheet onClose={() => setWhat(false)}>{level.whatIfs.map((w) => <Tap key={w.id} id={`if-${w.id}`} label={w.line} on={() => whatIf(w)}><Art html={w.id === 'dry' ? pic('in', 0) : w.id === 'wet' ? pic('in', 2) : bathPic()} /><span className="txt">{w.line}</span></Tap>)}</Sheet>}
     </>}
     {ui.phase === 'tell' && <div className="acts"><Tap id="go" label="I said it" className="round go" on={() => void thank()}><Art html={svg(shape.talk())} /></Tap></div>}
     {ui.phase === 'done' && run.step !== 'yours' && <div className="acts">
@@ -388,22 +388,28 @@ export function LevelScreen({ level, player, run, night, onRun, onIdea, onSticke
   </div>
 }
 
+/** The what-if cards. A touch beside them closes them, but not the second touch of the one that opened them. */
+function Sheet({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  const ready = useReady(); return <div className="what" onPointerUp={(e) => { if (e.target === e.currentTarget && ready()) onClose() }}>{children}</div>
+}
 type Box = [number, number, number, number]
 const inside = (x: number, y: number, [bx, by, w, h]: Box, m = 0) => x > bx - m && x < bx + w + m && y > by - m && y < by + h + m
 const seenBox = ({ w: W, h: H, edge: e }: Room, p: DrumPlace): Box => { const { box, scale: k } = camera(p.view, W, H, e), [x, y, w, h] = box.split(' ').map(Number) as Box; return [x + e.l / k + 40, y + e.t / k + 40, w - (e.l + e.r) / k - 80, h - (e.t + e.b) / k - 60] }
 const hold = (p: { x: number; y: number }, [x, y, w, h]: Box) => ({ x: Math.min(x + w, Math.max(x, p.x)), y: Math.min(y + h, Math.max(y, p.y)) })
 /** Buttons, words and firefly slots: a friend must never hide under one of these. */
 const wallsOf = (root: Element) => [...root.querySelectorAll('.tap,.say,.slots')].filter((e) => !e.closest('.tray')).map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height] as Box })
-/** The nearest place to a finger that is not under a button. */
-function clear(root: Element, x: number, y: number): [number, number] {
-  const walls = wallsOf(root), W = root.clientWidth, H = root.clientHeight, free = (a: number, b: number) => a > 30 && b > 30 && a < W - 30 && b < H - 30 && !walls.some((w) => inside(a, b, w, 20))
+/** What she plays with: a friend on top of it would make it dead. The margin leaves its middle free for a finger. */
+const blocks = (x: number, y: number, place: DrumPlace) => drumPlay(place).some((b) => inside(x, y, b, 60))
+/** The nearest place to a finger that is not under a button, and not on something she plays with. */
+function clear(root: Element, x: number, y: number, m: DOMMatrix, place: DrumPlace): [number, number] {
+  const walls = wallsOf(root), W = root.clientWidth, H = root.clientHeight, free = (a: number, b: number) => { if (a < 31 || b < 31 || a > W - 31 || b > H - 31 || walls.some((w) => inside(a, b, w, 20))) return false; const q = new DOMPoint(a, b).matrixTransform(m); return !blocks(q.x, q.y, place) }
   for (let r = 0; r < Math.max(W, H); r += 8) for (let i = 0; i < (r ? 24 : 1); i++) { const a = x + r * Math.cos((i * Math.PI) / 12), b = y + r * Math.sin((i * Math.PI) / 12); if (free(a, b)) return [a, b] }
   return [x, y]
 }
-/** Friends keep their place. Only when the phone turned and one would hide something, it steps aside. */
+/** Friends keep their place, but never on something she plays with. When the phone turned and one would hide something, it steps aside too. */
 const settle = (list: Sticker[], view: Box, place: DrumPlace) => { const keep = drumKeep(place), ok = (p: { x: number; y: number }) => !keep.some((b) => inside(p.x, p.y, b)); return list.map((s) => {
-  const p = hold(s, view); if (s.place === place.name || ok(p)) return p
-  for (let d = 20; d < 900; d += 20) for (let i = 0; i < 24; i++) { const q = { x: p.x + d * Math.cos((i * Math.PI) / 12), y: p.y + d * Math.sin((i * Math.PI) / 12) }; if (inside(q.x, q.y, view) && ok(q)) return q }
+  const p = hold(s, view); if (s.place === place.name ? !blocks(p.x, p.y, place) : ok(p) && !blocks(p.x, p.y, place)) return p
+  for (let d = 20; d < 900; d += 20) for (let i = 0; i < 24; i++) { const q = { x: p.x + d * Math.cos((i * Math.PI) / 12), y: p.y + d * Math.sin((i * Math.PI) / 12) }; if (inside(q.x, q.y, view) && ok(q) && !blocks(q.x, q.y, place)) return q }
   return p
 }) }
 /** Where a new friend appears: in sight, never under a button or the words, near the water, and apart from the others. */
@@ -425,7 +431,7 @@ function Stickers({ room: r, place, list, change }: { room: Room; place: DrumPla
   const ref = useRef<SVGSVGElement>(null), grab = useRef<{ i: number; id: number; moved: boolean; sx: number; sy: number } | null>(null)
   const [live, setLive] = useState<{ i: number; x: number; y: number } | null>(null), [sel, setSel] = useState<number | null>(null)
   const { box } = camera(place.view, r.w, r.h, r.edge), sight = seenBox(r, place), shown = settle(list, sight, place)
-  const spot = (e: React.PointerEvent, drop = false) => { const m = ref.current?.getScreenCTM(), root = ref.current?.closest('.level'); if (!m || !root) return { x: 800, y: 700 }; const [x, y] = drop ? clear(root, e.clientX, e.clientY) : [e.clientX, e.clientY], q = new DOMPoint(x, y).matrixTransform(m.inverse()); return hold(q, sight) }
+  const spot = (e: React.PointerEvent, drop = false) => { const m = ref.current?.getScreenCTM(), root = ref.current?.closest('.level'); if (!m || !root) return { x: 800, y: 700 }; const inv = m.inverse(), [x, y] = drop ? clear(root, e.clientX, e.clientY, inv, place) : [e.clientX, e.clientY], q = new DOMPoint(x, y).matrixTransform(inv); return hold(q, sight) }
   return <svg ref={ref} viewBox={box} className="hits stickers" style={{ pointerEvents: 'none' }}>
     {sel !== null && <rect x="-500" y="560" width="2700" height="600" fill="#fff" fillOpacity="0" style={{ pointerEvents: 'all' }} onPointerUp={(e) => { const q = spot(e, true), i = sel; setSel(null); change(list.map((s, j) => (j === i ? { ...s, ...q, place: place.name } : s))) }} />}
     {list.map((s, i) => { const p = live?.i === i ? live : shown[i]!; return <g key={i} data-id={`sticker-${i}`} className="sticker" transform={`translate(${p.x} ${p.y})`} style={{ pointerEvents: 'all', filter: s.c ? `hue-rotate(${s.c * 60}deg)` : undefined }}

@@ -41,7 +41,10 @@ abstract class World {
 
 export class DrumWorld extends World {
   state: State
-  running = false
+  private going = false
+  /** The water moves. The rain and the streams stop and start with it: rain that falls into water that stands still would show a wrong answer. */
+  get running() { return this.going }
+  set running(v: boolean) { this.going = v; this.on('paused', !v) }
   onTick: ((level: number, dt: number) => void) | null = null
   private raf = 0
   private last = 0
@@ -52,7 +55,7 @@ export class DrumWorld extends World {
   constructor(el: SVGSVGElement, private level: Level) {
     super(el)
     this.state = begin(level.system, { rain: 1, left: 0, right: 0 })
-    this.setLine([this.water]); this.paint()
+    this.setLine([this.water]); this.paint(); this.running = false
     const loop = (t: number) => { if (this.dead) return; this.frame(t); this.raf = requestAnimationFrame(loop) }
     this.raf = requestAnimationFrame(loop)
   }
@@ -142,8 +145,9 @@ export class DrumWorld extends World {
   /** Plays back what she did, faster. Every moment shows the faucets as they really were. */
   async replay(f: Frame[], ms: number, signal?: AbortSignal) {
     const at60 = this.sixty(f)
+    this.on('paused', false)
     await tween(ms, (q) => { const i = Math.max(1, Math.round(q * 60)); this.frameAt(at60[i - 1]!); this.setLine(at60.slice(0, i).map((x) => x.v)) }, signal)
-    this.paint()
+    this.on('paused', !this.going); this.paint()
   }
   destroy() { this.dead = true; cancelAnimationFrame(this.raf); flowing(0) }
 }

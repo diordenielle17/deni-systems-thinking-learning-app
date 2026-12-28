@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { camera, type Focus } from '../art/camera'
 import type { Who } from '../art/places'
 import { kislap } from '../art/friends'
@@ -17,13 +17,16 @@ export function hearAgain(line: string, signal?: AbortSignal) {
   document.querySelector('.say>div, .title')?.animate([{ scale: 1 }, { scale: 1.07 }, { scale: 1 }], { duration: 700, easing: 'ease-in-out' })
   again(line, signal)
 }
+/** Something that has just appeared under her finger is not ready yet: the second touch of a quick double touch must do nothing there. */
+const CALM = 400
+export function useReady(what = ''): () => boolean { const born = useRef(Infinity); useLayoutEffect(() => { born.current = performance.now() }, [what]); return useCallback(() => performance.now() - born.current > CALM, []) }
 const lastPress = new Map<string, number>()
 /** Small hands: a finger may slide, press long, touch twice, or rest elsewhere. Each of these counts as one touch. */
 export function usePress(id: string, act: () => void) {
-  const down = useRef(new Map<number, [number, number]>())
+  const down = useRef(new Map<number, [number, number]>()), ready = useReady()
   const go = () => { const n = performance.now(); if (n - (lastPress.get(id) ?? -1e4) < 380) return; lastPress.set(id, n); act() }
   return {
-    onPointerDown: (e: React.PointerEvent) => { down.current.set(e.pointerId, [e.clientX, e.clientY]); try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* already gone */ } },
+    onPointerDown: (e: React.PointerEvent) => { if (!ready()) return; down.current.set(e.pointerId, [e.clientX, e.clientY]); try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* already gone */ } },
     onPointerUp: (e: React.PointerEvent) => { const d = down.current.get(e.pointerId); down.current.delete(e.pointerId); if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) < 90) go() },
     onPointerCancel: (e: React.PointerEvent) => { down.current.delete(e.pointerId) },
     onClick: (e: React.MouseEvent) => { if (e.detail === 0) go() },

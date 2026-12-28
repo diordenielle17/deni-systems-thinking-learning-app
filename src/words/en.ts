@@ -24,7 +24,7 @@ export const en = {
   faucet: 'Touch a faucet.',
   cloud: 'Touch the cloud too!',
   spills: 'Too much! It spills.',
-  empty: 'Empty! No more water.',
+  empty: 'The drum is empty!',
   didIt: 'You did it!',
   look: 'Look what you did!',
   went: { up: 'The duck went up!', same: 'The duck stayed!', down: 'The duck went down!' } satisfies Record<Way, string>,
@@ -43,7 +43,8 @@ export const en = {
   newWay: 'That is a new way!',
   oldWay: 'You know this one. Try a new way!',
   secret: 'A secret way! None in, none out.',
-  allWays: 'You found three ways!',
+  /** Three ways, and one more when she goes on looking. */
+  allWays: ['You found three ways!', 'You found four ways!'],
   happened: 'Look what happened!',
   story: 'Tell me about your island.',
   home: 'Now play with a real cup!',

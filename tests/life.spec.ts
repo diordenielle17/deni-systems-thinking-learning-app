@@ -48,7 +48,7 @@ test('the reminder: after a quick answer the question is not asked again', async
   await game.page.addInitScript(() => { const w = window as unknown as { played: number }; w.played = 0; const p = AudioBufferSourceNode.prototype, go = p.start; p.start = function (...a) { if (!this.loop) w.played++; return go.apply(this, a as []) } })
   const played = async () => { await game.page.waitForTimeout(150); return game.page.evaluate(() => (window as unknown as { played: number }).played) }
   await game.open(save({ duck: player({ lastSeen: NOW - 5 * 3600_000, plays: 1, done: ['3B'], stories: ['cookies'], results: [{ level: '3B', at: NOW - 5 * 3600_000, grade: 'alone', first: { happen: true }, story: 'cookies', seed: 5 }] }) }))
-  await game.login(); await game.touch('no-photo'); expect(await game.step()).toBe('reminder'); await game.until('ask'); expect(await said(game)).not.toContain('?')
+  await game.login(); await game.touch('no-photo'); expect(await game.step()).toBe('reminder'); await game.until('ask'); await game.go(450); expect(await said(game)).not.toContain('?')
   const before = await played(); expect(before).toBeGreaterThan(0); await game.touch('card-0'); await game.go(1000); expect(await game.phase()).toBe('show'); expect(await played()).toBe(before); game.clean()
 })
 const back = async (game: Game) => { await game.page.evaluate(() => history.back()); await game.page.waitForTimeout(120); await game.go(450) }

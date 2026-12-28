@@ -26,7 +26,7 @@ const bug = (lit: boolean) => svg(`<g transform="translate(50 46) scale(.62)">${
 
 export function IslandMap({ player, done, late, night, onPlay, onBook, onClothes, onLeave, onGrown, onJump }: { onJump: (to: number) => void; player: Player; done: boolean; late: boolean; night: number; onPlay: () => void; onBook: () => void; onClothes: () => void; onLeave: () => void; onGrown: () => void }) {
   const box = useRef<HTMLDivElement>(null), r = useRoom(box), place = best(MAP_PLACES, r.w, r.h, r.edge)
-  const art = useRef<SVGSVGElement>(null), [line, setLine] = useState(late ? en.night : en.map)
+  const art = useRef<SVGSVGElement>(null), home = late ? en.night : en.map, [line, setLine] = useState(home)
   const costume = player.costume ?? 'raincoat'
   const scene = useMemo(() => mapScene(done, place) + at(...place.kid, `<g class="kid">${kid(costume, player.face)}</g>`, 0.9), [done, costume, player.face, place])
   const hits = useMemo((): Hits => [...place.at.map(([x, y], i): Hits[number] => [`place-${i}`, i === 2 ? 'Water drum' : 'Sleeping', x - 115, y - 130, 230, 230]), ['me', 'Change clothes', place.kid[0] - 80, place.kid[1] - 196, 160, 220]], [place])
@@ -37,6 +37,8 @@ export function IslandMap({ player, done, late, night, onPlay, onBook, onClothes
     const e = art.current?.querySelector(`[data-p="${id}"]`); e?.classList.remove('wiggle'); void e?.getBoundingClientRect(); e?.classList.add('wiggle')
     pokeSound('duck'); if (line === en.sleeping) void say(en.sleeping); else setLine(en.sleeping)
   }
+  // After a sleeping place Kislap says again where she can play.
+  useEffect(() => { if (line === home) return; const a = new AbortController(); void wait(4500, a.signal).then(() => { if (!a.signal.aborted) setLine(home) }); return () => a.abort() }, [line, home])
   useEffect(() => { if (late) return; const t = setInterval(() => { if (document.hidden || held()) return; const e = art.current?.querySelector('[data-p="place-2"]'); e?.classList.remove('hop'); void e?.getBoundingClientRect(); e?.classList.add('hop') }, 8000); return () => clearInterval(t) }, [late])
   return <div ref={box} {...frame(r, 'map')} data-step="map" data-place={place.name}>
     <Stage scene={scene} view={place.view} room={r} night={night} svgRef={art} hits={hits} onHit={hit as never} />

@@ -29,7 +29,7 @@ html,body,#root{height:100%;margin:0;overflow:hidden;background:var(--deep);colo
 /* gentle life, which stops while she thinks */
 .bob{animation:bob 4s ease-in-out infinite}.bob.b{animation-duration:5.5s}@keyframes bob{50%{transform:translateY(-10px)}}
 .wing{transform-origin:-6px -2px;animation:wing .32s ease-in-out infinite alternate}@keyframes wing{from{transform:rotate(-8deg)}to{transform:rotate(12deg)}}
-.calm .bob,.calm .wing,.calm .lamp{animation-play-state:paused}
+.calm .bob,.calm .wing,.calm .lamp,.paused .drop,.paused .flow{animation-play-state:paused}
 .hop,.wiggle,.call,.wave,.kid{transform-box:fill-box;transform-origin:50% 100%}.wiggle,.call{transform-origin:50% 50%}.hear.call{transform-box:border-box}
 .hop{animation:hop .5s cubic-bezier(.3,1.4,.6,1)}@keyframes hop{40%{translate:0 -24px}}
 .wiggle{animation:wiggle .9s ease-in-out}@keyframes wiggle{15%,55%{rotate:-18deg}35%,75%{rotate:18deg}}

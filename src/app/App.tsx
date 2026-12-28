@@ -18,7 +18,7 @@ import { usePhoneBack } from './phoneBack'
 const level = ch3b
 type Screen = 'login' | 'clothes' | 'face' | 'remind' | 'map' | 'level' | 'end' | 'book' | 'grown'
 const seedNow = () => Math.random()
-const LONG = 10 * 60_000
+const LONG = 10 * 60_000, AWAY = 30 * 60_000
 
 class Net extends Component<{ children: ReactNode; onBreak: (e: unknown) => void }, { broken: boolean }> {
   override state = { broken: false }
@@ -39,17 +39,26 @@ export function App() {
   const stops = useRef(0), [fatal, setFatal] = useState<Error | null>(null); if (fatal) throw fatal
 
   const log = useCallback((s: string) => { actions.current = [...actions.current, s].slice(-20) }, [])
-  const change = useCallback((id: PicId, f: (p: Player) => Player) => {
-    store.write((d) => { d.players[id] = { ...f(d.players[id] ?? newPlayer(Date.now())), lastSeen: Date.now() } }); redraw((n) => n + 1)
+  /** `playing` means that she has really played. Logging in or a visit by the grown-up does not count, or she would miss her reminder. */
+  const change = useCallback((id: PicId, f: (p: Player) => Player, playing = true) => {
+    store.write((d) => { const p = d.players[id] ?? newPlayer(Date.now()); d.players[id] = { ...f(p), lastSeen: playing ? Date.now() : p.lastSeen } }); redraw((n) => n + 1)
   }, [store])
-  const edit = useCallback((f: (p: Player) => Player) => { if (who) change(who, f) }, [who, change])
+  const edit = useCallback((f: (p: Player) => Player, playing = true) => { if (who) change(who, f, playing) }, [who, change])
 
   useEffect(() => { setSound(store.data.sound); void voiceReady().then(setVoice) }, [store])
-  useEffect(() => offerUpdate(() => screen === 'login'), [screen])
+  const [greeting, setGreeting] = useState<PicId | null>(null)
+  useEffect(() => offerUpdate(() => screen === 'login' && !greeting), [screen, greeting])
   // The phone locks, a call comes in, or she looks at another app: the game stands still, and then the line she missed is said again.
   useEffect(() => {
     let go: (() => void) | null = null
-    const f = () => { if (document.hidden) { go ??= stand(); sleep() } else { rouse(); go?.(); go = null } }
+    let since = 0
+    const f = () => {
+      if (document.hidden) { since = Date.now(); go ??= stand(); return sleep() }
+      // Away for long: she starts at her picture, so the reminder and the time of day are right. Time away is never play time.
+      const away = since ? Math.max(0, Date.now() - since) : 0; since = 0; began.current += away
+      if (away > AWAY) { hush(); setWho(null); setScreen('login') }
+      rouse(); go?.(); go = null
+    }
     const no = (e: Event) => e.preventDefault()
     document.addEventListener('visibilitychange', f); document.addEventListener('contextmenu', no); document.addEventListener('dragstart', no)
     return () => { document.removeEventListener('visibilitychange', f); document.removeEventListener('contextmenu', no); document.removeEventListener('dragstart', no); go?.() }
@@ -89,7 +98,6 @@ export function App() {
   }, [broke])
 
   // Her own picture glows while Kislap says her name. Then the next screen comes by itself.
-  const [greeting, setGreeting] = useState<PicId | null>(null)
   const pick = async (id: PicId) => {
     if (greeting) return
     wake(); const hello = store.data.players[id]?.hello
@@ -97,10 +105,10 @@ export function App() {
     log(`login ${id}`); stops.current = 0; began.current = Date.now(); setLate(false); setWho(id)
     const p = store.data.players[id] ?? newPlayer(Date.now()), b = comeBack(p, Date.now())
     setAsk(b.kind === 'ask' ? { seed: Math.floor(seedNow() * 2 ** 31), long: b.long } : null)
-    change(id, (x) => (b.kind === 'restart' ? again(level, x, seedNow) : x))
+    change(id, (x) => (b.kind === 'restart' ? again(level, x, seedNow) : x), false)
     setScreen(b.kind === 'new' ? 'clothes' : b.kind === 'resume' ? 'level' : 'face')
   }
-  const afterFace = (face: string | undefined) => { edit((p) => { const rest = { ...p }; delete rest.face; return face ? { ...rest, face } : rest }); setScreen(ask ? 'remind' : 'map') }
+  const afterFace = (face: string | undefined) => { edit((p) => { const rest = { ...p }; delete rest.face; return face ? { ...rest, face } : rest }, false); setScreen(ask ? 'remind' : 'map') }
   const play = (fresh = false) => {
     if (fresh || !player?.run) edit((p) => again(level, p, seedNow))
     setScreen('level')
@@ -119,7 +127,7 @@ export function App() {
   const night = player?.run ? Math.min(0.42, (STEPS.indexOf(player.run.step) / 13) * 0.42) : 0
   const view = () => {
     if (screen === 'grown') return <Grown save={store.data} trouble={store.trouble} voice={voice} level={level} version={VERSION_NAME} current={who} onClose={() => setScreen(player || from.current === 'login' ? from.current : 'login')}
-      onSound={(v) => { setSound(v); store.write((d) => { d.sound = v }); redraw((n) => n + 1) }} onHello={(id, hello) => change(id, (p) => { const rest = { ...p }; delete rest.hello; return hello ? { ...rest, hello } : rest })} onErase={(id) => { store.write((d) => { delete d.players[id] }); if (id === who) { setWho(null); from.current = 'login' } redraw((n) => n + 1) }}
+      onSound={(v) => { setSound(v); store.write((d) => { d.sound = v }); redraw((n) => n + 1) }} onHello={(id, hello) => change(id, (p) => { const rest = { ...p }; delete rest.hello; return hello ? { ...rest, hello } : rest }, false)} onErase={(id) => { store.forget(id); if (id === who) { setWho(null); from.current = 'login' } redraw((n) => n + 1) }}
       onEraseAll={() => { store.erase(); setSound(empty().sound); setWho(null); from.current = 'login'; redraw((n) => n + 1) }} />
     if (!player || screen === 'login') return <Login save={store.data} voice={voice} greeting={greeting} onPick={(id) => void pick(id)} onGrown={grown} />
     if (screen === 'clothes') return <Clothes player={player} onPick={(costume) => { const first = !player.costume; edit((p) => ({ ...p, costume })); setScreen(first ? 'face' : 'map') }} />

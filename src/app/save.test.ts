@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { describe, expect, it, vi } from 'vitest'
 import { empty, KEY, keep, newPlayer, read, Store, VERSION } from './save'
 const box = (init: Record<string, string> = {}) => { const m = new Map(Object.entries(init)); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k), m } }
 describe('saving', () => {
@@ -40,7 +41,7 @@ describe('saving', () => {
     const p = { ...newPlayer(1), plays: 4, face, hello: { audio: 'QUJD', ms: 900 }, ideas: [null, good, { level: 3 }], results: [null, { level: '3B', at: 5, grade: 'alone', story: 'eggs', seed: 4 }, 7], reminders: [null], done: ['3B', null], stories: [{}, 'eggs'], stickers: [null, { k: 'frog', x: 1, y: 2, c: 0 }, { k: 'frog', x: null, y: 2 }] }
     const b = box({ [KEY]: JSON.stringify({ ...empty(), reports: [null, 3], players: { duck: p } }) }), s = new Store(b), q = s.data.players.duck!
     expect(q.ideas).toEqual([good]); expect(q.results).toHaveLength(1); expect(q.results[0]!.first).toEqual({}); expect(q.reminders).toEqual([]); expect(q.done).toEqual(['3B']); expect(q.stories).toEqual(['eggs']); expect(q.stickers).toHaveLength(1)
-    expect(q.plays).toBe(4); expect(q.face).toBe(face); expect(s.data.reports).toEqual([]); expect(s.trouble).toBe('none')
+    expect(q.plays).toBe(4); expect(q.face).toBe(face); expect(s.data.reports.map((r) => [r.step, r.fixed]), 'only the note about it, without the damaged ones').toEqual([['save', true]]); expect(s.trouble).toBe('none')
     const copy = b.m.get(`${KEY}.damaged`)!; expect(copy).toContain('1-1-0'); expect(copy).not.toContain('AAAA'); expect(copy).not.toContain('QUJD')
   })
   it('leaves out damaged parts of a half-finished game, so the question can still be asked', () => {
@@ -64,3 +65,22 @@ it('remembers the furthest level, and repairs a number that makes no sense', () 
   const at = (far: unknown) => read(JSON.stringify({ v: 2, players: { duck: { ...newPlayer(1), run: { level: '3B', seed: 3, step: 'guess0', used: [], tried: [], misses: {}, ways: [], far } } } })).save.players.duck!.run!.far
   expect(at(3)).toBe(3); expect(at(99)).toBe(4); for (const x of ['3', null, -2, NaN, undefined]) expect(at(x)).toBeUndefined()
 })
+
+describe('erasing and repair copies', () => {
+  const FACE = 'data:image/png;base64,AAAA', two = (v = VERSION) => JSON.stringify({ v, sound: true, reports: [], players: { duck: { ...newPlayer(1), costume: 'frog', face: FACE, hello: { audio: 'AAAA', ms: 900 }, stories: ['cookies', 7] }, bangka: { ...newPlayer(2), costume: 'frog', stories: ['eggs', 7] } } })
+  it('erasing one player also takes them out of the copies kept for repair', () => {
+    const b = box({ [KEY]: two() }), s = new Store(b); expect(b.m.get(`${KEY}.damaged`)).toContain('cookies')
+    s.forget('duck'); expect([...b.m.values()].join(), 'nothing about the duck is left').not.toContain('cookies'); expect(b.m.get(`${KEY}.damaged`), 'the other player keeps theirs').toContain('eggs')
+    s.forget('bangka'); expect(b.m.has(`${KEY}.damaged`)).toBe(false)
+  })
+  it('a copy that cannot be read goes away with the player', () => { const b = box({ [KEY]: two(), [`${KEY}.damaged`]: '{"duck' }), s = new Store(b); b.m.set(`${KEY}.damaged`, '{"duck'); s.forget('duck'); expect(b.m.has(`${KEY}.damaged`)).toBe(false) })
+  it('the copy of a newer save holds no photo and no name', () => { const b = box({ [KEY]: two(VERSION + 1) }); new Store(b); const c = b.m.get(`${KEY}.newer`)!; expect(c).toContain('cookies'); expect(c).not.toContain('data:image'); expect(c).not.toContain('"AAAA"') })
+  it('tells the grown-up that damaged lines were left out', () => { const s = new Store(box({ [KEY]: two() })); expect(s.data.reports.map((r) => [r.fixed, r.message])).toEqual([[true, '2 damaged lines in the save left out']]) })
+  it('says nothing when nothing was damaged', () => expect(new Store(box({ [KEY]: JSON.stringify({ v: VERSION, players: { duck: newPlayer(1) } }) })).data.reports).toEqual([]))
+  it('erases what is on the device, also when the page plays without the save', () => { const b = box({ [KEY]: two() }); vi.stubGlobal('window', { localStorage: b }); new Store(null).erase(); vi.unstubAllGlobals(); expect([...b.m.keys()]).toEqual([]) })
+  it('an old page takes over what a newer page has saved', () => {
+    const b = box({ [KEY]: two() }), old = new Store(b), now = new Store(b); now.write((d) => { d.players.bangka!.plays = 9; delete d.players.duck })
+    old.write((d) => { d.sound = false }); const r = read(b.m.get(KEY)!).save; expect(r.players.bangka!.plays).toBe(9); expect(r.players.duck).toBeUndefined(); expect(r.sound).toBe(false)
+  })
+})
+it('the installed app may be turned upright and on its side', () => expect(JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8')).orientation).toBe('any'))

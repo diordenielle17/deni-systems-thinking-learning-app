@@ -167,11 +167,11 @@
   "voice": "dea76126",
   "sha256": "fb124decc7f40e9343232916a606e791f6465a76d56dddb961502a5bace99d70"
  },
- "Empty! No more water.": {
-  "file": "empty-no-more-water.mp3",
-  "ms": 2109,
+ "The drum is empty!": {
+  "file": "the-drum-is-empty.mp3",
+  "ms": 1235,
   "voice": "dea76126",
-  "sha256": "7e20fd00243fe8475f0b5d9c872dad449691e2e2e5955b4a975d65ecc2164a57"
+  "sha256": "c1fadc052c404e7d3199b3891e525abea9f100d1c40939b2e1f6ba4bc5659c6b"
  },
  "You did it!": {
   "file": "you-did-it.mp3",
@@ -340,6 +340,12 @@
   "ms": 1260,
   "voice": "dea76126",
   "sha256": "1b2dc2c6e03e01bc5c595b637bafe6504a065027f75b53209f79bc4c3278d624"
+ },
+ "You found four ways!": {
+  "file": "you-found-four-ways.mp3",
+  "ms": 1324,
+  "voice": "dea76126",
+  "sha256": "eb80749c6024b3fccad10533e622f2a902b8f808c9d402b86651648d16d229bf"
  },
  "Look what happened!": {
   "file": "look-what-happened.mp3",

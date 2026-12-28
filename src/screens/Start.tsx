@@ -58,6 +58,12 @@ export function Face({ player, onDone }: { player: Player; onDone: (face: string
     if (mode !== 'live' || !video.current) return
     video.current.srcObject = stream.current; void video.current.play().catch(() => { /* the shutter still works */ })
   }, [mode])
+  // The camera is only on while she takes her photo: not on a locked phone, and not for longer than a minute.
+  useEffect(() => {
+    if (mode !== 'live') return
+    const end = () => { off(); setMode('choose') }, f = () => { if (document.hidden) end() }, t = setTimeout(end, 60_000)
+    document.addEventListener('visibilitychange', f); return () => { clearTimeout(t); document.removeEventListener('visibilitychange', f) }
+  }, [mode])
   useEffect(() => {
     const c = canvas.current; if (mode !== 'place' || !c || !shot) return
     const g = c.getContext('2d'); if (!g) return
@@ -74,7 +80,7 @@ export function Face({ player, onDone }: { player: Player; onDone: (face: string
     asking.current = true
     try {
       const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 960 } }, audio: false })
-      if (!alive.current) return s.getTracks().forEach((t) => t.stop())
+      if (!alive.current || document.hidden) return s.getTracks().forEach((t) => t.stop())
       stream.current = s; setMode('live')
     } catch { if (alive.current) setMode('choose') } finally { asking.current = false }
   }

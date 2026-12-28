@@ -40,7 +40,7 @@ export function Grown({ save, trouble, voice, level, version, current, onSound, 
     const h = await openHello(f)
     if (h === 'long') return setSaid('That sound is too long. Please choose one of 4 seconds or less.')
     if (h === 'bad') return setSaid('This file could not be played. Please choose another sound file.')
-    onHello(who, h); setSaid('Saved on this device. Touch "Play it" to hear it.')
+    onHello(who, h); setSaid(save.sound ? 'Saved on this device. Touch "Play it" to hear it.' : 'Saved on this device. The sound is off now. Turn it on below to hear it.')
   }
   const fixed = save.reports.filter((r) => r.fixed)
   const copy = async () => {
@@ -52,12 +52,12 @@ export function Grown({ save, trouble, voice, level, version, current, onSound, 
     <p><button type="button" className="main" data-id="close" onClick={onClose}>Back to the app</button>{played.length > 1 && played.map((x) => <button key={x} type="button" aria-pressed={x === who} onClick={() => setWho(x)}>{NAMES[x]}</button>)}</p>
     {who && p && <><p style={{ display: 'flex', alignItems: 'center', gap: 10 }}><Art html={svg(PIC_ART[who]()).replace('<svg', '<svg width="54" height="54"')} /> <b>{NAMES[who]}</b></p>
       <h2>Say her name</h2><p>Kislap can say her name when she logs in and with the big praise, never while a question waits. Choose a short sound file with only her name: one that was made for you, or one that you recorded yourself. It stays on this device.</p>
-      <p><button type="button" data-id="hello-choose" onClick={() => file.current?.click()}>{p.hello ? 'Choose another sound' : 'Choose a sound'}</button>{p.hello && <><button type="button" data-id="hello-play" onClick={() => { wake(); void greet(p.hello!) }}>Play it</button><button type="button" data-id="hello-remove" onClick={() => { onHello(who, null); setSaid('Removed.') }}>Remove it</button></>}
+      <p><button type="button" data-id="hello-choose" onClick={() => file.current?.click()}>{p.hello ? 'Choose another sound' : 'Choose a sound'}</button>{p.hello && <><button type="button" data-id="hello-play" onClick={() => { if (!save.sound) return setSaid('The sound is off. Turn it on below first.'); wake(); void greet(p.hello!) }}>Play it</button><button type="button" data-id="hello-remove" onClick={() => { onHello(who, null); setSaid('Removed.') }}>Remove it</button></>}
         <input ref={file} type="file" accept="audio/*" hidden data-id="hello-file" onChange={(e) => { void choose(e.target.files?.[0]); e.target.value = '' }} /></p><p aria-live="polite" data-id="hello-said">{said}</p>
       <h2>What she practised</h2><p>{last ? 'She practised seeing what goes in and what goes out, and what that does to the amount.' : 'She has not finished the water drum yet.'}</p>
       <h2>One thing to ask her</h2><p>{level.dinner}</p>
-      {last && <><h2>Same place: the water drum, and a new place</h2><table><tbody>{ASKED.map(([k, n]) => <tr key={k}><td>{n}</td><td>{last.first[k] === undefined ? 'Not this time' : last.first[k] ? 'First try' : 'With help'}</td></tr>)}</tbody></table>
-        <p style={{ marginTop: 8 }}>New place result: <b>{GRADE[last.grade]}</b>. "Alone" means both new-place answers were right on the first try. Pure luck does that about 1 time in 9, so look for it on more than one day. So far: alone in {alone} of {p.results.length} plays.</p></>}
+      {last && <><h2>Same place: the water drum, and a new place</h2><p>From {new Date(last.at).toLocaleDateString()}.</p><table><tbody>{ASKED.map(([k, n]) => <tr key={k}><td>{n}</td><td>{last.first[k] === undefined ? 'Not this time' : last.first[k] ? 'First try' : 'With help'}</td></tr>)}</tbody></table>
+        <p style={{ marginTop: 8 }}>New place result: <b>{GRADE[last.grade]}</b>. "Alone" means both new-place answers were right on the first try. Pure luck does that about 1 time in 9, so look for it on more than one day. So far: alone in {alone} of the {p.results.length} plays with both new-place questions.</p></>}
       {p.reminders.length > 0 && <p>Remembered when she came back: {p.reminders.filter((r) => r.right).length} of {p.reminders.length}.</p>}
       <h2>Real life: only this shows the big goal</h2><p>{level.home.listen}</p>
       <h2>{level.home.title}: 5 minutes, together</h2><ol>{level.home.steps.map((s) => <li key={s}>{s}</li>)}</ol>
