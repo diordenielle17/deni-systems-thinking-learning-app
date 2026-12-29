@@ -33,10 +33,10 @@ html,body,#root{height:100%;margin:0;overflow:hidden;background:var(--deep);colo
 .wing{transform-origin:-6px -2px;animation:wing .32s ease-in-out infinite alternate}@keyframes wing{from{transform:rotate(-8deg)}to{transform:rotate(12deg)}}
 .card .bob,.card .wing,.say .pics .bob,.say .pics .wing,.word .bob,.word .wing{animation:none}
 .calm .bob,.calm .wing,.calm .lamp,.paused .flow,.paused .splash{animation-play-state:paused}
-.hop,.wiggle,.call,.wave,.kid{transform-box:fill-box;transform-origin:50% 100%}.wiggle,.call{transform-origin:50% 50%}.hear.call{transform-box:border-box}
+.hop,.wiggle,.call,.wave,.kid{transform-box:fill-box;transform-origin:50% 100%}.wiggle,.call{transform-origin:50% 50%}/* Kislap grows to the side where there is room, never over the level bar */.hear.call{transform-box:border-box;transform-origin:25% 25%;--grow:1.08}
 .hop{animation:hop .5s cubic-bezier(.3,1.4,.6,1)}@keyframes hop{40%{translate:0 -24px}}
 .wiggle{animation:wiggle .9s ease-in-out}@keyframes wiggle{15%,55%{rotate:calc(-1*var(--turn,18deg))}35%,75%{rotate:var(--turn,18deg)}}[data-p=gate],.lant{--turn:4deg}
-.call{animation:call 1s ease-in-out 3}@keyframes call{50%{scale:1.14}}
+.call{animation:call 1s ease-in-out 3}@keyframes call{50%{scale:var(--grow,1.14)}}
 .pulse{animation:pulse .7s ease-out}@keyframes pulse{40%{translate:0 -9px}}
 .kid{transition:transform .5s cubic-bezier(.3,1.4,.6,1)}.up .kid{transform:scale(.94,1.2)}.down .kid{transform:scale(1.12,.72)}.same .kid{transform:rotate(-7deg)}
 /* on one foot */

@@ -27,7 +27,7 @@ export interface MapSpot { kind: AnyLevel['kind']; done: boolean; glow: boolean 
 /** `spots` has one entry for each place, or nothing while it sleeps. */
 export const mapScene = (spots: (MapSpot | undefined)[], place: MapPlace, look = false) => place.at.slice(0, 4).map(([px, py], i) => { const [qx, qy] = place.at[i + 1]!; return `<path d="M${px} ${py + 40}Q${(px + qx) / 2} ${Math.max(py, qy) + 90} ${qx} ${qy + 40}" fill="none" stroke="#fff3cf" stroke-width="7" stroke-dasharray="3 20" stroke-linecap="round" opacity=".55"/>` }).join('')
   + place.at.map(([x, y], i) => { const s = spots[i]; return at(x, y, s ? `<g class="awake" data-p="place-${i}">${s.glow ? halo(0, -30, 230, 'aqua', 1) + halo(0, -30, 190, 'mango', 1) + halo(0, -30, 190, 'mango', 1) : ''}${SPOT[s.kind]()}${s.done ? signs : ''}</g>` : `<g data-p="place-${i}">${zzz}</g>`, s ? 1.25 : 1) }).join('')
-  + at(place.show[0], place.show[1], `<g class="fun" data-p="place-show">${look ? halo(0, -20, 250, 'mango', 1) + halo(0, -20, 200, 'mango', 1) : ''}${showSpot}${note(-128, -104, 1, 0.62)}${note(86, -134, 3, 0.58)}</g>`, place.show[2])
+  + at(place.show[0], place.show[1], `<g class="fun" data-p="place-show">${look ? halo(0, -20, 250, 'mango', 1) + halo(0, -20, 200, 'mango', 1) : ''}${showSpot}${note(-128, -104, 1, 0.62)}${note(110, -108, 3, 0.58)}</g>`, place.show[2])
 
 /** The small picture of a place, for a page or a button. */
 export const placePic = (kind: AnyLevel['kind']) => (kind === 'loop' ? momentPic('hill', 0) : kind === 'team' ? partPic('cookies') : waterPic(0.6))

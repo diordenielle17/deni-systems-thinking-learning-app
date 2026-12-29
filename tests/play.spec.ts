@@ -53,3 +53,13 @@ test('the grown-up area opens with a sum and shows her play', async ({ game }) =
   await game.page.locator('[data-id=erase-duck]').click(); expect((await game.saved()).players.duck, 'one press only asks').toBeTruthy(); await game.page.locator('[data-id=erase-duck]').click(); expect((await game.saved()).players.duck).toBeUndefined()
   await game.page.locator('[data-id=close]').click(); expect(await game.has('pic-duck')).toBe(true); game.clean()
 })
+
+// Seen now and then in the long run: when Kislap waves, it grows, and then it lay on the level bar.
+for (const [w, h] of [[360, 780], [390, 700], [360, 500], [800, 1280], [780, 360], [640, 320]] as const) test(`Kislap waves without lying on another button: ${w} x ${h}`, async ({ game }) => {
+  await game.page.setViewportSize({ width: w, height: h }); await game.open(save({ duck: player({ run: runAt('guess0') }) })); await game.login(); await game.go(1500)
+  const bad = await game.page.evaluate(() => {
+    const me = document.querySelector<HTMLElement>('.level .hear')!; me.classList.add('call'); const a = me.getAnimations().find((x) => (x as CSSAnimation).animationName === 'call')!; a.pause(); a.currentTime = 500
+    const b = me.getBoundingClientRect(), out = [...document.querySelectorAll<HTMLElement>('.tap')].filter((e) => e !== me).flatMap((e) => { const q = e.getBoundingClientRect(), dx = Math.min(b.right, q.right) - Math.max(b.left, q.left), dy = Math.min(b.bottom, q.bottom) - Math.max(b.top, q.top); return dx > 1 && dy > 1 ? [`${e.dataset.id} by ${dx.toFixed(1)} x ${dy.toFixed(1)}`] : [] })
+    if (b.width < me.offsetWidth * 1.05) out.push('it does not wave any more'); if (b.right > innerWidth || b.left < 0 || b.top < 0 || b.bottom > innerHeight) out.push('it leaves the screen'); return out
+  }); expect(bad).toEqual([])
+})
