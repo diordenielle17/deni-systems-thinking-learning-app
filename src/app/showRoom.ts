@@ -54,6 +54,11 @@ export function showRoom(w: number, h: number, fit = 1): ShowRoom {
   return (!b.ok || (a.ok && a.k >= b.k) ? a : b).make()
 }
 
+/** While Kislap speaks, the words and the lanterns share their place. Where it is too narrow for both, only the words are there. */
+export function share(b: Box): { words: Box; lanterns: Box | null } {
+  const w = Math.min(b.w * 0.34, b.h * 7), ok = b.w >= 560 && w >= 120
+  return ok ? { words: { ...b, w: b.w - w - 10 }, lanterns: { ...b, x: b.x + b.w - w, w } } : { words: b, lanterns: null }
+}
 /** The dressing room: a friend before the mirror, nine things to wear, and the ways out. */
 export interface WearRoom { w: number; h: number; up: boolean; small: number; nav: number; kis: number; band: Box; mirror: Box; cells: Box[]; k: number }
 /** Nine things to wear, then the next friend, the colour, and back to the stage. */

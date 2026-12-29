@@ -70,21 +70,22 @@ export function playStep(k: Desk, at: number, i: number, show: Show) {
 }
 
 // ---------- short sounds ----------
-export type Sfx = 'hop' | 'land' | 'swing' | 'paint' | 'wear' | 'off' | 'creak' | 'crash' | 'build' | 'pole' | 'full' | 'whale' | 'splash' | 'pop' | 'curtain' | 'laugh' | 'cheer'
+export type Sfx = 'hop' | 'land' | 'swing' | 'paint' | 'wear' | 'off' | 'creak' | 'crash' | 'build' | 'pole' | 'full' | 'whale' | 'splash' | 'pop' | 'curtain' | 'laugh' | 'cheer' | 'squeak'
 const SOUND: Record<Sfx, (k: Desk, t: number) => void> = {
-  hop: (k, t) => tone(k, t, { f: 300, to: 760, d: 0.17, v: 0.15, type: 'triangle' }),
-  land: (k, t) => thump(k, t, 0.24, 60),
-  swing: (k, t) => tone(k, t, { f: 520, to: 940, d: 0.22, v: 0.1 }),
+  hop: (k, t) => tone(k, t, { f: 300, to: 760, d: 0.19, v: 0.5, type: 'triangle' }),
+  land: (k, t) => { thump(k, t, 0.6, 80); tone(k, t, { f: 260, to: 150, d: 0.1, v: 0.3, type: 'triangle' }) },
+  squeak: (k, t) => { for (const i of [0, 1, 2]) tone(k, t + i * 0.09, { f: 760 + i * 170, to: 1180 + i * 170, d: 0.09, v: 0.24, type: 'triangle' }) },
+  swing: (k, t) => tone(k, t, { f: 520, to: 940, d: 0.24, v: 0.38 }),
   paint: (k, t) => { puff(k, t, 0.24, 0.16, 700, 1.5, 'bandpass', 2600); [0, 4, 7].forEach((n, i) => tone(k, t + 0.08 + i * 0.05, { f: hz(n + 12), d: 0.2, v: 0.08 })) },
   wear: (k, t) => [0, 4, 7, 12, 16].forEach((n, i) => tone(k, t + i * 0.045, { f: hz(n + 24), d: 0.26, v: 0.06 })),
   off: (k, t) => [12, 7, 4].forEach((n, i) => tone(k, t + i * 0.05, { f: hz(n + 12), d: 0.16, v: 0.07 })),
-  creak: (k, t) => tone(k, t, { f: 92, to: 128, d: 0.42, v: 0.16, type: 'sawtooth', pass: 'bandpass', cut: 640, cutTo: 980, q: 6, shake: 13 }),
+  creak: (k, t) => tone(k, t, { f: 92, to: 128, d: 0.42, v: 0.4, type: 'sawtooth', pass: 'bandpass', cut: 640, cutTo: 980, q: 6, shake: 13 }),
   crash: (k, t) => { puff(k, t, 0.7, 0.42, 900, 0.5, 'lowpass', 160); thump(k, t, 0.5, 40); for (let i = 0; i < 7; i++) tone(k, t + 0.07 + i * 0.075, { f: 900 - i * 70 + (i % 2) * 260, to: 420, d: 0.06, v: 0.13, type: 'triangle' }) },
   build: (k, t) => { for (let i = 0; i < 3; i++) { tone(k, t + i * 0.19, { f: 700 + i * 90, to: 330, d: 0.07, v: 0.24, type: 'triangle' }); puff(k, t + i * 0.19, 0.03, 0.18, 2100) } [0, 4, 7, 12].forEach((n, i) => tone(k, t + 0.62 + i * 0.07, { f: hz(n + 12), d: 0.4, v: 0.1 })) },
   pole: (k, t) => { tone(k, t, { f: 410, to: 280, d: 0.13, v: 0.26, type: 'triangle' }); tone(k, t + 0.15, { f: 540, to: 370, d: 0.13, v: 0.26, type: 'triangle' }) },
-  full: (k, t) => tone(k, t, { f: 180, to: 120, d: 0.2, v: 0.16, type: 'triangle' }),
+  full: (k, t) => { tone(k, t, { f: 260, to: 180, d: 0.18, v: 0.2, type: 'triangle' }); tone(k, t + 0.14, { f: 220, to: 150, d: 0.22, v: 0.2, type: 'triangle' }) },
   whale: (k, t) => { tone(k, t, { f: 130, to: 330, d: 1, v: 0.24, soft: 0.2, shake: 4 }); tone(k, t + 0.9, { f: 330, to: 170, d: 0.9, v: 0.2, soft: 0.1, shake: 4 }) },
-  splash: (k, t) => puff(k, t, 0.55, 0.26, 2600, 0.6, 'bandpass', 500),
+  splash: (k, t) => puff(k, t, 0.55, 0.4, 2600, 0.6, 'bandpass', 500),
   pop: (k, t) => { tone(k, t, { f: 320, to: 1300, d: 0.32, v: 0.05 }); puff(k, t + 0.34, 0.42, 0.18, 3200, 0.5, 'bandpass', 900); thump(k, t + 0.34, 0.2, 70) },
   curtain: (k, t) => { puff(k, t, 0.8, 0.12, 500, 0.8, 'bandpass', 1700); [7, 4, 0].forEach((n, i) => tone(k, t + 0.5 + i * 0.14, { f: hz(n + 12), d: 0.5, v: 0.09 })) },
   laugh: (k, t) => { for (let v = 0; v < 3; v++) for (let i = 0; i < 6; i++) sing(k, t + 0.12 * i + v * 0.05, [330, 470, 240][v]! * (1 - i * 0.035), 0.09, 0.11) },

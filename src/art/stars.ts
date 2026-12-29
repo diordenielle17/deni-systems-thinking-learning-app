@@ -23,7 +23,7 @@ export const paintOf = (c: number) => PAINT[c % PAINT.length]!
 const HATS: Partial<Record<Wear, (c: number) => string>> = {
   crown: (c) => P('M-34 4L-42 -40L-20 -20L0 -52L20 -20L42 -40L34 4Q0 14 -34 4Z', 'mango') + dot(-42, -42, 6, '#fffdf2') + dot(42, -42, 6, '#fffdf2') + dot(0, -54, 7, '#fffdf2') + P('M-9 -8A9 9 0 1 1 9 -8A9 9 0 1 1 -9 -8Z', paintOf(c)[0], 3.5) + dot(-22, -4, 4.5, paintOf(c)[2]) + dot(22, -4, 4.5, paintOf(c)[2]),
   party: (c) => P('M-31 6L0 -58L31 6Q0 16 -31 6Z', paintOf(c)[0]) + line('M-19 -18L14 -30M-27 0L25 -9', 6, '#fffdf2') + P('M-13 -60A13 13 0 1 1 13 -60A13 13 0 1 1 -13 -60Z', paintOf(c)[1], 4),
-  flower: (c) => at(27, -9, `<g ${c % 4 ? `style="filter:hue-rotate(${[0, 265, 95, 45][c % 4]}deg)"` : ''}>${flower().replace(/<g class="(shade )?sad"[\s\S]*?<\/g>/g, '')}</g>`, 0.34),
+  flower: (c) => at(27, -9, `<g ${c % 4 ? `style="filter:hue-rotate(${[0, 265, 105, 38][c % 4]}deg) brightness(${[1, 1, 1.35, 1.7][c % 4]})"` : ''}>${flower().replace(/<g class="(shade )?sad"[\s\S]*?<\/g>/g, '')}</g>`, 0.34),
 }
 const CAPE = (c: number) => P('M-30 -112C-44 -90 -84 -30 -78 -6C-62 -16 -50 0 -36 -8C-24 2 -10 -6 0 0C10 -6 24 2 36 -8C50 0 62 -16 78 -6C84 -30 44 -90 30 -112Z', paintOf(c)[0]) + `<g fill="${paintOf(c)[2]}">${[[-54, -34, 11], [52, -40, 10], [-40, -66, 7], [60, -18, 7], [42, -72, 6]].map(([x, y, r]) => `<path d="${star(x!, y!, r!, r! * 0.42)}"/>`).join('')}</g>`
 const CLASP = (c: number) => P('M-32 -112Q0 -96 32 -112L28 -100Q0 -84 -28 -100Z', paintOf(c)[0], 4) + P(star(0, -96, 13, 6), 'mango', 3)
@@ -87,6 +87,10 @@ export function dancer({ star: who, costume, photo }: Who, o: Outfit): string {
 export const portrait = (w: Who, o: Outfit) => `<svg viewBox="${BOX.x} ${BOX.y} ${BOX.w} ${BOX.h}" aria-hidden="true">${dancer(w, o)}</svg>`
 /** Only the head, for the button that shows who is next. */
 export const headOf = (w: Who) => { const s = w.star === 'kid' ? mine(w.costume, w.photo).head : SKIN[w.star].head; return `<svg viewBox="-96 -254 192 168" aria-hidden="true">${s}</svg>` }
+/** A pale body, like in a shop: so she sees where a skirt or a cape goes. */
+const PALE = '#f3e3cf', shop = (front: string, back = '') => { const limb = P(LEG, PALE, 4) + P(ARM, PALE, 4); return `${back}<circle cy="-152" r="37" fill="${PALE}" stroke="${k}" stroke-width="4"/>${limb}${mirror(limb)}${P(TORSO, PALE, 4)}${front}` }
+/** The ribbon of a gymnast, in curls, as it flies. */
+const curls = (() => { let d = ''; for (let i = 0; i <= 90; i++) { const u = i / 90, a = u * 6.283 * 3.2 - 1.6, r = 13 + 9 * u; d += `${i ? 'L' : 'M'}${(-22 + 104 * u + r * Math.cos(a)).toFixed(1)} ${(-34 + 62 * u + r * Math.sin(a) + 13).toFixed(1)}` } return d })()
 /** One thing on the rack, big enough to know at once. */
 export function wearPic(w: Wear, c: number): string {
   const v = (x: number, y: number, size: number, h: number, inner: string) => `<svg viewBox="${x} ${y} ${size} ${h}" aria-hidden="true">${inner}</svg>`
@@ -94,11 +98,11 @@ export function wearPic(w: Wear, c: number): string {
     case 'crown': return v(-54, -66, 108, 84, HATS.crown!(c))
     case 'party': return v(-44, -80, 88, 100, HATS.party!(c))
     case 'flower': return v(-14, -50, 82, 82, HATS.flower!(c))
-    case 'cape': return v(-88, -120, 176, 130, CAPE(c) + CLASP(c))
-    case 'tutu': return v(-82, -92, 164, 66, TUTU(c))
-    case 'vest': return v(-52, -124, 104, 96, P('M-31 -115Q0 -92 31 -115L44 -42Q0 -30 -44 -42Z', 'ube') + VEST(c))
+    case 'cape': return v(-84, -194, 168, 200, shop(CLASP(c), CAPE(c)))
+    case 'tutu': return v(-80, -194, 160, 200, shop(TUTU(c)))
+    case 'vest': return v(-70, -194, 140, 200, shop(VEST(c)))
     case 'boots': return v(-52, -46, 104, 56, BOOT(c) + mirror(BOOT(c)))
-    case 'ribbon': return v(-46, -48, 128, 148, RIBBON(c))
+    case 'ribbon': return v(-62, -56, 176, 128, `<path d="M-50 62L-26 -34" stroke="${k}" stroke-width="15" stroke-linecap="round"/><path d="M-50 62L-26 -34" stroke="#d9a24a" stroke-width="8" stroke-linecap="round"/><path d="${curls}" fill="none" stroke="${k}" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="${curls}" fill="none" stroke="${['#ff4f78', '#a57bff', '#2fc58d', '#ffa726'][c % 4]}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`)
     case 'mic': return v(-37, -32, 74, 74, `<g transform="rotate(24 0 4)">${MIC(c)}</g>`)
   }
 }

@@ -5,7 +5,7 @@ import type { Outfit, Star } from '../engine/show'
 /** Angles in degrees, places in the units of the drawing. `air` lifts the feet from the ground. */
 export interface Pose { x: number; air: number; rot: number; sx: number; sy: number; armL: number; armR: number; legL: number; legR: number; head: number; body: number; held: number; wave: number }
 /** So many times around. From the side a friend is slim, but never as thin as paper. */
-const turned = (n: number) => { const c = cos(2 * PI * n); return (c < 0 ? -1 : 1) * max(Math.abs(c), 0.24) }
+const turned = (n: number) => { const c = cos(2 * PI * n); return (c < 0 ? -1 : 1) * max(Math.abs(c), 0.32) }
 export const REST: Pose = { x: 0, air: 0, rot: 0, sx: 1, sy: 1, armL: 0, armR: 0, legL: 0, legR: 0, head: 0, body: 0, held: 0, wave: 0 }
 const { sin, cos, abs, PI, min, max } = Math
 const cl = (v: number) => min(1, max(0, v)), ease = (u: number) => u * u * (3 - 2 * u)

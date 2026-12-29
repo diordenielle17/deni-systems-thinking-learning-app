@@ -45,7 +45,7 @@ const screens: [string, (g: Game) => Promise<void>][] = [
   ['map', async (g) => { await g.open(save({ duck: player(done) })); await g.login(); await g.touch('no-photo') }],
   ['the music show', async (g) => { await g.open(save({ duck: player(done) })); await g.login(); await g.touch('no-photo'); await g.touch('place-show') }],
   ['the dressing room', async (g) => { await g.open(save({ duck: player(done) })); await g.login(); await g.touch('no-photo'); await g.touch('place-show'); await g.touch('star-duck'); await g.touch('booth') }],
-  ['the end of the show', async (g) => { await g.open(save({ duck: player(done) })); await g.login(); await g.touch('no-photo'); await g.touch('place-show'); for (const w of ['duck', 'kid', 'cara']) await g.touch(`star-${w}`); await g.go(4000); await g.touch('leave') }],
+  ['the end of the show', async (g) => { await g.open(save({ duck: player(done) })); await g.login(); await g.touch('no-photo'); await g.touch('place-show'); for (const w of ['duck', 'kid', 'cara']) await g.touch(`star-${w}`); await g.go(9000); await g.touch('star-frog'); await g.go(6000); await g.touch('leave'); await g.go(600); await expect(g.page.locator('[data-mode=end]')).toHaveCount(1) }],
   ['idea book', async (g) => { await g.open(save({ duck: player(done) })); await g.login(); await g.touch('no-photo'); await g.touch('book') }],
   ['reminder', async (g) => { await g.open(save({ duck: player({ ...done, lastSeen: NOW - 9 * 86400_000 }) })); await g.login(); await g.touch('no-photo') }],
   ['grown-up sum', async (g) => { await g.open(save({ duck: player(done) })); await g.touch('grown') }],

@@ -164,7 +164,7 @@ export function App() {
       const all = { player, run: player.run, night, onJump: jump, onRun, onIdea, onStickers, onLeave: () => setScreen('map'), log }
       return level.kind === 'loop' ? <LoopScreen key={player.run.seed} level={level} {...all} /> : level.kind === 'team' ? <TeamScreen key={player.run.seed} level={level} {...all} /> : <LevelScreen key={player.run.seed} level={level} {...all} />
     }
-    if (screen === 'show' && who) return <ShowScreen player={player} was={stage.current?.who === who ? stage.current.show : null} onKeep={(show) => { stage.current = show && { who, show } }} onCloset={(closet) => edit((p) => ({ ...p, closet }))} onHome={offShow} log={log} />
+    if (screen === 'show' && who) return <ShowScreen player={player} was={stage.current?.who === who ? stage.current.show : null} onKeep={(show) => { stage.current = show && { who, show } }} onCloset={(closet) => edit((p) => ({ ...p, closet }))} onLeft={(stage) => edit((p) => ({ ...p, stage }))} onHome={offShow} log={log} />
     if (screen === 'end') return <EndScreen level={level} player={player} late={late} onHome={() => setScreen('map')} onGrown={grown} />
     if (screen === 'book') return <IdeaBook player={player} onClose={() => setScreen(home)} />
     return <IslandMap level={level} onJump={jump} player={player} late={late} night={late ? 0.6 : night} onPlay={(to) => play(to)} onShow={toShow} onBook={() => go('book')} onClothes={() => go('clothes')} onGrown={grown} />

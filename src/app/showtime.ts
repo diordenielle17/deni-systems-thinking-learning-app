@@ -3,7 +3,7 @@
 import { bow, dance, dangle, giggle, REST, trick, TRICKS, waits, type Pose } from '../art/dance'
 import { NOTE_COLOURS, notePic } from '../art/show'
 import { BOX, JOINT, ribbonPath, type Joint } from '../art/stars'
-import { creaks, lit, STARS, step, type News, type Show, type Star } from '../engine/show'
+import { creaks, lit, spotOf, STARS, step, type News, type Show, type Star } from '../engine/show'
 import { BEAT, bell, cry, Mixer, playStep, sfx, STEPS, type Sfx } from './band'
 import { still } from './pause'
 import type { ShowRoom } from './showRoom'
@@ -35,14 +35,16 @@ export class Showtime {
   resize(room: ShowRoom) { this.room = room; for (const who of STARS) { const b = this.body.get(who)!; Object.assign(b, this.home(who)); b.from = this.home(who); b.since = -9; b.held = null } }
 
   private home(who: Star): Spot {
-    const { room: r, show: s } = this, up = s.on.includes(who), b = up ? r.stage[who] : r.sand[who]
+    const { room: r, show: s } = this, up = s.on.includes(who), at = spotOf(s, who), b = up ? r.stage[at] : r.sand[at]
     return { x: b.x + b.w / 2, y: up ? b.y + b.h + 1 - r.deck : b.y + b.h - Math.max(4, b.h * 0.05), k: up ? r.k : r.low }
   }
   private walk(who: Star, o: Partial<Pick<Body, 'long' | 'high' | 'hops' | 'turns'>> = {}) { const b = this.body.get(who)!; Object.assign(b, { from: { x: b.x, y: b.y, k: b.k }, since: this.t, long: 0.5, high: 70 * this.room.k, hops: 1, turns: 0, ...o }) }
   /** Her touch changed something: the friends go to their new places. */
   set(show: Show) {
     const was = this.show; this.show = show
-    for (const who of STARS) if (was.on.includes(who) !== show.on.includes(who) && !this.body.get(who)!.held) { this.walk(who); this.sound('hop'); this.sound('land', 0.45) }
+    const goes = STARS.filter((who) => show.here.includes(who) && !this.body.get(who)!.held && (was.on.includes(who) !== show.on.includes(who) || spotOf(was, who) !== spotOf(show, who)))
+    for (const who of goes) { this.walk(who); this.body.get(who)!.fell = -9 }
+    if (goes.length) { this.sound('hop'); this.sound('land', 0.45) }
     this.on.change(show)
   }
   /** They come running from the side. */
@@ -53,8 +55,14 @@ export class Showtime {
   cry(who: Star, after = 0) { try { const m = this.mix(); if (m) cry(m.desk, who, after) } catch { /* fine */ } }
   bell(i: number) { try { const m = this.mix(); if (m) bell(m.fx, i) } catch { /* fine */ } }
 
-  /** She touched somebody: a trick and a funny sound. Each touch gives another trick. */
-  trick(who: Star) { const b = this.body.get(who)!; this.cry(who); if (b.trick && this.t - b.trick.since < TRICK * 0.6) return; b.trick = { kind: b.tricks++ % TRICKS, since: this.t }; this.notes(b.x, b.y - 210 * b.k, 3) }
+  /** She touched somebody: a trick and a funny sound. Each touch gives another trick, and then the others on the stage do it too. */
+  trick(who: Star) {
+    const b = this.body.get(who)!; this.cry(who); if (b.trick && this.t - b.trick.since < TRICK * 0.6 && this.t >= b.trick.since) return
+    const kind = b.tricks++ % TRICKS; b.trick = { kind, since: this.t }; this.notes(b.x, b.y - 210 * b.k, 3)
+    if (this.mirror || !this.show.on.includes(who)) return
+    let n = 0; for (const x of this.show.on) { const o = this.body.get(x)!; if (x === who || o.held || (o.trick && this.t < o.trick.since + TRICK)) continue; o.trick = { kind, since: this.t + 0.55 + 0.13 * n++ } }
+    if (n) this.sound('hop', 0.6)
+  }
   /** Her finger carries somebody. */
   hold(who: Star, x: number, y: number) { const b = this.body.get(who)!, k = this.room.k * 1.04; if (!b.held) this.sound('swing'); b.swing = b.swing * 0.7 + (b.held ? (x - b.held.x) * 2.4 : 0); b.held = { x, y: y + 118 * k, k }; b.trick = null; b.fell = -9 }
   letGo(who: Star) { const b = this.body.get(who)!; if (!b.held) return; b.held = null; b.swing = 0; this.walk(who, { long: 0.34, high: 14 }); this.sound('land', 0.3) }
@@ -79,7 +87,7 @@ export class Showtime {
     for (const n of news) {
       if (n === 'frog' || n === 'goat') this.arrive(n)
       if (n === 'creak' || n === 'shake') this.sound('creak')
-      if (n === 'whale') { this.sound('whale'); this.sound('splash', 1.6); this.sound('cheer', 0.8); for (const i of [0, 1, 2]) this.sound('pop', 1 + i * 0.5) }
+      if (n === 'whale') { this.sound('whale'); this.sound('splash'); this.sound('splash', 2.6); this.sound('cheer', 0.8); for (const i of [0, 1, 2]) this.sound('pop', 1 + i * 0.5) }
       if (n === 'fall') { this.sound('crash'); this.sound('laugh', 0.9); this.sound('laugh', 1.9); for (const who of was.on) { const b = this.body.get(who)!; if (b.held) continue; this.walk(who, { long: 0.75, high: 60 * this.room.k, turns: STARS.indexOf(who) % 2 ? 2 : -2 }); b.fell = this.t; b.trick = null } }
     }
     if (show.shake && !news.includes('shake')) this.sound('creak')
@@ -132,8 +140,8 @@ export class Showtime {
       if (this.closed) p = bow(0)
       else if (u < 1) p = { ...REST, armL: 110, armR: -110, legL: 20, legR: -20, rot: calm ? 0 : 360 * b.turns * u, wave: t }
       else if (t - b.fell < LAUGH) p = giggle(t + STARS.indexOf(who), STARS.indexOf(who) % 2 ? 1 : -1, calm)
-      else if (b.trick && t - b.trick.since < TRICK) p = trick(b.trick.kind, (t - b.trick.since) / TRICK, calm)
-      else if (up) { b.trick = null; p = dance(who, o, beat, who === turn && inBar < 2.4 ? inBar / 2.4 : -1, calm) } else { b.trick = null; p = waits(who, o, beat, !s.down && Math.floor(beat / 4) % s.here.length === STARS.indexOf(who), calm) }
+      else if (b.trick && t >= b.trick.since && t - b.trick.since < TRICK) p = trick(b.trick.kind, (t - b.trick.since) / TRICK, calm)
+      else if (up) { if (b.trick && t >= b.trick.since) b.trick = null; p = dance(who, o, beat, who === turn && inBar < 2.4 ? inBar / 2.4 : -1, calm) } else { if (b.trick && t >= b.trick.since) b.trick = null; p = waits(who, o, beat, !s.down && Math.floor(beat / 4) % s.here.length === STARS.indexOf(who), calm) }
       if (up && lean && u >= 1) { const a = (lean * Math.PI) / 180; at.y += (at.x - cx) * Math.sin(a); at.x -= (at.y - cy) * Math.sin(a); p = { ...p, rot: p.rot + lean } }
       this.put(who, at, p, r.k)
       // A party hat pops on the last beat of the bar.

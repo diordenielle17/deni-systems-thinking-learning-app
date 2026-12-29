@@ -17,7 +17,7 @@ Do this yourself, without her, before she plays. Write down what is not right.
    In "Join the end to the start", slide your finger from the last picture to the first. Does the last arrow come? Leave in the middle, touch the drum, then the hill again: is each one where you left it?
    Then touch the bakery. Take the lamp away: does everything go on? Take the hen away: do the eggs, the dough and the cookies stop one after another? Can you bring the hen back with a touch?
    In any question, wait without touching. Does Kislap say every card, and does each one light up while Kislap says it? Touch a card in the middle of it: does Kislap stop at once?
-   The music show: does it glow on the island the first time? Touch a friend, then carry one with your finger. Do they dance with the beat, and does the sound stop when you lock the phone?
+   The music show: does it glow on the island the first time? Touch a friend, then carry one with your finger. Do they dance with the beat, and does the sound stop when you lock the phone? Go to the island and come back: is everybody still where you left them?
    Dress two friends. Does the music change? Put everybody on the stage: does it shake and fall, and does one touch build it again? Turn the phone while they dance. Touch Back: does Kislap ask only one thing?
 10. At the end, open "For grown-ups". Does it show what you did, for each place on its own?
 11. Installed app only: turn on flight mode, close the app, open it. Does it start?

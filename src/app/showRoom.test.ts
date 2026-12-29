@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { STARS } from '../engine/show'
-import { least, showRoom, wearRoom, type Box } from './showRoom'
+import { least, share, showRoom, wearRoom, type Box } from './showRoom'
 const SIZES = [[780, 360], [915, 412], [640, 320], [1024, 768], [1280, 800], [360, 780], [800, 1280], [800, 240], [660, 200], [740, 280], [390, 600], [360, 500], [600, 620], [390, 700], [412, 915], [914, 330], [1920, 1080], [768, 1024]] as const
 const over = (a: Box, b: Box) => Math.min(Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y))
 const inside = (b: Box, w: number, h: number, what: string) => { expect(b.x, what).toBeGreaterThanOrEqual(0); expect(b.y, what).toBeGreaterThanOrEqual(0); expect(b.x + b.w, what).toBeLessThanOrEqual(w + 0.01); expect(b.y + b.h, what).toBeLessThanOrEqual(h + 0.01) }
@@ -36,4 +36,9 @@ it('every screen gets a stage and a dressing room, whatever its shape', () => {
     } catch (e) { bad.push(`${w} x ${h} (${fit}): ${(e as Error).message}`) }
   }
   expect(bad.filter((_, i) => i % Math.ceil(bad.length / 12) === 0), `${bad.length} screens`).toEqual([])
+})
+
+it.each(SIZES)('words and lanterns lie beside each other, or only the words are there: %i x %i', (w, h) => {
+  const { band } = showRoom(w, h), { words, lanterns } = share(band); inside(words, w, h, 'words'); expect(words.w).toBeGreaterThan(lanterns ? 350 : 0)
+  if (lanterns) { inside(lanterns, w, h, 'lanterns'); expect(lanterns.x).toBeGreaterThanOrEqual(words.x + words.w + 8); expect(lanterns.w / 5, 'big enough to count').toBeGreaterThan(22) } else expect(band.w).toBeLessThan(600)
 })

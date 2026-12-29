@@ -27,10 +27,19 @@ export interface Show {
   /** How long it has been too much for the stage. */
   shake: number
   down: boolean
-  /** The whale comes once in a show. */
-  whale: boolean
+  /** The whale rests this many steps before it comes again. */
+  whale: number
+  /** Whose place is where. The places have the names of STARS, from left to right, and she may swap the friends. */
+  spots: Star[]
+  /** Who danced when the stage fell. They hop back up when she has built it again. */
+  fell: Star[]
 }
-export const newShow = (wear: Closet = bare()): Show => ({ here: ['kid', 'duck', 'cara'], on: [], wear, crowd: 0, poles: 0, shake: 0, down: false, whale: false })
+/** What stays when she goes away: her stage is as she left it. */
+export type Left = Pick<Show, 'here' | 'on' | 'poles' | 'spots'>
+export const leftOf = (s: Left & Pick<Show, 'down' | 'fell'>): Left => ({ here: s.here, on: s.down ? s.fell : s.on, poles: s.poles, spots: s.spots })
+export const newShow = (wear: Closet = bare(), left?: Left): Show => ({ here: ['kid', 'duck', 'cara'], on: [], wear, crowd: 0, poles: 0, shake: 0, down: false, whale: 0, spots: STARS, fell: [], ...left })
+/** The place where a friend dances and waits, by the name of that place. */
+export const spotOf = (s: Pick<Show, 'spots'>, who: Star): Star => STARS[s.spots.indexOf(who)]!
 
 export const wearing = (s: Show, who: Star): Wear[] => SLOTS.flatMap((k) => s.wear[who][k] ?? [])
 /** How loud the friends on the stage are. Everything they wear plays along. */
@@ -48,10 +57,13 @@ export const creaks = (s: Show) => !s.down && loud(s) > strength(s) * 0.8
 export const SHAKES = 8
 export const HEAR = { frog: 6, goat: 10 }
 export const WHALE = 28
+export const REST = 26
 /** How many of the five lanterns are lit: the picture of how loud it is. */
 export const lit = (s: Show) => [1, 6, 12, 20, WHALE].filter((n) => loud(s) >= n).length
 
 export const hop = (s: Show, who: Star, up: boolean): Show => (!s.here.includes(who) || s.on.includes(who) === up || (up && s.down) ? s : { ...s, on: up ? STARS.filter((x) => x === who || s.on.includes(x)) : s.on.filter((x) => x !== who) })
+/** She puts a friend at another place. Who was there takes the old one. */
+export const move = (s: Show, who: Star, to: Star): Show => { const from = spotOf(s, who), other = s.spots[STARS.indexOf(to)]!; return from === to ? s : { ...s, spots: s.spots.map((x) => (x === who ? other : x === other ? who : x)) } }
 /** Puts it on, or takes it off when they wear it already. */
 export function dress(s: Show, who: Star, w: Wear): Show {
   const k = slotOf(w), now = { ...s.wear[who] }; if (now[k] === w) delete now[k]; else now[k] = w
@@ -59,7 +71,9 @@ export function dress(s: Show, who: Star, w: Wear): Show {
 }
 export const paint = (s: Show, who: Star): Show => ({ ...s, wear: { ...s.wear, [who]: { ...s.wear[who], c: (s.wear[who].c + 1) % COLOURS } } })
 export const pole = (s: Show): Show => (s.poles >= POLES ? s : { ...s, poles: s.poles + 1 })
-export const build = (s: Show): Show => ({ ...s, down: false, shake: 0 })
+/** The crab takes all the bamboo away again. Now it can fall again, and that is half the fun. */
+export const unpole = (s: Show): Show => ({ ...s, poles: 0 })
+export const build = (s: Show): Show => ({ ...s, down: false, shake: 0, on: s.down ? s.fell : s.on, fell: [] })
 
 export type News = 'crowd' | 'frog' | 'goat' | 'creak' | 'shake' | 'safe' | 'fall' | 'whale'
 /** Two beats pass. Friends come or go one after the other, never all at once. */
@@ -71,7 +85,8 @@ export function step(s: Show): { show: Show; news: News[] } {
   for (const who of ['frog', 'goat'] as const) if (!n.here.includes(who) && loud(n) >= HEAR[who]) { n = { ...n, here: [...n.here, who] }; news.push(who); break }
   if (creaks(n) && !creaks(s)) news.push('creak')
   if (loud(n) > strength(n)) { if (!n.shake) news.push('shake'); n.shake++ } else { if (n.shake) news.push('safe'); n.shake = 0 }
-  if (n.shake > SHAKES) return { show: { ...n, on: [], shake: 0, down: true }, news: [...news, 'fall'] }
-  if (!n.whale && loud(n) >= WHALE && !n.shake) { n.whale = true; news.push('whale') }
+  if (n.shake > SHAKES) return { show: { ...n, on: [], fell: n.on, shake: 0, down: true }, news: [...news, 'fall'] }
+  if (n.whale) n.whale--
+  else if (loud(n) >= WHALE && !n.shake) { n.whale = REST; news.push('whale') }
   return { show: n, news }
 }

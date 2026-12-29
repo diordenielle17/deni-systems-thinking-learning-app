@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { build, crowdFor, dress, HEAR, hop, loud, newShow, pole, room, SHAKES, sound, STARS, step, strength, WEAR, wearing, WHALE, type Show } from './show'
+import { build, crowdFor, dress, HEAR, hop, leftOf, loud, move, newShow, pole, REST, room, SHAKES, sound, spotOf, STARS, step, strength, unpole, WEAR, wearing, WHALE, type Show } from './show'
 
 /** Lets the music play for a while. */
 const play = (s: Show, n = 40) => { const seen: string[] = []; for (let i = 0; i < n; i++) { const r = step(s); s = r.show; seen.push(...r.news) } return { s, seen } }
@@ -56,18 +56,30 @@ it('she can save the stage while it shakes: with fewer friends, fewer clothes, o
 })
 it('a fallen stage plays no music until she builds it again, and her bamboo stays', () => {
   let s: Show = { ...pole(newShow()), down: true }; expect(hop(s, 'kid', true).on, 'a friend cannot dance on a broken stage').toEqual([]); s = play({ ...s, crowd: 5 }).s; expect(s.crowd).toBe(0)
-  s = build(s); expect(s.down).toBe(false); expect(s.poles).toBe(1); expect(hop(s, 'kid', true).on).toEqual(['kid'])
+  s = build(s); expect(s.down).toBe(false); expect(s.on).toEqual([]); expect(s.poles).toBe(1); expect(hop(s, 'kid', true).on).toEqual(['kid'])
 })
-it('with all the bamboo the stage carries everybody in all their clothes, and the whale comes once', () => {
+it('with all the bamboo the stage carries everybody in all their clothes, and the whale comes, rests, and comes again', () => {
   let s = play(all(newShow(), ['kid', 'duck', 'cara'])).s; s = pole(pole(pole(pole(s)))); expect(s.poles).toBe(3)
   const { s: end, seen } = play(full(all(s)), 80); expect(end.down).toBe(false); expect(end.shake).toBe(0); expect(end.crowd).toBe(room(end)); expect(loud(end)).toBeLessThanOrEqual(strength(end))
-  expect(loud(end)).toBeGreaterThanOrEqual(WHALE); expect(seen.filter((x) => x === 'whale')).toHaveLength(1)
+  expect(loud(end)).toBeGreaterThanOrEqual(WHALE); const n = seen.filter((x) => x === 'whale').length; expect(n).toBeGreaterThanOrEqual(2); expect(n, 'not all the time').toBeLessThanOrEqual(Math.ceil(80 / REST))
 })
+it('after the hammer everybody who fell hops back up, so she does not have to carry them all again', () => {
+  let s = play(all(newShow(), ['kid', 'duck', 'cara'])).s; s = full(all(s)); for (let i = 0; i < 60 && !s.down; i++) s = step(s).show
+  expect(s.down).toBe(true); expect(s.on).toEqual([]); expect(leftOf(s).on, 'also when she goes away while it is broken').toEqual(STARS); s = build(s); expect(s.on).toEqual(STARS); expect(s.fell).toEqual([]); expect(build(s).on, 'a second touch changes nothing').toEqual(STARS)
+})
+it('the crab takes the bamboo away, and then the stage can fall again', () => {
+  let s = play(all(newShow(), ['kid', 'duck', 'cara'])).s; s = full(all(pole(pole(pole(s))))); s = play(s).s; expect(s.down).toBe(false); s = unpole(s); expect(s.poles).toBe(0); expect(play(s).seen).toContain('fall')
+})
+it('friends stay where she puts them: two of them swap places, and nobody is lost', () => {
+  let s = newShow(); expect(STARS.map((x) => spotOf(s, x))).toEqual(STARS); s = move(s, 'duck', 'goat'); expect(spotOf(s, 'duck')).toBe('goat'); expect(spotOf(s, 'goat')).toBe('duck'); expect(spotOf(s, 'cara')).toBe('cara'); expect(move(s, 'duck', 'goat')).toBe(s)
+  s = move(s, 'cara', 'goat'); expect(spotOf(s, 'cara')).toBe('goat'); expect(spotOf(s, 'duck')).toBe('cara'); expect([...s.spots].sort()).toEqual([...STARS].sort())
+})
+it('her stage is as she left it', () => { let s = move(hop(pole(newShow()), 'duck', true), 'duck', 'kid'); s = play(s, 3).s; const again = newShow(s.wear, leftOf(s)); expect(again).toMatchObject({ on: ['duck'], poles: 1, spots: s.spots, here: s.here, crowd: 0, down: false }) })
 it('never breaks, whatever she does', () => {
   let seed = 7, s = newShow(); const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647, any = <T,>(l: readonly T[]) => l[Math.floor(r() * l.length)]!
   for (let i = 0; i < 4000; i++) {
-    const k = r(); s = k < 0.3 ? hop(s, any(STARS), r() < 0.7) : k < 0.5 ? dress(s, any(STARS), any(WEAR)) : k < 0.55 ? pole(s) : k < 0.6 ? build(s) : step(s).show
-    expect(s.crowd).toBeGreaterThanOrEqual(0); expect(s.crowd).toBeLessThanOrEqual(15); expect(Number.isInteger(s.crowd)).toBe(true); expect(new Set(s.on).size).toBe(s.on.length); expect(s.poles).toBeLessThanOrEqual(3); if (s.down) expect(s.on).toEqual([])
+    const k = r(); s = k < 0.3 ? hop(s, any(STARS), r() < 0.7) : k < 0.5 ? dress(s, any(STARS), any(WEAR)) : k < 0.55 ? pole(s) : k < 0.6 ? build(s) : k < 0.65 ? move(s, any(STARS), any(STARS)) : k < 0.66 ? unpole(s) : step(s).show
+    expect(s.crowd).toBeGreaterThanOrEqual(0); expect(s.crowd).toBeLessThanOrEqual(15); expect(Number.isInteger(s.crowd)).toBe(true); expect(new Set(s.on).size).toBe(s.on.length); expect(s.poles).toBeLessThanOrEqual(3); if (s.down) expect(s.on).toEqual([]); expect([...s.spots].sort()).toEqual([...STARS].sort())
     for (const x of s.on) expect(s.here).toContain(x)
   }
 })
