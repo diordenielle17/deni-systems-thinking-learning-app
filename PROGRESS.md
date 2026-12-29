@@ -294,4 +294,6 @@ The grown-up said: "yes build the music show, she loves dressing up". It stands 
 - Left as it is: somebody in the frog costume looks like Frog's twin. Upright on a phone the words still take the place of the lanterns, because there is no room for both.
 - Speed: 60 pictures a second with five dancers, also with a processor made four times slower.
 
+The private page holds this version (0.8.0, 29 Dec 2026). Last checks on it: all 1,386 passed (random touches on four screen shapes, the show, the map, and every game on the other shapes); the full run just before found three layout mistakes with two causes, both fixed. Played at normal speed: the show both ways up, and the three games. Not yet tried on a real A54 or tablet.
+
 Next: **she plays both kinds.** Keep the kind she asks to play again. Then decide: more like the show, or the Rain path in the old shape. The change in level 2 of the bakery waits too.
