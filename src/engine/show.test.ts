@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { build, crowdFor, dress, HEAR, hop, leftOf, loud, move, newShow, pole, REST, room, SHAKES, sound, spotOf, STARS, step, strength, unpole, WEAR, wearing, WHALE, type Show } from './show'
+import { build, CALM, crowdFor, dress, HEAR, hop, leftOf, loud, move, newShow, pole, REST, room, SHAKES, sound, spotOf, STARS, step, strength, unpole, WEAR, wearing, WHALE, type Show } from './show'
 
 /** Lets the music play for a while. */
 const play = (s: Show, n = 40) => { const seen: string[] = []; for (let i = 0; i < n; i++) { const r = step(s); s = r.show; seen.push(...r.news) } return { s, seen } }
@@ -66,6 +66,10 @@ it('with all the bamboo the stage carries everybody in all their clothes, and th
 it('after the hammer everybody who fell hops back up, so she does not have to carry them all again', () => {
   let s = play(all(newShow(), ['kid', 'duck', 'cara'])).s; s = full(all(s)); for (let i = 0; i < 60 && !s.down; i++) s = step(s).show
   expect(s.down).toBe(true); expect(s.on).toEqual([]); expect(leftOf(s).on, 'also when she goes away while it is broken').toEqual(STARS); s = build(s); expect(s.on).toEqual(STARS); expect(s.fell).toEqual([]); expect(build(s).on, 'a second touch changes nothing').toEqual(STARS)
+})
+it('after building there is a moment of calm, so Kislap can say what helps', () => {
+  let s = play(all(newShow(), ['kid', 'duck', 'cara'])).s; s = full(all(s)); for (let i = 0; i < 60 && !s.down; i++) s = step(s).show
+  s = build(s); expect(loud(s), 'it is too much again at once').toBeGreaterThan(strength(s)); for (let i = 0; i < CALM; i++) { const r = step(s); s = r.show; expect(r.news).not.toContain('shake'); expect(r.news).not.toContain('safe') } expect(step(s).news).toContain('shake')
 })
 it('the crab takes the bamboo away, and then the stage can fall again', () => {
   let s = play(all(newShow(), ['kid', 'duck', 'cara'])).s; s = full(all(pole(pole(pole(s))))); s = play(s).s; expect(s.down).toBe(false); s = unpole(s); expect(s.poles).toBe(0); expect(play(s).seen).toContain('fall')

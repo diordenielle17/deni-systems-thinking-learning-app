@@ -90,7 +90,7 @@ export class Showtime {
       if (n === 'whale') { this.sound('whale'); this.sound('splash'); this.sound('splash', 2.6); this.sound('cheer', 0.8); for (const i of [0, 1, 2]) this.sound('pop', 1 + i * 0.5) }
       if (n === 'fall') { this.sound('crash'); this.sound('laugh', 0.9); this.sound('laugh', 1.9); for (const who of was.on) { const b = this.body.get(who)!; if (b.held) continue; this.walk(who, { long: 0.75, high: 60 * this.room.k, turns: STARS.indexOf(who) % 2 ? 2 : -2 }); b.fell = this.t; b.trick = null } }
     }
-    if (show.shake && !news.includes('shake')) this.sound('creak')
+    if (show.shake > 0 && !news.includes('shake')) this.sound('creak')
     if (show !== was) this.on.change(show)
     if (news.length) this.on.news(news)
   }
@@ -126,8 +126,8 @@ export class Showtime {
     const { room: r, show: s, t, beat, calm } = this
     if (this.mirror) { const { who, since, ...at } = this.mirror, b = this.body.get(who)!, u = b.trick ? (t - b.trick.since) / TRICK : 2, fresh = (t - since) / 1.25, bar = beat % 4; return this.put('mirror', at, u < 1 ? trick(b.trick!.kind, u, calm) : dance(who, s.wear[who], beat, fresh < 1 ? fresh : bar < 2 ? bar / 2 : -1, calm), at.k) }
     // The stage leans to one side and to the other when it carries too much.
-    const want = calm ? 0 : s.shake ? 1.4 + s.shake * 0.5 : creaks(s) ? 0.6 : 0; this.tilt += (want - this.tilt) * 0.08
-    const lean = this.tilt < 0.02 ? 0 : this.tilt * Math.sin(t * (s.shake ? 9 : 5)), z = r.floors.at(-1)!, cx = z.x + z.w / 2, cy = z.y + r.deck, stage = this.root.querySelector<SVGElement>('[data-s=stage]')
+    const want = calm ? 0 : s.shake > 0 ? 1.4 + s.shake * 0.5 : creaks(s) ? 0.6 : 0; this.tilt += (want - this.tilt) * 0.08
+    const lean = this.tilt < 0.02 ? 0 : this.tilt * Math.sin(t * (s.shake > 0 ? 9 : 5)), z = r.floors.at(-1)!, cx = z.x + z.w / 2, cy = z.y + r.deck, stage = this.root.querySelector<SVGElement>('[data-s=stage]')
     if (stage) { stage.style.transformOrigin = `${cx}px ${cy}px`; stage.style.transform = lean ? `rotate(${lean.toFixed(2)}deg)` : '' }
     const bar = Math.floor(beat / 4), turn = s.on.length ? s.on[bar % s.on.length] : null, inBar = beat % 4
     for (const who of STARS) {

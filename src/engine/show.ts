@@ -24,7 +24,7 @@ export interface Show {
   /** Small friends in the sand who dance along. */
   crowd: number
   poles: number
-  /** How long it has been too much for the stage. */
+  /** How long it has been too much for the stage. Below zero: calm steps that are left after building. */
   shake: number
   down: boolean
   /** The whale rests this many steps before it comes again. */
@@ -55,6 +55,8 @@ export const strength = (s: Show) => 16 + 8 * s.poles
 export const creaks = (s: Show) => !s.down && loud(s) > strength(s) * 0.8
 /** So many steps with too much, and then it falls. One step is two beats. */
 export const SHAKES = 8
+/** After she has built the stage it holds for so many steps, whatever stands on it. */
+export const CALM = 4
 export const HEAR = { frog: 6, goat: 10 }
 export const WHALE = 28
 export const REST = 26
@@ -73,7 +75,7 @@ export const paint = (s: Show, who: Star): Show => ({ ...s, wear: { ...s.wear, [
 export const pole = (s: Show): Show => (s.poles >= POLES ? s : { ...s, poles: s.poles + 1 })
 /** The crab takes all the bamboo away again. Now it can fall again, and that is half the fun. */
 export const unpole = (s: Show): Show => ({ ...s, poles: 0 })
-export const build = (s: Show): Show => ({ ...s, down: false, shake: 0, on: s.down ? s.fell : s.on, fell: [] })
+export const build = (s: Show): Show => (s.down ? { ...s, down: false, shake: -CALM, on: s.fell, fell: [] } : s)
 
 export type News = 'crowd' | 'frog' | 'goat' | 'creak' | 'shake' | 'safe' | 'fall' | 'whale'
 /** Two beats pass. Friends come or go one after the other, never all at once. */
@@ -84,9 +86,10 @@ export function step(s: Show): { show: Show; news: News[] } {
   if (n.down) return { show: n, news }
   for (const who of ['frog', 'goat'] as const) if (!n.here.includes(who) && loud(n) >= HEAR[who]) { n = { ...n, here: [...n.here, who] }; news.push(who); break }
   if (creaks(n) && !creaks(s)) news.push('creak')
-  if (loud(n) > strength(n)) { if (!n.shake) news.push('shake'); n.shake++ } else { if (n.shake) news.push('safe'); n.shake = 0 }
+  if (n.shake < 0) n.shake++
+  else if (loud(n) > strength(n)) { if (!n.shake) news.push('shake'); n.shake++ } else { if (n.shake) news.push('safe'); n.shake = 0 }
   if (n.shake > SHAKES) return { show: { ...n, on: [], fell: n.on, shake: 0, down: true }, news: [...news, 'fall'] }
   if (n.whale) n.whale--
-  else if (loud(n) >= WHALE && !n.shake) { n.whale = REST; news.push('whale') }
+  else if (loud(n) >= WHALE && n.shake <= 0) { n.whale = REST; news.push('whale') }
   return { show: n, news }
 }
