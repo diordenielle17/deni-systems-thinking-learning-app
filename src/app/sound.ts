@@ -18,6 +18,8 @@ export function wake() {
 }
 export const setSound = (v: boolean) => { on = v; if (!v) flowing(0) }
 export const soundOn = () => on
+/** For the music show, which makes its own music. Nothing while the sound is off. */
+export const audio = () => (on ? ctx : null)
 /** After a locked phone: only what was already playing may start again. */
 export const rouse = () => { try { void ctx?.resume() } catch { /* fine */ } }
 export const sleep = () => { try { void ctx?.suspend() } catch { /* fine */ } }

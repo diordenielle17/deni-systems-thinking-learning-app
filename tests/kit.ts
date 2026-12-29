@@ -6,10 +6,12 @@ import type { AnyLevel, LoopLevel, TeamLevel } from '../src/levels/types'
 import { loopPlanOf, move, planOf, question, start, teamPlanOf, type Run, type Step } from '../src/flow/run'
 import { solves } from '../src/flow/team'
 import { wayOf } from '../src/levels/types'
+import { bare } from '../src/engine/show'
 import type { Player, Save } from '../src/app/save'
 
 export const NOW = new Date('2027-01-10T09:00:00Z').getTime()
-export const player = (p: Partial<Player> = {}): Player => ({ name: '', costume: 'firefly', lastSeen: NOW - 60_000, plays: 0, done: [], ideas: [], results: [], reminders: [], stories: [], stickers: [], ...p })
+/** Somebody who has seen the music show already, so the map points at the next place to learn. */
+export const player = (p: Partial<Player> = {}): Player => ({ name: '', costume: 'firefly', lastSeen: NOW - 60_000, plays: 0, done: [], ideas: [], results: [], reminders: [], stories: [], stickers: [], closet: bare(), ...p })
 export const save = (players: Save['players'], more: Partial<Save> = {}): Save => ({ v: 2, sound: true, players, reports: [], ...more })
 /** A game that has reached this step, played through the real rules. */
 /** Three ways are found: now the go button, the What if cards and the friends are there. `but`: a way that the test finds itself. */

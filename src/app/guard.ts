@@ -56,7 +56,7 @@ export function useRoom(ref: RefObject<HTMLElement | null>, want: Want = {}): Ro
       if (fit > SMALLEST) setFix({ key, fit: Math.max(SMALLEST, fit * 0.94) })
     }
     const soon = () => { clearTimeout(t); if (!gone) t = setTimeout(check, 90) }
-    soon(); const mo = new MutationObserver((list) => { if (list.some((m) => !(m.target instanceof SVGElement))) soon() }); mo.observe(e, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['data-phase', 'data-step', 'style'] })
+    soon(); const mo = new MutationObserver((list) => { if (list.some((m) => !(m.target instanceof SVGElement) && !(m.target as Element).closest?.('.live'))) soon() }); mo.observe(e, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['data-phase', 'data-step', 'style'] })
     void document.fonts?.ready.then(soon)
     return () => { gone = true; clearTimeout(t); mo.disconnect() }
   }, [ref, key, fit])

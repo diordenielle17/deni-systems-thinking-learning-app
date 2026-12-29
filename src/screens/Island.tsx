@@ -35,24 +35,25 @@ import { LevelBar } from './LevelBar'
 
 const bug = (lit: boolean) => svg(`<g transform="translate(50 43) scale(.54)">${lit ? kislap() : ''}</g>`)
 
-export function IslandMap({ level, player, late, night, onPlay, onBook, onClothes, onGrown, onJump }: { level: AnyLevel; onJump: (to: number) => void; player: Player; late: boolean; night: number; onPlay: (to: AnyLevel) => void; onBook: () => void; onClothes: () => void; onGrown: () => void }) {
+export function IslandMap({ level, player, late, night, onPlay, onShow, onBook, onClothes, onGrown, onJump }: { level: AnyLevel; onJump: (to: number) => void; player: Player; late: boolean; night: number; onPlay: (to: AnyLevel) => void; onShow: () => void; onBook: () => void; onClothes: () => void; onGrown: () => void }) {
   const box = useRef<HTMLDivElement>(null), r = useRoom(box, { levels: true }), place = best(MAP_PLACES, r.w, r.h, r.edge)
-  const art = useRef<SVGSVGElement>(null), next = nextPlace(player), home = late ? en.night : !next ? en.mapAll : en.mapTo[next.id] ?? en.map, [line, setLine] = useState(home)
+  const art = useRef<SVGSVGElement>(null), next = nextPlace(player), home = late ? en.night : !player.closet ? en.mapShow : !next ? en.mapAll : en.mapTo[next.id] ?? en.map, [line, setLine] = useState(home)
   const costume = player.costume ?? 'raincoat'
-  const spots = useMemo(() => place.at.map((_, i) => { const l = levels.find((x) => x.place === i); return l && { kind: l.kind, done: player.done.includes(l.id), glow: l === next } }), [place, player.done, next])
-  const scene = useMemo(() => mapScene(spots, place) + at(...place.kid, `<g class="kid">${kid(costume, player.face)}</g>`, 0.9), [spots, costume, player.face, place])
-  const hits = useMemo((): Hits => [...place.at.map(([x, y], i): Hits[number] => [`place-${i}`, levels.find((l) => l.place === i)?.name ?? 'Sleeping', x - 115, y - 130, 230, 230]), ['me', 'Change clothes', place.kid[0] - 80, place.kid[1] - 196, 160, 220]], [place])
+  const spots = useMemo(() => place.at.map((_, i) => { const l = levels.find((x) => x.place === i); return l && { kind: l.kind, done: player.done.includes(l.id), glow: l === next && !!player.closet } }), [place, player.done, player.closet, next])
+  const scene = useMemo(() => mapScene(spots, place, !player.closet) + at(...place.kid, `<g class="kid">${kid(costume, player.face)}</g>`, 0.9), [spots, costume, player.face, player.closet, place])
+  const hits = useMemo((): Hits => [...place.at.map(([x, y], i): Hits[number] => [`place-${i}`, levels.find((l) => l.place === i)?.name ?? 'Sleeping', x - 115, y - 130, 230, 230]), ['place-show', 'The music show', place.show[0] - 115 * place.show[2], place.show[1] - 126 * place.show[2], 230 * place.show[2], 212 * place.show[2]], ['me', 'Change clothes', place.kid[0] - 80, place.kid[1] - 196, 160, 220]], [place])
   useLine(line)
   const hit = (id: string) => {
     const to = levels.find((l) => id === `place-${l.place}`)
     if (to) { hush(); press(); return onPlay(to) }
+    if (id === 'place-show') { hush(); press(); return onShow() }
     if (id === 'me') { press(); return onClothes() }
     const e = art.current?.querySelector(`[data-p="${id}"]`); e?.classList.remove('wiggle'); void e?.getBoundingClientRect(); e?.classList.add('wiggle')
     pokeSound('duck'); if (line === en.sleeping) void say(en.sleeping); else setLine(en.sleeping)
   }
   // After a sleeping place Kislap says again where she can play.
   useEffect(() => { if (line === home) return; const a = new AbortController(); void wait(4500, a.signal).then(() => { if (!a.signal.aborted) setLine(home) }); return () => a.abort() }, [line, home])
-  useEffect(() => { if (late || !next) return; const t = setInterval(() => { if (document.hidden || held()) return; const e = art.current?.querySelector(`[data-p="place-${next.place}"]`); e?.classList.remove('hop'); void e?.getBoundingClientRect(); e?.classList.add('hop') }, 8000); return () => clearInterval(t) }, [late, next])
+  useEffect(() => { const to = !player.closet ? 'show' : next?.place; if (late || to === undefined) return; const t = setInterval(() => { if (document.hidden || held()) return; const e = art.current?.querySelector(`[data-p="place-${to}"]`); e?.classList.remove('hop'); void e?.getBoundingClientRect(); e?.classList.add('hop') }, 8000); return () => clearInterval(t) }, [late, next, player.closet])
   return <div ref={box} {...frame(r, 'map')} data-step="map" data-place={place.name}>
     <Stage scene={scene} view={place.view} room={r} night={night} svgRef={art} hits={hits} onHit={hit as never} />
     <LevelBar level={level} stops={stops(player.done.includes(level.id), player.run)} player={player} onJump={(to) => { hush(); onJump(to) }} />

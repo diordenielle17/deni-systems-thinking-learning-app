@@ -3,7 +3,7 @@
 Read BRIEF.md and this file at the start of every session.
 
 ## Where we are
-Three places on the island can be played: the water drum, Goat hill and the bakery (28 Dec 2026). The grown-up said yes to building all places, one at a time, each with its own game and the same five levels: Goat hill, Bakery, Rain path, Seed garden, the whole island. After each one: test it, update the private page, stop and wait for a yes. She has played: her first remark was about the rain (version 0.6.0, below); after it the grown-up asked that Kislap explains the answer cards (version 0.7.0). The newest changes are at the end of this file.
+Three places on the island can be played: the water drum, Goat hill and the bakery (28 Dec 2026). Beside them stands a sample of another kind, the music show (29 Dec 2026). The grown-up said yes to building all places, one at a time, each with its own game and the same five levels: Goat hill, Bakery, Rain path, Seed garden, the whole island. After each one: test it, update the private page, stop and wait for a yes. She has played: her first remark was about the rain (version 0.6.0, below); after it the grown-up asked that Kislap explains the answer cards (version 0.7.0). The newest changes are at the end of this file.
 
 ## Answers to the four questions (27 Dec 2026)
 1. Device: Samsung A54, held sideways, and "tabs" (taken to mean tablets; it also runs in a normal browser tab).
@@ -278,4 +278,17 @@ Cause: level 5 was a free playground with a goal in one spoken line. The go butt
 - Checked on this version: 1,082 browser checks at the A54's size, 354 on the other shapes, 204 rounds of random touches, 199 quick checks, and one play of each game at normal speed. The water drum's own checks ran on the build just before (its code did not change after that). Not yet tried on a real A54 or tablet. The private page holds this version.
 - Left as it is: on a very small phone (640 x 320) the three places are about 32 px. The check and the count still tell her how many she has.
 
-Next: **the player finds it boring (29 Dec 2026). Build no new place in the old shape.** Measured in one play of each game: in Goat hill she can only watch or listen for 118 of 254 seconds, there are 5 questions, and free play starts after 134 to 158 seconds in all three games. All three have the same five steps. Proposed to the grown-up, waiting for a yes: one small sample that turns it around (play first, no question cards, everything answers a touch, one question at the end), and then let her choose between the two. The Rain path and the change in level 2 of the bakery wait for that.
+**The player finds it boring (29 Dec 2026). Build no new place in the old shape.** Measured in one play of each game: in Goat hill she can only watch or listen for 118 of 254 seconds, there are 5 questions, and free play starts after 134 to 158 seconds in all three games. All three have the same five steps. Proposed to the grown-up: one small sample that turns it around (play first, no question cards, everything answers a touch, one question at the end), and then let her choose between the two. The Rain path and the change in level 2 of the bakery wait for that.
+
+## The music show: a sample that puts playing first (29 Dec 2026, version 0.8.0)
+The grown-up said: "yes build the music show, she loves dressing up". It stands on the island next to the three games, which did not change. It is not a level: no steps, no questions with cards, nothing to finish.
+- **What she does:** touches or carries friends onto the stage. Each of the five has its own sound, dance and trick (`src/art/dance.ts`, `src/app/band.ts`). In the dressing room she puts nine kinds of clothes in four colours on everybody. What they wear changes how they dance and how the music sounds. Her avatar wears the clothes on top of the costume, never over the photo.
+- **What it is about:** more music brings more friends, more friends make more music (a circle that grows). Too much: the stage shakes, falls, everybody laughs, one touch builds it again. Bamboo makes it strong. The rules are in `src/engine/show.ts`, all with tests.
+- **Kislap says little:** 14 lines, and one question at the end: "What made it so loud?" Nobody marks the answer. After 9 seconds the idea and its picture come.
+- All music and sounds are made by the app itself while it plays. No files, no known songs.
+- Clothes are kept on the device (`closet`). Who has never opened the show sees it glow on the island first; after that the next learning place glows again.
+- Never stuck: after 9 seconds without a touch, something to do glows.
+- **Bugs found while testing, each with a test:** in a small, almost square window the dressing room found no layout and the show closed itself (`showRoom.test.ts` now tries thousands of screen shapes); touch areas a few pixels too small on low screens; the title of the end counted as cut, so the app made everything smaller; a friend who turned around became a thin line.
+- Speed: 60 pictures a second with five dancers, also with a processor made four times slower.
+
+Next: **she plays both kinds.** Keep the kind she asks to play again. Then decide: more like the show, or the Rain path in the old shape. The change in level 2 of the bakery waits too.

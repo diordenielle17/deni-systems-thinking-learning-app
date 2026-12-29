@@ -1,8 +1,9 @@
 import { levelOf } from '../levels'
+import { bare as closet, COLOURS, RACK, SLOTS, STARS, type Closet } from '../engine/show'
 import { PARTS, QUESTIONS, STEPS, type Grade, type Run } from '../flow/run'
 // Everything stays on this device. There is no server and no network call anywhere in the app.
 export const VERSION = 3
-export const VERSION_NAME = '0.7.1'
+export const VERSION_NAME = '0.8.0'
 export const KEY = 'kislap'
 export type PicId = 'gumamela' | 'duck' | 'carabao' | 'bangka'
 export const PICS: PicId[] = ['gumamela', 'duck', 'carabao', 'bangka']
@@ -35,6 +36,8 @@ export interface Player {
   reminders: Reminder[]
   stories: string[]
   stickers: Sticker[]
+  /** What the friends wear in the music show. */
+  closet?: Closet
 }
 export interface Report { at: number; version: string; level: string; step: string; actions: string[]; message: string; /** The app repaired this by itself. */ fixed?: boolean }
 /** The newest ten problems, and the newest ten that the app repaired by itself. */
@@ -66,6 +69,13 @@ function game(x: unknown): Run | undefined {
   if (Array.isArray(r.open) && r.open.every((o) => Array.isArray(o) && o.length === 2 && o.every(num))) run.open = r.open
   return run
 }
+/** The clothes of the music show. Something unknown is taken off, and everything else stays. */
+function clothes(x: unknown): Closet | undefined {
+  if (!thing(x)) return undefined
+  const all = closet()
+  for (const who of STARS) { const o = x[who]; if (!thing(o)) continue; if (num(o.c)) all[who].c = Math.abs(Math.floor(o.c)) % COLOURS; for (const k of SLOTS) { const w = RACK[k].find((y) => y === o[k]); if (w) all[who][k] = w } }
+  return all
+}
 export const LONGEST_NAME = 14
 /** One short line without anything that cannot be seen. */
 export const cleanName = (x: string) => [...x.replace(/\p{C}/gu, '').replace(/\s+/g, ' ').trim()].slice(0, LONGEST_NAME).join('').trim()
@@ -95,6 +105,7 @@ export function read(raw: string | null): { save: Save; trouble: boolean } {
       q.plays = Number(p.plays) || 0
       q.done = list(p.done, text); q.stories = list(p.stories, text); q.reminders = list<Reminder>(p.reminders, thing)
       q.results = list<Result>(p.results, thing).map((r) => ({ ...r, first: thing(r.first) ? r.first : {} })); q.stickers = list<Sticker>(p.stickers, (s) => thing(s) && text(s.k) && num(s.x) && num(s.y)).map((s) => ({ ...s, c: num(s.c) ? s.c : 0 })).slice(0, 8)
+      const worn = clothes(p.closet); if (worn) q.closet = worn
       // Version 1 kept ideas as a plain list of ways.
       q.ideas = Array.isArray(p.ideas) ? list<Idea>(p.ideas, (i) => thing(i) && text(i.level) && text(i.key)) : list<string>(p.ways, text).map((key) => ({ level: '3B', key, own: true }))
       save.players[id] = q

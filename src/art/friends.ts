@@ -45,7 +45,7 @@ export function bust(costume: Costume, photo?: string) {
   const t = ({ raincoat: 'coat', farmer: 'capiz', firefly: 'mango', frog: 'frog' } as const)[costume], whole = kid(costume, photo).replace(BUTTONS, '')
   return P('M-50 -20 C-48 -52 -30 -62 0 -62 C30 -62 48 -52 50 -20Z', t) + whole.slice(whole.indexOf(HEAD[costume]))
 }
-const BUTTONS = '<circle cy="-22" r="5" fill="#fffdf2"/><circle cy="0" r="5" fill="#fffdf2"/>'
+export const BUTTONS = '<circle cy="-22" r="5" fill="#fffdf2"/><circle cy="0" r="5" fill="#fffdf2"/>'
 /** Where the drawing of the head begins in each costume. */
 const HOOD = 'M-52 -98 C-52 -160 52 -160 52 -98 C52 -40 -52 -40 -52 -98Z'
 const HEAD: Record<Costume, string> = {

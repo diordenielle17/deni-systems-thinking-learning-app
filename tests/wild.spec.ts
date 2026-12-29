@@ -26,7 +26,7 @@ async function wild(g: Game, seed: number) {
 async function calm(g: Game) {
   await g.go(1000)
   for (let i = 0; i < 14 && !(await g.has('pic-duck')); i++) {
-    const out = (await g.has('yes')) ? 'yes' : (await g.has('stay')) ? 'stay' : (await g.has('close')) ? 'close' : (await g.page.locator('.what .tap').count()) ? (await g.page.locator('.what .tap').first().getAttribute('data-id'))! : (await g.has('leave')) ? 'leave' : (await g.has('back')) ? 'back' : 'go'
+    const out = (await g.has('yes')) ? 'yes' : (await g.has('stay')) ? 'stay' : (await g.has('island')) ? 'island' : (await g.has('close')) ? 'close' : (await g.page.locator('.what .tap').count()) ? (await g.page.locator('.what .tap').first().getAttribute('data-id'))! : (await g.has('leave')) ? 'leave' : (await g.has('back')) ? 'back' : 'go'
     if (out === 'go' && !(await g.has('go'))) { await g.go(3000); continue }
     if (out === 'close') await g.page.locator('[data-id=close]').click(); else await g.touch(out)
     await g.go(600)
@@ -43,6 +43,9 @@ const screens: [string, (g: Game) => Promise<void>][] = [
   ['menu', async (g) => { await g.open(save({ duck: player({ ...done, run: runAt('guess0') }) })); await g.login(); await g.touch('menu') }],
   ['face', async (g) => { await g.open(save({ duck: player() })); await g.login() }],
   ['map', async (g) => { await g.open(save({ duck: player(done) })); await g.login(); await g.touch('no-photo') }],
+  ['the music show', async (g) => { await g.open(save({ duck: player(done) })); await g.login(); await g.touch('no-photo'); await g.touch('place-show') }],
+  ['the dressing room', async (g) => { await g.open(save({ duck: player(done) })); await g.login(); await g.touch('no-photo'); await g.touch('place-show'); await g.touch('star-duck'); await g.touch('booth') }],
+  ['the end of the show', async (g) => { await g.open(save({ duck: player(done) })); await g.login(); await g.touch('no-photo'); await g.touch('place-show'); for (const w of ['duck', 'kid', 'cara']) await g.touch(`star-${w}`); await g.go(4000); await g.touch('leave') }],
   ['idea book', async (g) => { await g.open(save({ duck: player(done) })); await g.login(); await g.touch('no-photo'); await g.touch('book') }],
   ['reminder', async (g) => { await g.open(save({ duck: player({ ...done, lastSeen: NOW - 9 * 86400_000 }) })); await g.login(); await g.touch('no-photo') }],
   ['grown-up sum', async (g) => { await g.open(save({ duck: player(done) })); await g.touch('grown') }],

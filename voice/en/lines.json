@@ -71,6 +71,12 @@
   "voice": "dea76126",
   "sha256": "7d1475980a6ee9eafcace47cd14a705188ff5d4b895879a80bff224375af5bc9"
  },
+ "Look, a music show! Touch the stage.": {
+  "file": "look-a-music-show-touch-the-stage.mp3",
+  "ms": 2928,
+  "voice": "dea76126",
+  "sha256": "edc2b9343da4e14a382edd10e37e298df7743e178e85ac235332a19f2ae4c0ce"
+ },
  "This one is still sleeping.": {
   "file": "this-one-is-still-sleeping.mp3",
   "ms": 1473,
@@ -964,6 +970,84 @@
   "ms": 2175,
   "voice": "dea76126",
   "sha256": "7142d10464b207040a2aacf1b1f64491e1b1f29494ae96254cd0324ee0b27175"
+ },
+ "It is show time! Who will dance?": {
+  "file": "it-is-show-time-who-will-dance.mp3",
+  "ms": 2423,
+  "voice": "dea76126",
+  "sha256": "2e766a479c5b2aa94cba04db258977178092f51803aa3fda32e434d5e36b35e8"
+ },
+ "They hear the music. More friends come!": {
+  "file": "they-hear-the-music-more-friends-come.mp3",
+  "ms": 2394,
+  "voice": "dea76126",
+  "sha256": "38477f45473ee7a59097594ff5cba330bc8d49d1855a540c397917006c2e8c72"
+ },
+ "Frog hears it. Frog comes too!": {
+  "file": "frog-hears-it-frog-comes-too.mp3",
+  "ms": 2506,
+  "voice": "dea76126",
+  "sha256": "420d57e2556979019b45493edd3f9ab727173f1da364b9df4c0a828f9be901d6"
+ },
+ "Goat hears it. Goat comes too!": {
+  "file": "goat-hears-it-goat-comes-too.mp3",
+  "ms": 2315,
+  "voice": "dea76126",
+  "sha256": "a8b122b9b0d82fa2e25ccf0de4c4c576a1a3ee9c2790739df74c9ae7ac1cae4a"
+ },
+ "So loud! So many! The stage shakes!": {
+  "file": "so-loud-so-many-the-stage-shakes.mp3",
+  "ms": 2887,
+  "voice": "dea76126",
+  "sha256": "6673fa64c34fed4239142348e69bfb83dbaf123bd71e0217ae4e5bc116ff69ac"
+ },
+ "You saved the stage!": {
+  "file": "you-saved-the-stage.mp3",
+  "ms": 1329,
+  "voice": "dea76126",
+  "sha256": "440b6f5e2028bb85834da2b4a9eb3641e5a95aee5f67bfe15de1150fa3376933"
+ },
+ "Boom! Everybody fell down!": {
+  "file": "boom-everybody-fell-down.mp3",
+  "ms": 2017,
+  "voice": "dea76126",
+  "sha256": "12eab8f577af9181ed6977c615bc5f5bfd1043dfcffd20bb32a6c2365c6fc601"
+ },
+ "Touch the stage. Build it again!": {
+  "file": "touch-the-stage-build-it-again.mp3",
+  "ms": 2112,
+  "voice": "dea76126",
+  "sha256": "a5db60f485f83e2f2245e27c2f0cef11067bc3f7295240e5344f01aa7e4f3e13"
+ },
+ "Bamboo makes the stage strong.": {
+  "file": "bamboo-makes-the-stage-strong.mp3",
+  "ms": 1805,
+  "voice": "dea76126",
+  "sha256": "3240aacdfafdc94f31e74e66e9ebda1b465b0cc56de45cc2a8630754e891c82a"
+ },
+ "Wow! Even the whale hears you!": {
+  "file": "wow-even-the-whale-hears-you.mp3",
+  "ms": 2197,
+  "voice": "dea76126",
+  "sha256": "efffbf79828f3baa1c61078cdc3a4b945b4aaf874ebe571c73b3eca4f046dc54"
+ },
+ "Clothes make music!": {
+  "file": "clothes-make-music.mp3",
+  "ms": 1377,
+  "voice": "dea76126",
+  "sha256": "10682242fcc8d67c80fce4b20b770fe894b9136ab9d3415e95e566ed73bafb66"
+ },
+ "What made it so loud?": {
+  "file": "what-made-it-so-loud.mp3",
+  "ms": 1341,
+  "voice": "dea76126",
+  "sha256": "29c760411d66e145c4db911ab1322c225cfb95c938f04b5ecf73c68c81a1e0e5"
+ },
+ "More music, more friends. More friends, more music!": {
+  "file": "more-music-more-friends-more-friends-more-music.mp3",
+  "ms": 3806,
+  "voice": "dea76126",
+  "sha256": "d043c49bd0969284423da818410da7404ad0a283092d962b37c3ea01a45349f3"
  },
  "More goes in than out. Up!": {
   "file": "more-goes-in-than-out-up.mp3",

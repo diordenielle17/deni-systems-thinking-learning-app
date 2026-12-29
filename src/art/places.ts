@@ -57,9 +57,9 @@ export const TALE_PLACES: readonly TalePlace[] = [
   { name: 'tall', view: { x: 364, y: 250, w: 916, h: 938 }, rafts: [[600, 1000, 702], [330, 1314, 1110]], source: [110, 408], kid: [1142, 1096, 1.28], signIn: [512, 842], signOut: [1142, 772], sign: 0.86 },
 ]
 
-export interface MapPlace { name: 'wide' | 'mid' | 'tall'; view: Focus; at: readonly (readonly [number, number])[]; kid: readonly [number, number] }
+export interface MapPlace { name: 'wide' | 'mid' | 'tall'; view: Focus; at: readonly (readonly [number, number])[]; kid: readonly [number, number]; /** Where the music show is, and how big. */ show: readonly [number, number, number] }
 export const MAP_PLACES: readonly MapPlace[] = [
-  { name: 'mid', view: { x: 210, y: 206, w: 1190, h: 494 }, at: [[356, 560], [556, 326], [800, 560], [1050, 326], [1296, 560]], kid: [1050, 662] },
-  { name: 'wide', view: { x: 66, y: 316, w: 1478, h: 330 }, at: [[212, 530], [470, 440], [770, 520], [1176, 440], [1440, 530]], kid: [986, 616] },
-  { name: 'tall', view: { x: 440, y: 156, w: 760, h: 950 }, at: [[600, 1030], [1024, 890], [650, 660], [1032, 450], [640, 280]], kid: [890, 754] },
+  { name: 'mid', view: { x: 210, y: 206, w: 1190, h: 494 }, at: [[356, 560], [556, 326], [800, 560], [1050, 326], [1296, 560]], kid: [1050, 662], show: [803, 300, 0.9] },
+  { name: 'wide', view: { x: 14, y: 316, w: 1586, h: 330 }, at: [[136, 530], [384, 444], [634, 526], [1238, 444], [1480, 530]], kid: [1034, 622], show: [862, 452, 0.82] },
+  { name: 'tall', view: { x: 440, y: 156, w: 760, h: 990 }, at: [[592, 1066], [1050, 872], [650, 660], [1032, 450], [640, 280]], kid: [890, 754], show: [848, 992, 0.82] },
 ]

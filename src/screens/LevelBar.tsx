@@ -41,11 +41,13 @@ function Cover({ line, kind, onClose, onTouch, children }: { line: string; kind:
 /** Only the check she has just earned pops up. */
 const Sign = ({ s, n, fresh = false }: { s: Stop; n: number; fresh?: boolean }) => <i className={`stop ${fresh ? 'fresh' : ''} ${s.done ? 'done' : ''} ${s.here ? 'here' : ''} ${s.open ? '' : 'later'}`}>{s.done && !s.here ? <Art html={icon.check} /> : n}{s.done && s.here && <Art className="tick" html={icon.check} />}</i>
 
-/** `island` is the way home from a level. On the island itself there is none, and Back goes to the players. */
-export function LevelBar({ level, stops, player, island, onJump }: { level: AnyLevel; stops: Stop[]; player: Player; island?: () => void; onJump: (to: number) => void }) {
+const NONE: Stop[] = [], nowhere = () => undefined
+/** `island` is the way home from a level. On the island itself there is none, and Back goes to the players.
+ *  The music show has no levels: there is only Back, which does what `onBack` says, and the menu. */
+export function LevelBar({ level, stops = NONE, player, island, onJump = nowhere, onBack }: { level?: AnyLevel; stops?: Stop[]; player: Player; island?: () => void; onJump?: (to: number) => void; onBack?: () => void }) {
   const ways = useContext(Go), players: Out = { art: icon.people, line: en.toPlayers, on: ways.players }, home: Out | null = island ? { art: icon.home, line: en.toIsland, on: island } : null, out = home ?? players
   const [open, setOpen] = useState<Open>(null), [shut, setShut] = useState<Shut | null>(null), since = useRef(0), touch = useRef<Point | null>(null), from = useRef<Point | null>(null), [asleep, setAsleep] = useState({ i: -1, n: 0 })
-  const pictures = PICTURES[level.kind]
+  const pictures = level ? PICTURES[level.kind] : [], place = level ? placePic(level.kind) : ''
   const calm = () => performance.now() - since.current > CALM
   const show = (o: Open) => { since.current = performance.now(); from.current = touch.current; setAsleep({ i: -1, n: 0 }); setOpen(o) }
   const close = () => { if (!calm()) return; press(); const at = touch.current; show(null); touch.current = null; setShut({ all: true, at }) }
@@ -64,7 +66,7 @@ export function LevelBar({ level, stops, player, island, onJump }: { level: AnyL
   const menu = !!open && 'menu' in open, costume = player.costume ?? 'raincoat'
   const things: [id: string, word: string, art: ReactNode, on: () => void][] = !menu ? [] : [
     ...(home ? [['island', sign.do.island, <Art html={icon.home} />, () => leave(home)] as [string, string, ReactNode, () => void]] : []),
-    ['levels', sign.do.levels, <div className="stops">{stops.map((s, i) => <Sign key={i} s={s} n={i + 1} />)}</div>, () => { if (calm()) { press(); show({ list: true }) } }],
+    ...(level ? [['levels', sign.do.levels, <div className="stops">{stops.map((s, i) => <Sign key={i} s={s} n={i + 1} />)}</div>, () => { if (calm()) { press(); show({ list: true }) } }] as [string, string, ReactNode, () => void]] : []),
     ['book', sign.do.book, <Art html={icon.book} />, () => go('book')],
     ['clothes', sign.do.clothes, <Art html={avatar(costume)} />, () => go('clothes')],
     ['face', sign.do.face, <Art html={player.face ? avatar(costume, player.face) : icon.selfie} />, () => go('face')],
@@ -78,19 +80,20 @@ export function LevelBar({ level, stops, player, island, onJump }: { level: AnyL
     if (a && b && Math.hypot(a[0] - b[0], a[1] - b[1]) < SPOT && performance.now() - since.current < SAME) { since.current = performance.now(); return }
     press(); leaveBehind(); go()
   }
-  useBack(() => (open ? close() : leave()))
+  const back = () => { if (open || !onBack) return leave(); press(); onBack() }
+  useBack(() => (open ? close() : back()))
   const awake = shut && !shut.all && !open ? 'awake' : ''
   return <>
-    <Nav id="leave" label={home ? 'Back to the island' : 'Back to the players'} art={icon.back} word={sign.back} className={awake} on={() => leave()} />
+    <Nav id="leave" label={home ? 'Back to the island' : 'Back to the players'} art={icon.back} word={sign.back} className={awake} on={back} />
     <Nav id="menu" label="Menu" art={icon.menu} word={sign.menu} className={`second ${awake}`} on={() => { press(); show({ menu: true }) }} />
-    <Tap id="levels" label={`${label}. Pick a level`} className={`way ${awake}`} on={() => { press(); show({ list: true }) }}><div className="bar"><b>{here < 0 && <Art html={placePic(level.kind)} />}{label}</b><div className="stops">{stops.map((s, i) => <Sign key={i} s={s} n={i + 1} fresh={i === here - 1} />)}</div></div></Tap>
+    {level && <Tap id="levels" label={`${label}. Pick a level`} className={`way ${awake}`} on={() => { press(); show({ list: true }) }}><div className="bar"><b>{here < 0 && <Art html={place} />}{label}</b><div className="stops">{stops.map((s, i) => <Sign key={i} s={s} n={i + 1} fresh={i === here - 1} />)}</div></div></Tap>}
     {open && <Cover line={ask ? ask.line : menu ? en.menu : asleep.i < 0 ? en.levels : en.sleeping} kind={ask ? 'sure' : menu ? 'menu' : 'list'} onClose={close} onTouch={(p) => { touch.current = p }}>
       {ask ? <div className="paperbox"><div className="whither"><Art html={ask.art} />{ask.n > 0 && <b>{ask.n}</b>}</div><p className="ask"><span>{where}</span><strong>{sure}</strong></p>
         <div className="yesno"><Tap id="no" label={sign.no} className="big" on={close}><Art html={icon.stay} /><b>{sign.no}</b></Tap><Tap id="yes" label={sign.yes} className="big yes" on={() => yes(ask.yes)}><Art html={icon.check} /><b>{sign.yes}</b></Tap></div></div>
         : menu ? <><p className="ask"><strong>{en.menu}</strong></p>
           <div className="picks do">{things.map(([id, word, art, on]) => <Tap key={id} id={`do-${id}`} label={word} className="lv act" on={on}>{art}<span className="txt">{word}</span></Tap>)}
             <div className="back"><Tap id="stay" label="Go on playing" className="round go" on={close}><Art html={icon.go} /></Tap></div></div></>
-        : <><p className="ask"><Art className="spot" html={placePic(level.kind)} /><strong>{asleep.i < 0 ? en.levels : en.sleeping}</strong></p>
+        : <><p className="ask"><Art className="spot" html={place} /><strong>{asleep.i < 0 ? en.levels : en.sleeping}</strong></p>
           <div className="picks">
             {stops.map((s, i) => <Tap key={asleep.i === i ? `z${asleep.n}` : i} id={`level-${i + 1}`} label={`${sign.level} ${i + 1}: ${sign.names[i]}${s.done ? `. ${sign.done}` : ''}`} className={`lv ${s.done ? 'done' : ''} ${s.here ? 'here' : ''} ${s.open ? '' : 'later'} ${asleep.i === i ? 'wiggle' : ''}`} on={() => pick(i)}>
               <b className="n">{i + 1}</b><Art html={pictures[i]!} /><span className="txt">{sign.names[i]}</span>{s.done && <Art className="tick" html={icon.check} />}</Tap>)}

@@ -15,6 +15,8 @@ export const en = {
   /** The same for the other places, and when every place is done. */
   mapTo: { 1: 'Touch the glowing bakery!', 4: 'Touch the glowing goat!' } as Record<string, string>,
   mapAll: 'Pick a place to play!',
+  /** Until she has seen the music show. */
+  mapShow: 'Look, a music show! Touch the stage.',
   sleeping: 'This one is still sleeping.',
   night: 'The island is sleeping. Good night!',
   replay: 'Play it again, or go on?',
@@ -121,6 +123,22 @@ export const en = {
     yours: 'Find 3 ways to stop the cookies.',
     secret: 'A secret way! The oven needs wood.',
   },
+  /** The music show. Kislap says very little here: what she sees, and one question at the end. */
+  show: {
+    start: 'It is show time! Who will dance?',
+    more: 'They hear the music. More friends come!',
+    frog: 'Frog hears it. Frog comes too!',
+    goat: 'Goat hears it. Goat comes too!',
+    shake: 'So loud! So many! The stage shakes!',
+    safe: 'You saved the stage!',
+    fall: 'Boom! Everybody fell down!',
+    build: 'Touch the stage. Build it again!',
+    strong: 'Bamboo makes the stage strong.',
+    whale: 'Wow! Even the whale hears you!',
+    wear: 'Clothes make music!',
+    ask: 'What made it so loud?',
+    idea: 'More music, more friends. More friends, more music!',
+  },
 }
 export const happen = (things: string) => `What will happen to the ${things}?`
 export const want = (things: string, w: Way) => (w === 'up' ? `We need more ${things}! Which one helps?` : w === 'down' ? `Too many ${things}! Which one helps?` : `Keep the ${things} the same. Which one?`)
@@ -129,7 +147,7 @@ const END: Record<Way, string> = { up: 'It goes up!', same: 'It stays the same!'
 export const pair = (f: Flows) => `${N[f.in]} in, ${N[f.out]!.toLowerCase()} out.`
 export const reason = (f: Flows, w: Way) => `${pair(f)} ${END[w]}`
 /** Short words on the level list. The pictures say the same, so these are never spoken. */
-export const sign = { level: 'Level', all: 'Levels', names: ['Look', 'Guess', 'Try it', 'New place', '3 ways'], done: 'Done', here: 'You are here', later: 'Later', yes: 'Yes', no: 'No',
+export const sign = { level: 'Level', all: 'Levels', names: ['Look', 'Guess', 'Try it', 'New place', '3 ways'], done: 'Done', here: 'You are here', later: 'Later', yes: 'Yes', no: 'No', more: 'More!',
   back: 'Back', menu: 'Menu', selfie: 'Selfie', gallery: 'Gallery', last: 'Last one', drawn: 'No photo',
   /** The menu. The pictures say the same. */
   do: { island: 'Island', levels: 'Levels', book: 'My ideas', clothes: 'My clothes', face: 'My photo', name: 'My name', players: 'Players', sound: 'Sound is on', quiet: 'Sound is off' },
@@ -157,4 +175,5 @@ export const besideHer = {
     tell: 'Let her tell you why. Listen for what was gone, and what needed it.',
     lesson: 'This is the idea she is learning: things need each other. When one part is gone, what needs it stops too, like at home or in a team.',
   },
+  show: 'Let her tell you first. The idea: more music brings more friends, and more friends make more music.',
 }
