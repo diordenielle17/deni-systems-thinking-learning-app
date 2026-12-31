@@ -1,0 +1,261 @@
+@font-face{font-family:Andika;font-weight:400;src:url(/andika-400.woff2) format("woff2");font-display:block}
+@font-face{font-family:Andika;font-weight:700;src:url(/andika-700.woff2) format("woff2");font-display:block}
+:root{--ink:#1d1030;--paper:#fffdf2;--mango:#ffb43d;--red:#ef3358;--jade:#1f9a6d;--deep:#0a2a33;--text:#0f2f38}
+*{box-sizing:border-box;min-width:0}
+html,body,#root{height:100%;margin:0;overflow:hidden;background:var(--deep);color:var(--text);font:700 19px/1.25 Andika,"Trebuchet MS",sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* the box of the app: clear of a camera hole, and only the part of the page that she can really see. Every size below comes from room.ts */
+.app{position:fixed;inset:max(env(safe-area-inset-top,0px),var(--cut-t,0px)) max(env(safe-area-inset-right,0px),var(--cut-r,0px)) max(env(safe-area-inset-bottom,0px),var(--cut-b,0px)) max(env(safe-area-inset-left,0px),var(--cut-l,0px));overflow:hidden;--fit:1;--cw:7.8px;--ch:3.6px;--btn:96px;--nav:72px;--kis:96px;--say:74px;--side:118px;--l:114px;--r:118px;--t:4px;--b:74px;--bar:0px;--title:50px}
+.stage,.stage svg:not(.leaf),.veil{position:absolute;inset:0;width:100%;height:100%}
+.stage svg{overflow:hidden}.leaf{position:absolute;bottom:0;height:min(calc(var(--ch)*42),calc(var(--cw)*24),190px);width:auto;pointer-events:none;overflow:visible!important}.leaf.l{left:0}.leaf.r{right:0;transform:scaleX(-1)}
+.night{opacity:var(--night,0);transition:opacity 2s}
+.veil{background:#061c24;opacity:0;transition:opacity .5s;pointer-events:none}.calm .veil{opacity:.5}
+.play{pointer-events:none}.hits rect{fill:#fff;fill-opacity:0}.hit{cursor:pointer;outline:none}.hit:focus-visible rect{stroke:var(--paper);stroke-width:8;stroke-dasharray:14 10}
+
+/* water */
+.flow{stroke-dasharray:26 20;animation:flow .7s linear infinite}@keyframes flow{to{stroke-dashoffset:-46}}
+.splash{animation:over 1.3s linear infinite}@keyframes over{from{transform:translate(0,18px);opacity:0}8%{opacity:1}26%{transform:translate(calc(var(--s)*24px*var(--far)),-40px)}50%{transform:translate(calc(var(--s)*46px*var(--far)),40px)}92%{opacity:1}to{transform:translate(calc(var(--s)*62px*var(--far)),330px);opacity:0}}
+.rain,.streamL,.streamR,.spill,.bubbles,.tubwater,.goal,.trail,.hold,.point,.board,.kislap{opacity:0;transition:opacity .25s}
+.rain1 [data-p=rain-1],.rain2 [data-p=rain-2],.fL .streamL,.fR .streamR,.full .spill,.hL .bubbles,.hL .tubwater,.hasStar .goal,.trail.on,.point.on,.lined .board,.flying .kislap{opacity:1}
+/* An arrow takes the place of the water it is about. */
+.t-rain1 [data-p=rain-1],.t-rain2 [data-p=rain-2],.t-left .streamL,.t-right .streamR{opacity:0}
+.thin.fL .streamL,.thin.fR .streamR{opacity:.5}.hush .streamL,.hush .streamR,.hush .rain,.hush .spill{opacity:0!important}
+.wheel{transition:transform .45s cubic-bezier(.3,1.5,.5,1)}.oL [data-p=wheel-left],.oR [data-p=wheel-right]{transform:rotate(90deg)}
+.point.on{animation:ring 1s ease-in-out infinite}@keyframes ring{50%{r:78px;opacity:.5}}
+/* feelings: happy only when the water is really enough */
+.sad{opacity:0}.happy{opacity:1}.sad,.happy,.lamp{transition:opacity .5s}
+.play:not(.hL) .cara .sad,.play:not(.hR) .flor .sad,.play:not(.rain1) .cloud .sad{opacity:1}
+.play:not(.hL) .cara .happy,.play:not(.hR) .flor .happy,.play:not(.rain1) .cloud .happy,.play:not(.hL) .cara .lamp,.play:not(.hR) .flor .lamp,.play:not(.rain1) .cloud .lamp{opacity:0}
+.app .always .sad{opacity:0}.app .always .happy{opacity:1}
+[data-p=cloud-2]{opacity:0;transition:opacity .4s}.rain2 [data-p=cloud-2]{opacity:1}
+.bloom{transform:translate(1206px,606px) rotate(62deg) scale(.82);transition:transform 1s cubic-bezier(.4,1.3,.5,1)}.hR .bloom{transform:translate(1138px,474px)}
+/* gentle life, which stops while she thinks */
+.bob{animation:bob 4s ease-in-out infinite}.bob.b{animation-duration:5.5s}@keyframes bob{50%{transform:translateY(-10px)}}
+.wing{transform-origin:-6px -2px;animation:wing .32s ease-in-out infinite alternate}@keyframes wing{from{transform:rotate(-8deg)}to{transform:rotate(12deg)}}
+.card .bob,.card .wing,.say .pics .bob,.say .pics .wing,.word .bob,.word .wing{animation:none}
+.calm .bob,.calm .wing,.calm .lamp,.paused .flow,.paused .splash{animation-play-state:paused}
+.hop,.wiggle,.call,.wave,.kid{transform-box:fill-box;transform-origin:50% 100%}.wiggle,.call{transform-origin:50% 50%}/* Kislap grows to the side where there is room, never over the level bar */.hear.call{transform-box:border-box;transform-origin:25% 25%;--grow:1.08}
+.hop{animation:hop .5s cubic-bezier(.3,1.4,.6,1)}@keyframes hop{40%{translate:0 -24px}}
+.wiggle{animation:wiggle .9s ease-in-out}@keyframes wiggle{15%,55%{rotate:calc(-1*var(--turn,18deg))}35%,75%{rotate:var(--turn,18deg)}}[data-p=gate],.lant{--turn:4deg}
+.call{animation:call 1s ease-in-out 3}@keyframes call{50%{scale:var(--grow,1.14)}}
+.pulse{animation:pulse .7s ease-out}@keyframes pulse{40%{translate:0 -9px}}
+.kid{transition:transform .5s cubic-bezier(.3,1.4,.6,1)}.up .kid{transform:scale(.94,1.2)}.down .kid{transform:scale(1.12,.72)}.same .kid{transform:rotate(-7deg)}
+/* on one foot */
+.legR{transform-box:fill-box;transform-origin:20% 0;transition:transform .4s}.same .legR{transform:rotate(-62deg)}
+.prop{transition:opacity .4s}.bare .prop{opacity:0}
+.armL,.armR{transform-box:fill-box;transition:transform .4s}.armL{transform-origin:100% 0}.armR{transform-origin:0 0}
+.oL.busy .armL,.up .armL,.same .armL{transform:rotate(95deg)}.oR.busy .armR,.up .armR,.same .armR{transform:rotate(-95deg)}
+
+/* Goat hill: a day passes slowly, never with a flash */
+.glum .sad{opacity:1}.glum .happy{opacity:0}
+.dusk,.shower,.shower .more,.gate-open,.gateO .gate-shut,.lamp-lant,.stopper{opacity:0}.shower,.shower .more,.gate-open,.gate-shut,.lamp-lant,.stopper,.lant,.lamp-goat,.lamp-grass,.shut>.edge{transition:opacity .4s}
+.rain1 .shower,.rain2 .shower .more,.gateO .gate-open,.lant.now .lamp-lant,.stopper.on{opacity:1}
+.pat{animation:pat 1.1s linear infinite}@keyframes pat{from{transform:translateY(0);opacity:0}8%,90%{opacity:1}to{transform:translateY(var(--fall,300px));opacity:0}}.paused .pat{animation-play-state:paused}
+.door{transform-origin:-50px 0;transition:transform .45s cubic-bezier(.3,1.2,.5,1)}.gateO .door{transform:skewY(12deg) scaleX(.42)}
+.play:not(.tallG) .goat .sad,.play:not(.tallG) .turf .sad{opacity:1}.play:not(.tallG) .goat .happy,.play:not(.tallG) .turf .happy,.play:not(.tallG) .lamp-goat,.play:not(.tallG) .lamp-grass{opacity:0}
+/* the four lanterns of a circle. A closed one is only paper with a star, until she opens it */
+.lant{opacity:0}.lant.on{opacity:1}.lid{transition:opacity .4s}.lant.open .lid{opacity:0}.bare .lant,.bare .trail,.bare .stopper{opacity:0}
+/* the one she may open now is easy to find */
+.lant.now:not(.open) .edge{stroke:#fff3a0;stroke-width:16}
+.spin .kid{animation:spin 1.1s ease-in-out 2}@keyframes spin{to{transform:rotateY(360deg)}}
+.ghost{stroke-dasharray:4 26;animation:ghost 1.2s linear infinite}@keyframes ghost{to{stroke-dashoffset:-30}}
+/* joining the end to the start with a finger */
+.join .end{cursor:grab}.join .ring{animation:ring2 1.1s ease-in-out infinite}@keyframes ring2{50%{stroke-opacity:.35}}
+
+/* The bakery: light means it works, dark means it stopped, a dotted place means somebody is gone. Always slowly, never with a flash */
+.empty-place,.part .dark,.part .lid,.lant .dark,[data-g=wood],.fresh .part .lamp-part{opacity:0}.empty-place,.part .dark,.part .lid,.lant .dark,.works,.who,.full,.fire,.lamp-part,[data-g=wood]{transition:opacity .4s}
+.part.off .dark,.part.cover .lid,.wooded [data-g=wood]{opacity:1}.part.off .full,.part.off .fire,.part.off .lamp-part,.part.gone .works,.play.blind .trail{opacity:0}
+.gone>.empty-place{opacity:1}.gone>.who{opacity:.34}.still,.lack{opacity:0;transition:opacity .4s}.lant.off .who,.lant.off.wants .still{opacity:0}.lant.off .still,.lant.off.wants .lack{opacity:1}.lant.off .dark{opacity:.5}.alone [data-g=kid]{opacity:0}.lant.gone .dark{opacity:0}.lant.gone .edge{fill:#0b2f33}
+.trail.cut{opacity:.75}.trail.cut path:nth-of-type(3){stroke:#4d7078}.trail.cut path:nth-of-type(4){fill:#4d7078;stroke:#4d7078}.trail.under{opacity:0}
+
+/* buttons are lantern paper on a bamboo frame */
+.tap{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;touch-action:none;display:grid;place-items:center;outline:none}
+.tap svg{display:block;width:100%;height:100%;pointer-events:none}.tap>span:not(.mark):not(.mini):not(.txt):not(.ear):not(.tick){display:contents}.tap:focus-visible{box-shadow:0 0 0 5px #fff,0 0 0 9px var(--red)}
+.round{width:var(--btn);height:var(--btn);flex:none;border-radius:50%;background:radial-gradient(#fff6cf,var(--mango));border:5px solid var(--ink);color:var(--ink);box-shadow:0 0 26px #ffb43d99}.round svg{width:56%;height:56%}
+.tap:active{transform:scale(.95)}.quiet{background:var(--paper);box-shadow:none}
+/* Kislap sits in the corner and says the words: touch to hear them again */
+.hear{position:absolute;left:9px;bottom:9px;z-index:5}.hear.round{width:var(--kis);height:var(--kis)}.hear svg{overflow:visible}.hear>span:first-child svg{width:78%;height:78%}.tap.hear>.ear{display:block;position:absolute;right:-5px;bottom:-3px;width:36px;height:36px;border-radius:50%;background:var(--mango);border:4px solid var(--ink);padding:3px}.hear .ear svg{width:100%;height:100%}
+/* while Kislap flies in the picture, the corner is almost empty: there is only one Kislap */
+.hear>span:first-child svg{transition:opacity .25s}.level:has(.flying) .hear>span:first-child svg{opacity:.2}
+/* Back and Menu: a picture and its word, in the same place on every screen */
+.nav{position:absolute;z-index:5;left:5px;top:var(--nt);width:var(--nav);height:var(--nav)}.nav.second{top:calc(var(--nt) + var(--nav) + var(--ng))}.tall .nav.second{top:var(--nt);left:calc(5px + var(--nav) + var(--ng))}
+.plate{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--paper);border:4px solid var(--ink);border-radius:20px;color:var(--ink)}.plate svg{width:auto;height:calc(var(--nav)*.46)}.plate b{font-size:max(13px,calc(var(--nav)*.225));line-height:1.1}
+.go{animation:glow 1.6s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 0 44px #ffd95e}}
+.acts{position:absolute;right:max(10px,calc((var(--side) - var(--btn))/2));bottom:10px;display:flex;flex-direction:column;gap:max(8px,min(14px,calc(var(--ch)*3)));z-index:5;align-items:center}
+/* the words: below the picture when it lies down, above it when it stands up */
+.say{position:absolute;left:var(--sl);bottom:0;right:calc(var(--r) + 6px);height:var(--say);display:flex;align-items:center;z-index:4;pointer-events:none}
+.say>div{position:relative;background:var(--paper);border:4px solid var(--ink);border-radius:20px;padding:4px 16px;display:flex;align-items:center;gap:12px;max-width:100%;font-size:calc(clamp(17px,min(var(--cw)*2.5,(var(--say) - 16px)/2.36),30px)*var(--fit));line-height:1.18;text-wrap:balance}
+.say>div::before{content:"";position:absolute;left:-15px;bottom:14px;width:22px;height:22px;background:var(--paper);border:4px solid var(--ink);border-width:0 0 4px 4px;transform:skewY(38deg) scaleX(.8);clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.say .pics{display:flex;gap:6px;align-items:center;flex:none}.say .pics svg{height:min(calc(var(--say) - 24px),88px);width:auto}.say .pics:has(svg:nth-child(4),.inout) svg{height:min(calc((var(--say) - 24px)*.78),88px)}.say .pics:has(svg:nth-child(4),.inout){gap:3px}.flat:not(.low):has(>.slots) .say>div{padding:4px 10px;gap:8px}.flat:not(.low):has(>.slots) .say .pics:has(svg:nth-child(2)){gap:4px}.flat:not(.low):has(>.slots) .say .pics:has(svg:nth-child(2)) svg{height:min(calc((var(--say) - 24px)*.76),88px)}.app:has(>.slots) .say .pics:has(svg:nth-child(3)),.say .pics:has(.chain){gap:3px}.app:has(>.slots) .say .pics:has(svg:nth-child(3)) svg,.say .pics:has(.chain) svg{height:min(calc((var(--say) - 24px)*.72),88px)}.app .say .pics:has(.chain):has(.chain):has(.chain) .chain{height:min(calc((var(--say) - 24px)*.4),44px)}.app:has(>.slots) .say .pics:has(.chain):has(svg:nth-child(4)) svg:not(.chain){height:min(calc((var(--say) - 24px)*.62),80px)}
+/* the level bar: where she is, and a green check for every finished level. The whole bar is one button */
+.way{position:absolute;z-index:5;left:var(--wl);width:var(--ww);top:var(--wt);height:var(--way)}.bar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:100%;background:var(--paper);border:4px solid var(--ink);border-radius:22px;padding:4px 5px 6px;color:var(--ink)}.bar b{font-size:16px;line-height:18px;white-space:nowrap}
+.bar b{display:flex;align-items:center;gap:3px}.bar b svg{height:18px;width:auto;display:block}.step{display:inline-block;font-style:normal}
+.stops{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;align-content:center;width:calc(var(--row) + 1px)}
+.stop{position:relative;flex:none;width:var(--sign,24px);height:var(--sign,24px);border-radius:50%;display:grid;place-items:center;font:700 calc(var(--sign,24px)*.58)/1 Andika,sans-serif;border:2.5px solid var(--ink);background:#fff}.stop svg{width:100%;height:100%}.stop>span{display:grid;place-items:center;width:94%;height:94%}
+.stop.done{background:var(--jade);color:#fff}.stop.here{background:var(--mango);color:var(--ink);box-shadow:0 0 0 2.5px #fff,0 0 0 5.5px #e8730c}.stop.later{background:#dfe6e1;color:#5b6b70;border-color:#8b9a9c}
+.stop>.tick{position:absolute;right:-10px;top:-5px;width:max(60%,18px);height:max(60%,18px);border-radius:50%;background:var(--jade);color:#fff;border:1.5px solid var(--ink)}.stop.done.fresh>span{animation:pop .5s cubic-bezier(.3,1.7,.5,1)}
+/* the sheet over the game: the level list, or "Are you sure?" */
+.cover{position:absolute;inset:0;z-index:9;background:#061c24e6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,calc(var(--ch)*2.4),22px);padding:8px 10px}.app:has(>.cover) .stage *{animation-play-state:paused!important}.app:has(>.cover) .say{opacity:0}
+.cover>*{pointer-events:none}.cover .tap{pointer-events:auto}.shield{position:absolute;inset:0;z-index:9}.nav.awake,.way.awake{z-index:10}
+/* Kislap keeps the usual corner, so everything else on the sheet stays clear of it */
+.cover .hear>span:first-child svg{opacity:1!important}.flat .cover.list{padding-bottom:calc(var(--btn) + 16px)}.flat .cover.list .legend{position:absolute;left:calc(var(--btn) + 28px);right:calc(var(--btn) + 28px);bottom:9px;height:var(--btn);align-items:center;align-content:center}.flat .cover.sure{padding-left:var(--sl);padding-right:var(--sl)}.tall .cover{padding-top:calc(var(--bar) + 4px)}
+.ask{margin:0;display:flex;flex-direction:column;align-items:center;text-align:center;color:#fffdf2;line-height:1.15;font-size:calc(clamp(20px,min(calc(var(--ch)*6),calc(var(--cw)*6)),40px)*var(--fit))}
+.picks{--gap:clamp(6px,calc(var(--cw)*1.4),18px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--gap);width:100%;max-width:1180px;flex:0 1 min(calc(var(--cw)*24),270px);min-height:0}
+.lv{position:relative;width:100%;height:100%;min-height:0;background:var(--paper);border:5px solid var(--ink);border-radius:24px;padding:26px 6px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink)}.lv svg{flex:1 1 0;min-height:0;height:auto;width:auto;max-width:94%}.lv .txt{line-height:1.1;font-size:calc(clamp(14px,calc(var(--cw)*2),22px)*var(--fit));white-space:nowrap}
+.lv .n{position:absolute;left:-5px;top:-5px;width:36px;height:36px;border-radius:50%;border:4px solid var(--ink);background:#fff;display:grid;place-items:center;font-size:20px;line-height:1}.lv .tick{position:absolute;right:-5px;top:-5px;width:38px;height:38px;border-radius:50%;border:4px solid var(--ink);background:var(--jade);color:#fff;display:grid;place-items:center;padding:3px}
+.lv.here{background:#fff2c4;box-shadow:0 0 0 5px var(--mango),0 0 34px 8px #ffb43daa}.lv.here .n{background:var(--mango)}.lv.later{background:#c3d0ca;border-color:#40555a}.lv.later svg{opacity:.35;filter:grayscale(1)}.lv.later .n{background:#dfe6e1;color:#40555a;border-color:#40555a}.lv.later .txt{color:#33474c}
+.back{display:grid;place-items:center}
+.legend{margin:0;display:flex;flex-wrap:wrap;gap:4px 26px;justify-content:center;color:#fffdf2;font:400 calc(clamp(14px,calc(var(--cw)*1.9),20px)*var(--fit))/1.2 Andika,sans-serif;--sign:26px}.legend>span{display:flex;align-items:center;gap:10px}.legend .stop{color:var(--ink)}.legend .stop.done{color:#fff}
+/* the menu: the same big cards, five beside each other or three when the phone stands up */
+.flat .cover.menu{padding-left:calc(var(--sl) + 4px)}.low .cover.menu>.ask{display:none}.picks.do{flex:1 1 0;max-height:min(calc(var(--cw)*46),560px);grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}.picks.do:not(:has(:nth-child(9))){grid-template-columns:repeat(4,minmax(0,1fr))}
+.lv.act{padding:7px 5px 6px;container-type:inline-size}.act .stops{--sign:min(clamp(20px,calc(var(--ch)*5),34px),24cqw);width:calc(3*var(--sign) + 11px);flex:1 1 auto;align-content:center}.act .called{flex:1 1 0;display:grid;place-items:center;font-size:clamp(13px,calc(150cqw/var(--len)),30px);line-height:1.05;overflow-wrap:anywhere;text-align:center;min-height:0}
+.paperbox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,calc(var(--ch)*3),26px);background:var(--paper);border:6px solid var(--ink);border-radius:34px;padding:clamp(8px,calc(var(--ch)*3),30px) clamp(16px,calc(var(--cw)*4),50px);max-width:100%;max-height:100%;box-shadow:0 0 50px #ffb43d99}
+.spot svg{height:clamp(30px,calc(var(--ch)*11),64px);display:block}.list .ask,.book .title{flex-direction:row;gap:12px;justify-content:center}.book .title{display:flex;align-items:center}
+.paperbox .ask{color:var(--text)}.paperbox .ask strong{font-size:1.2em}
+.whither{position:relative;height:clamp(40px,calc(var(--ch)*26),190px);display:flex;color:var(--ink)}.whither svg{height:100%;width:auto;display:block}.whither b{position:absolute;left:-30px;top:-4px;width:38px;height:38px;border-radius:50%;border:4px solid var(--ink);background:var(--mango);display:grid;place-items:center;font-size:21px;line-height:1}
+.yesno{display:flex;gap:clamp(18px,calc(var(--cw)*5),60px)}.big{width:calc(var(--btn)*1.6);height:var(--btn);display:flex;align-items:center;justify-content:center;gap:10px;border:5px solid var(--ink);border-radius:28px;background:#fff;color:var(--ink);font-size:calc(clamp(22px,calc(var(--btn)*.3),30px))}.big svg{width:auto;height:52%}.big.yes{background:var(--jade);color:#fff}
+.cards{position:absolute;z-index:4;display:flex;gap:12px;right:0;top:0;bottom:0;width:var(--side);flex-direction:column;padding:10px 10px 10px 4px}
+.card{flex:1 1 0;min-height:0;position:relative;background:var(--paper);border:5px solid var(--ink);border-radius:24px;box-shadow:0 0 18px #ffb43d77;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px;max-height:210px;transition:opacity .3s,transform .3s}
+.card svg{width:auto;height:min(100%,120px);max-width:48%;flex:0 1 auto}.card.one svg{max-width:94%;height:min(96%,170px)}.card.one svg:not(:only-child){max-width:60%}.card.one svg+svg:not(:only-child){max-width:34%}
+.card.scene{padding:3px}.card.scene svg{width:100%;height:100%;max-width:none;flex:1 1 auto}.card.scene .mark svg{width:62%;height:62%;flex:none}.card.scene .mark{left:-9px;right:auto;top:-9px;width:42px;height:42px}.card.stack{flex-direction:column;gap:4px}.card.stack svg{height:47%;max-width:96%}.card.off{box-shadow:none;background:#d9e2dc}.card.off>span:not(.mark) svg{opacity:.35}.card.picked{transform:scale(1.03);box-shadow:0 0 0 6px var(--mango)}.card.hint{animation:glow 1s ease-in-out infinite;box-shadow:0 0 30px 6px var(--mango)}
+.asking .card:not(.off){box-shadow:0 0 24px #ffd95e}
+/* Kislap explains this card now: it lights up like a lantern. Every card gets the same light, and it is not the pulsing glow of a hint */
+.asking .card.told{background:radial-gradient(#fffef4 40%,#ffe58a);box-shadow:0 0 0 6px #fff6c2,0 0 34px 10px #ffd95e;transform:scale(1.03);z-index:1}
+/* answered: only the right picture stays, and the go button takes the place of the others */
+.done.flat .cards{padding-bottom:calc(var(--btn) + 26px)}
+/* small print for the grown-up who sits beside her */
+.beside{position:absolute;z-index:4;right:10px;top:10px;width:calc(var(--side) - 14px);background:#0b2f33;color:#fff;border:2px solid #f4dcae;border-radius:16px;padding:8px 12px;font:400 calc(clamp(13px,var(--cw)*1.75,20px)*var(--fit))/1.32 Andika,sans-serif;pointer-events:none}.beside b{display:block;color:#ffd95e}
+.card.stack:has(.mark){padding-right:52px}.mark{position:absolute;right:-4px;top:-4px;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;border:4px solid var(--ink);color:#fff;z-index:2;animation:pop .4s cubic-bezier(.3,1.7,.5,1)}.card .mark svg{width:62%;height:62%;max-width:none}.mark.right{background:var(--jade)}.mark.notyet{background:#e8730c;border-radius:16px}@keyframes pop{from{scale:0}}
+.words{position:absolute;z-index:3;display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,calc(var(--ch)*2),18px);left:calc(var(--l) + 6px);top:8px;bottom:calc(var(--b) + 6px)}
+.word{transform-origin:left center;height:calc(clamp(44px,var(--ch)*22,150px)*var(--fit));background:var(--paper);border:5px solid var(--ink);border-radius:22px;padding:5px 14px;display:flex;align-items:center;gap:6px;animation:pop .45s cubic-bezier(.3,1.7,.5,1)}.word svg{height:100%;width:auto}.words.know .word{justify-content:center}
+/* level 5: a place for each way, beside the words. An empty one asks, a full one shows what she did */
+.slots{position:absolute;z-index:4;right:calc(var(--r) + 6px);bottom:0;height:var(--say);display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:none}.slot{position:relative;flex:none;height:var(--slot,48px);aspect-ratio:1.05;border:3px dashed #ffe9a8;border-radius:14px;background:#0b3b46e6;display:grid;place-items:center}.slot svg{display:block;height:86%;width:94%}.slot.lit{border:4px solid var(--ink);background:var(--paper);box-shadow:0 0 18px var(--mango)}.slot.lit>svg{animation:pop .6s cubic-bezier(.3,1.7,.5,1)}.slot.secret.lit{background:radial-gradient(#fff,#d9c6ff);box-shadow:0 0 18px #a57bff}
+.slot .tick{position:absolute;right:-7px;top:-8px;width:44%;aspect-ratio:1;border-radius:50%;background:var(--jade);color:#fff;border:2px solid var(--ink);display:grid;place-items:center}.slot .tick svg{width:68%;height:68%}
+/* what the goal is, for the grown-up. The buttons come to this place later */
+.beside.aim{padding:7px 8px;font-size:calc(clamp(12.5px,var(--cw)*1.6,18px)*var(--fit));line-height:1.26}.tall .beside.aim{right:10px}
+/* a wide tablet has free sky beside the drum. At the goat's hill the free sky is on the other side, between the level bar and the cloud */
+@media (min-width:1180px) and (min-height:600px){.level:not(.tall) .beside.aim.drum{width:206px;padding:9px 12px}.level:not(.tall) .beside.aim.loop{right:auto;left:126px;width:218px;padding:9px 12px}}
+.tools{position:absolute;z-index:4;right:11px;top:10px;bottom:10px;display:flex;flex-direction:column;gap:10px;justify-content:space-between;align-items:flex-end;pointer-events:none}.tools .round{pointer-events:auto}.tools .go{margin-top:auto}
+.tray{position:absolute;z-index:6;left:var(--l);right:calc(var(--r) + 4px);bottom:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.tray .tap{width:var(--tile);height:var(--tile);background:var(--paper);border:5px solid var(--ink);border-radius:22px;padding:6px}.tray svg{overflow:visible}
+.what{position:absolute;inset:0;z-index:8;background:#061c24cc;display:flex;gap:clamp(12px,calc(var(--cw)*2.4),28px);align-items:center;justify-content:center;padding:16px}.what .tap{width:min(calc(var(--cw)*26),220px);height:min(calc(var(--ch)*82),300px);background:var(--paper);border:6px solid var(--ink);border-radius:26px;padding:10px;display:flex;flex-direction:column;justify-content:center;gap:8px;font-size:calc(clamp(15px,var(--cw)*2.1,22px)*var(--fit))}.what svg{height:auto;width:80%;flex:0 1 auto;min-height:0}
+.what .txt{line-height:1.2;text-wrap:balance}
+.stickers{position:absolute;inset:0;width:100%;height:100%;z-index:2}.sticker{cursor:grab}
+/* log in, clothes, face, map */
+.title{position:absolute;left:0;right:0;margin:0 auto;width:fit-content;max-width:calc(100*var(--cw) - 300px);top:0;height:var(--title);display:flex;align-items:center;justify-content:center;z-index:4;text-align:center;color:#fffdf2;font-size:calc(clamp(24px,var(--ch)*7,56px)*var(--fit));line-height:1;text-shadow:0 3px 0 var(--ink),0 0 24px #ffb43d}
+.row{position:absolute;z-index:4;left:calc(var(--l) + 6px);right:calc(var(--l) + 6px);top:var(--title);bottom:14px;display:flex;gap:clamp(16px,calc(var(--cw)*2.6),38px);justify-content:center;align-items:center;align-content:center;--pick:calc(min((100*var(--cw) - 2*var(--l) - 12px - 3*clamp(16px,var(--cw)*2.6,38px))/4,100*var(--ch) - var(--title) - 36px,220px)*var(--fit))}
+.pick{width:var(--pick,130px);flex:none;aspect-ratio:1;background:radial-gradient(#fffdf2 45%,#ffe2a3);border:6px solid var(--ink);border-radius:26%;padding:8px;box-shadow:0 0 30px #ffb43d88;position:relative}.pick.dim{opacity:.45}.pick.asleep{background:#dfe6e1;box-shadow:none}.pick.hint{animation:glow 1s ease-in-out infinite;box-shadow:0 0 50px 14px var(--mango)}.pick svg{overflow:visible;width:100%;height:100%;display:block}.pick>span:not(.mini){display:contents}.pick .mini{position:absolute;right:-10px;bottom:-10px;width:42%;aspect-ratio:1;border-radius:50%;border:4px solid var(--ink);background:#ffd0a3;overflow:hidden}.pick .mini img{width:100%;height:100%;object-fit:cover}
+/* a long line at the top gets smaller letters */
+.flat .title.long{max-width:calc(100*var(--cw) - 2*var(--nav) - 40px);font-size:calc(clamp(18px,min(var(--ch)*7,(100*var(--cw) - 2*var(--nav) - 40px)/22),50px)*var(--fit))}
+/* a word under the picture, and her name on a paper tag */
+.pick.said{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 6px 8px}.pick.said svg{flex:1 1 0;min-height:0;height:auto}.pick.said .txt{font-size:clamp(14px,calc(var(--pick)*.15),26px);line-height:1.1;white-space:nowrap;color:var(--ink)}
+.called{font-weight:700;line-height:1.15;color:var(--ink)}.pick .called{position:absolute;left:50%;top:-13px;transform:translateX(-50%);max-width:112%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 10px 2px;background:var(--mango);border:4px solid var(--ink);border-radius:14px;font-size:clamp(11px,calc(var(--pick)*1.25/var(--len)),24px)}
+.namebox{position:absolute;z-index:4;left:calc(var(--l) + 6px);right:calc(var(--l) + 6px);top:var(--title);display:flex;align-items:center;justify-content:center;gap:clamp(12px,calc(var(--cw)*2),26px);margin:0;padding-top:4px}.namebox>span:first-child svg{display:block;width:calc(var(--btn)*.62);height:calc(var(--btn)*.62);color:var(--ink);background:var(--mango);border:4px solid var(--ink);border-radius:18px;padding:7px}
+.namebox input,.line input{appearance:none;-webkit-user-select:text;user-select:text;touch-action:auto;font:700 30px/1.2 Andika,sans-serif;color:var(--ink);background:#fff;border:5px solid var(--ink);border-radius:20px;height:64px;min-width:0;flex:0 1 420px;padding:0 16px;outline:none}.namebox input:focus-visible{box-shadow:0 0 0 5px var(--mango)}
+.note{position:absolute;z-index:4;left:calc(var(--l) + 6px);right:12px;margin:0;bottom:10px;background:#0b2f33;color:#fff;border:2px solid #f4dcae;border-radius:14px;padding:6px 14px;font:400 calc(14px*var(--fit))/1.35 Andika,sans-serif;text-align:center}
+.flat:has(.note) .row{bottom:74px;--pick:calc(min((100*var(--cw) - 2*var(--l) - 12px - 3*clamp(16px,var(--cw)*2.6,38px))/4,100*var(--ch) - var(--title) - 90px,220px)*var(--fit))}
+.corner{position:absolute;z-index:5;right:11px;bottom:10px}.corner.grown{top:9px;bottom:auto}.gup .txt{white-space:nowrap}.gup{display:block;font:400 15px Andika,sans-serif;background:#0b2f33;color:#fff;border:2px solid #f4dcae;border-radius:14px;padding:12px 14px;min-height:48px}
+/* on a lying screen the grown-up button shares the right column, so it stands in two lines */
+.flat.map .gup,.flat.end .gup{width:calc(var(--side) - 14px);padding:4px 6px;line-height:1.15}
+.face{position:relative;flex:none;width:min(calc(100*var(--ch) - var(--title) - 40px),calc(var(--cw)*36),380px);aspect-ratio:1;border-radius:50%;overflow:hidden;border:8px solid var(--mango);outline:6px solid var(--ink);background:#0b2f33;touch-action:none}.face video,.face canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.face video{transform:scaleX(-1)}
+.col{display:flex;flex-direction:column;gap:12px;align-items:center}.photo .round{--btn:min(96px,calc((100*var(--ch) - var(--title) - 40px)/2))}
+.end .row{top:10px;bottom:calc(var(--say) + 6px);--pick:min(calc(100*var(--ch) - var(--say) - 40px),calc((100*var(--cw) - 2*var(--l))/4.6),220px)}.pick.wide{width:auto;height:var(--pick);aspect-ratio:auto;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:34px}.pick.wide svg{height:80%;width:auto}
+.what.hello{z-index:3}.what.hello .row{top:10px;bottom:calc(var(--say) + 6px);--pick:min(calc(100*var(--ch) - var(--say) - 40px),220px)}
+/* a very low screen: the note gives the buttons their finger's size */
+.low .note{bottom:6px;padding:4px 12px;font-size:calc(12.5px*var(--fit))}.low:has(.note) .row{bottom:54px;--pick:calc(min((100*var(--cw) - 2*var(--l) - 12px - 3*clamp(16px,var(--cw)*2.6,38px))/4,100*var(--ch) - var(--title) - 68px,220px)*var(--fit))}
+.flat:not(.low):has(>.slots) .say{right:calc(var(--r) + 3*1.05*var(--slot) + 30px)}
+/* more than three ways: they get smaller, so the words keep their room */
+.flat:not(.low) .slots:not(.still):has(.slot:nth-child(4)) .slot{height:calc(var(--slot)*.72);border-width:3px;border-radius:11px}.flat:not(.low) .slots:not(.still):has(.slot:nth-child(5)) .slot{height:calc(var(--slot)*.56)}.low .slots:not(.still):has(.slot:nth-child(5)) .slot{height:calc(var(--slot)*.62);border-width:3px;border-radius:11px}
+.slots.still{position:static;height:auto;flex-wrap:wrap;max-width:260px}.slots.still .slot{flex:none;width:52px;height:52px}
+/* a very low screen: the three cards stand side by side above the words, and the small signs lie in one line */
+.low .cards{flex-direction:row;bottom:var(--say);padding:10px 10px 6px 4px}.low .card{flex:0 0 var(--card);max-height:none;flex-direction:column}.low .card.one svg:not(:only-child){max-width:94%;height:60%}.low .card.one svg+svg:not(:only-child){height:32%}.low:has(.cards) .say{right:10px}.low .say>div{padding:1px 16px}
+.done.low .cards{padding-bottom:6px}.done.low:has(.cards) .say{right:calc(var(--btn) + 26px)}.low:has(.cards) .acts,.low:has(.beside) .acts{right:10px}
+.low:has(>.slots) .say{right:calc(var(--r) + 6px)}.low .slots{right:calc(var(--btn) + 21px);bottom:10px;width:calc(var(--btn) + 2px);height:var(--btn);flex-wrap:wrap;align-content:center}
+/* a very low screen: the words of a list stand beside Kislap, so its cards stay big */
+.low .cover.list>.ask{position:absolute;left:calc(var(--btn) + 28px);right:calc(var(--btn) + 28px);bottom:9px;height:var(--btn);justify-content:center}.low .cover.list .legend{display:none}.low .picks{flex:1 1 0;max-height:190px}.low .lv{padding:22px 2px 4px;border-radius:18px}.low .lv .n,.low .lv .tick{width:30px;height:30px;border-width:3px;font-size:17px}
+.low .paperbox{display:grid;grid-template-columns:auto auto;gap:6px 26px;padding:8px 40px}.low .whither{height:calc(var(--ch)*30)}.low .yesno{grid-column:1/3;justify-content:center}
+.low .tray{right:calc(var(--btn) + 26px)}.low .tools{flex-direction:row;flex-wrap:wrap;width:calc(2*var(--btn) + 12px);align-content:space-between;justify-content:flex-end}.low .tools .go{margin:0}
+.low:has(.beside) .say{right:calc(var(--btn) + 26px)}.low .beside{padding:6px 10px;line-height:1.22}
+/* While she still looks for ways, the note has the corner of the buttons. Her places stand below it, in one row. */
+.low:has(.beside.aim) .slots{right:10px;width:calc(var(--side) - 14px);height:var(--slot);bottom:8px;flex-wrap:nowrap}.low .beside.aim{top:6px;padding:4px 9px;font-size:calc(clamp(11.5px,var(--cw)*1.5,15px)*var(--fit));line-height:1.17}
+/* the phone stands up: Back, Menu, the levels and Kislap above, then the words, the picture, and her hands below */
+.tall .hear{left:auto;right:9px;bottom:auto;top:9px}
+/* upright, the level bar lies between Menu and Kislap. Its touch area is taller than its paper */
+.tall .way{width:auto;right:calc(var(--btn) + 11px);height:var(--btn);place-items:start center}.tall .bar{height:var(--way);width:calc(100% - 8px);max-width:280px;padding:3px 8px 5px;gap:3px}
+.tall .slots{left:0;right:0;top:calc(var(--bar) + var(--say) + 4px);bottom:auto;height:var(--slot)}
+.tall .picks{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);--gap:clamp(12px,calc(var(--cw)*3.4),30px);flex:0 1 calc(var(--cw)*88);max-width:760px}.tall .picks.do{flex:1 1 0;max-height:calc(var(--cw)*110);grid-template-columns:repeat(3,minmax(0,1fr))!important}.tall .lv .txt{font-size:calc(clamp(15px,calc(var(--cw)*4.2),26px)*var(--fit))}
+.tall .paperbox{padding:26px 18px}.tall .yesno{gap:clamp(14px,calc(var(--cw)*5),50px)}.tall .big{width:min(calc(var(--btn)*1.6),calc(var(--cw)*37))}
+/* narrow cards: the mark sits above the pictures, so the three cards stay the same size */
+.tall .card.stack:has(.mark),.low .card.stack:has(.mark){padding-right:8px;padding-top:36px}
+/* a small sign in the top bar, outside the picture: she may turn the phone if she likes */
+.turn{position:absolute;z-index:3;left:5px;width:calc(2*var(--nav) + var(--ng));top:calc(var(--nt) + var(--nav) + 3px);display:grid;place-items:center;color:#f4dcae;opacity:.7;pointer-events:none}.turn svg{width:22px;height:22px}
+.tall .say{left:10px;right:10px;top:var(--bar);bottom:auto;justify-content:flex-end}.tall .say>div{font-size:calc(clamp(17px,min(var(--cw)*4.4,(var(--say) - 16px)/2.36),32px)*var(--fit));padding:4px 14px}.tall .say>div::before{z-index:-1;left:auto;right:calc(var(--btn)/2 - 14px);bottom:auto;top:-13px;transform:rotate(135deg) skew(10deg,10deg)}
+.tall .cards{left:0;width:auto;top:auto;bottom:0;height:var(--b);flex-direction:row;padding:4px 10px 10px;gap:10px}.tall .card{max-height:none;min-width:0;flex:1 1 0}.tall .card.one{flex-direction:column}.tall .card.one{padding:6px;gap:4px}.tall .card.one svg:not(:only-child){max-width:98%;height:66%}.tall .card.one svg+svg:not(:only-child){height:28%}
+.tall .cards:has(.scene){gap:6px;padding:4px 6px 8px}.done.tall .cards{padding-right:calc(var(--btn) + 26px);justify-content:center}.done.tall .card{max-width:250px}
+.tall .acts,.tall .tools{right:10px;bottom:10px;flex-direction:row;gap:14px}.tall .tools{left:10px;top:auto;width:auto;justify-content:space-between}.tall .tools .go{margin:0}
+.tall.done:has(.cards) .acts{bottom:calc((var(--b) - 4px - var(--btn))/2 + 3px)}
+.tall .beside{left:10px;right:calc(var(--btn) + 24px);width:auto;top:auto;bottom:10px;font-size:calc(clamp(13px,var(--cw)*2.4,21px)*var(--fit))}
+.tall .words{left:12px;top:var(--t);bottom:var(--b)}.tall .word{height:calc(clamp(56px,var(--cw)*15,120px)*var(--fit))}
+.tall .tray{left:10px;right:10px;bottom:calc(var(--b) + 4px);gap:12px}
+.tall .what{flex-direction:column}.tall .what .tap{width:min(100%,460px);height:min(calc(var(--ch)*26),190px);flex-direction:row;justify-content:flex-start;gap:18px;padding:10px 20px;font-size:calc(clamp(18px,var(--cw)*4.6,30px)*var(--fit));text-align:left}.tall .what .tap svg{width:auto;height:100%;max-width:44%}
+.tall .title{max-width:calc(100*var(--cw) - 24px);top:var(--bar);font-size:calc(clamp(24px,var(--cw)*7,56px)*var(--fit))}
+.tall .row{left:12px;right:12px;top:calc(var(--bar) + var(--title));bottom:76px;flex-wrap:wrap;--pick:calc(min((100*var(--cw) - 80px)/2,(100*var(--ch) - var(--bar) - var(--title) - 130px)/2,280px)*var(--fit))}
+.tall.four .row{padding:0 max(0px,calc((100*var(--cw) - 24px - 2*var(--pick) - clamp(16px,var(--cw)*2.6,38px))/2 - 1px))}
+.tall .corner{bottom:12px}.tall .corner.grown{top:auto;bottom:12px;right:auto;left:11px}.tall.start .corner.grown{left:auto;right:12px}.tall .title.long{font-size:calc(min(var(--cw)*7,var(--title)*.46)*var(--fit))}.tall .namebox{left:12px;right:12px;top:calc(var(--bar) + var(--title))}.tall .namebox>span:first-child{display:none}.tall .note{left:12px;right:12px;bottom:72px}.tall:has(.note) .row{bottom:150px;--pick:calc(min((100*var(--cw) - 80px)/2,(100*var(--ch) - var(--bar) - var(--title) - 210px)/2,280px)*var(--fit))}
+.tall .row.photo{--g:16px;flex-direction:column;flex-wrap:nowrap;gap:var(--g)}.tall .photo .col{flex-direction:row;gap:22px}.tall .photo .first{order:1}.tall .photo .first+.face+.col{order:2}.tall .photo .round{--btn:min(96px,calc(var(--ch)*14))}.tall .face{width:min(calc(var(--cw)*72),calc(100*var(--ch) - var(--bar) - var(--title) - 76px - 2*min(96px,calc(var(--ch)*14)) - 66px),420px)}
+.tall.end .row,.tall .what.hello .row{top:var(--t);bottom:var(--b);flex-direction:column;flex-wrap:nowrap;--pick:min(calc((100*var(--ch) - var(--t) - var(--b) - 60px)/2),calc(var(--cw)*50),260px)}.tall .pick.wide{max-width:100%;height:min(var(--pick),calc(var(--cw)*25))}
+/* idea book and home game */
+.sheet{position:absolute;inset:0;z-index:1;background:#0c3a47;color:#fffdf2;overflow:auto;touch-action:pan-y;padding:16px clamp(16px,calc(var(--cw)*4),48px) 110px}
+.ideas{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+/* the idea book: paper lanterns on a rope over the lagoon, one firefly for each idea */
+.book .title{z-index:5}.book .sheet{background:none;z-index:3;top:var(--title);padding:0 26px 20px calc(var(--l) + 14px)}.book .ideas{position:relative;gap:clamp(34px,calc(var(--ch)*9),64px) 38px;padding:clamp(44px,calc(var(--ch)*14),150px) 0 0;align-items:flex-start}.book .idea{border-color:var(--ink);box-shadow:0 0 0 6px var(--mango),0 0 0 10px var(--ink),0 0 40px 12px #ffb43d77;padding:12px 16px}
+.book .idea::before{content:"";position:absolute;left:50%;bottom:100%;width:5px;height:clamp(26px,calc(var(--ch)*7),60px);background:var(--ink)}.fly{position:absolute;right:-24px;top:-34px}.idea .fly svg{height:62px}.idea .fly+span{display:flex;align-items:center;gap:6px}.idea{background:var(--paper);color:var(--text);border:5px solid var(--ink);border-radius:22px;padding:8px 12px;display:flex;align-items:center;position:relative}.idea svg{height:clamp(40px,min(calc(var(--ch)*14),calc(var(--cw)*11)),104px);width:auto}.idea.none{min-width:120px;justify-content:center;background:#c9d6cf}.idea.none svg{opacity:.35;filter:grayscale(1)}
+.tall.book .title:has(.spot){font-size:calc(var(--cw)*6.2)}.tall.book .spot svg{height:clamp(26px,calc(var(--cw)*12),64px)}.tall.book .sheet{top:calc(var(--bar) + var(--title));padding:0 24px 24px}.tall.book .ideas{gap:clamp(38px,calc(var(--ch)*7),76px) 38px;padding-top:clamp(40px,calc(var(--ch)*8),110px)}.tall.book .idea svg{height:clamp(40px,min(calc(var(--ch)*8),calc(var(--cw)*15)),110px)}.tall.book .ideas:has(.idea:nth-child(4)){gap:clamp(30px,calc(var(--ch)*4.6),70px) 38px;padding-top:clamp(34px,calc(var(--ch)*6),100px)}.tall.book .ideas:has(.idea:nth-child(4)) .idea{padding:8px 16px}.tall.book .ideas:has(.idea:nth-child(4)) .idea svg{height:clamp(40px,min(calc(var(--ch)*6.6),calc(var(--cw)*15)),110px)}.tall.book .idea::before{height:clamp(22px,calc(var(--ch)*5),52px)}.low.book .idea svg{height:calc(var(--ch)*15)}.low.book .idea.none{min-width:90px}.low.book .ideas{gap:34px 30px}.low.book .idea .fly svg{height:44px}
+.paper{background:#fff;color:#14272d;font:400 16px/1.5 Andika,sans-serif;-webkit-user-select:text;user-select:text}.paper h1{font-size:25px;line-height:1.15;margin:0 0 8px}.paper h2{font-size:18px;margin:18px 0 4px}.paper p,.paper ul,.paper ol{margin:0 0 8px;max-width:66ch;padding-left:0}.paper ol,.paper ul{padding-left:22px}
+.paper button{font:700 16px Andika,sans-serif;border:2px solid #14272d;background:#fff;color:#14272d;border-radius:12px;min-height:48px;padding:8px 16px;margin:4px 8px 4px 0}.paper .idea{gap:10px}.paper .places button{display:inline-flex;align-items:center;gap:8px}.paper .places svg{height:34px;display:block}.paper button[aria-pressed=true]{background:#fff0c4}.paper button.main{background:var(--mango)}.paper button.risk{border-color:#b3203f;color:#b3203f}.paper table{border-collapse:collapse;font-size:15px}.paper td,.paper th{border-bottom:1px solid #cfdcdc;padding:6px 18px 6px 0;text-align:left}
+/* upright, without a button below, the small print goes down to the edge */
+.tall.start:not(:has(.corner)) .note{bottom:12px}.tall.start:not(:has(.corner)):has(.note) .row{bottom:112px;--pick:calc(min((100*var(--cw) - 80px)/2,(100*var(--ch) - var(--bar) - var(--title) - 142px)/2,280px)*var(--fit))}
+.line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 8px}.line input{font-size:20px;height:50px;border-width:2px;border-radius:12px;flex:0 1 280px}.line input:focus-visible{outline:3px solid var(--mango)}.paper .line button{margin:0}
+.pad{display:grid;grid-template-columns:repeat(5,60px);gap:8px;margin-top:10px}.pad button{margin:0;padding:0}
+.rescue{display:grid;place-items:center}
+/* A narrow phone lying down: beside the slots there is room for the picture of what happens, not for the small circle too. */
+@media (max-width:700px){.flat:not(.low) .say>div:has(.chain){padding:4px 10px;gap:8px}}
+@media (max-width:700px){.say .pics:has(.chain:nth-child(3)) svg:nth-child(2):nth-last-child(3){display:none}.say .pics:has(svg:nth-child(5)) svg:not(.chain){height:min(calc((var(--say) - 24px)*.52),60px)}}
+@media (orientation:landscape) and (max-width:700px){.flat:not(.low):has(>.slots) .say .pics:has(svg:nth-child(2)) .around{display:none}}
+@media (prefers-reduced-motion:reduce){.bob,.wing,.go,.point.on,.pick.hint,.card.hint,.stop.done.fresh>span{animation:none}.flow,.splash{animation-duration:2.4s}}
+
+/* The music show. The drawings that move are placed by showtime.ts, everything else by showRoom.ts */
+.show .scene,.show .layer,.show .live,.show .air,.show .fans,.show .seashow,.wardrobe,.finale{position:absolute;inset:0;width:100%;height:100%}.show .scene,.show .live,.show .air,.show .fans{pointer-events:none}
+.dancer{position:absolute;left:0;top:0;will-change:transform}.dancer svg,.show .fans svg,.show .air svg,.seashow svg{display:block;width:100%;height:100%;overflow:visible}
+.lampglow,.lamplit{opacity:0;transition:opacity .45s}.lampswing{animation:lampswing 3.1s ease-in-out infinite alternate}@keyframes lampswing{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.loud1 [data-l="0"] :is(.lampglow,.lamplit),.loud2 :is([data-l="0"],[data-l="1"]) :is(.lampglow,.lamplit),.loud3 :is([data-l="0"],[data-l="1"],[data-l="2"]) :is(.lampglow,.lamplit),.loud4 :is([data-l="0"],[data-l="1"],[data-l="2"],[data-l="3"]) :is(.lampglow,.lamplit),.loud5 :is(.lampglow,.lamplit){opacity:1}
+.rung .lampswing{animation:rung .7s ease-out}@keyframes rung{25%{transform:rotate(24deg)}55%{transform:rotate(-18deg)}80%{transform:rotate(8deg)}}.rung .lampglow{animation:rungglow .9s ease-out}@keyframes rungglow{20%{opacity:1}}
+.ropes{transition:opacity .3s}.ropes.away{opacity:0}
+.beams g{opacity:0;transition:opacity .4s}.beams g.on{opacity:.2}
+.shine{opacity:0;transition:opacity .6s}.loud2~.layer .shine{opacity:.1}.loud3~.layer .shine{opacity:.2}.loud4~.layer .shine{opacity:.32}.loud5~.layer .shine{opacity:.46}
+.brace{opacity:0;transform:translateY(24px);transition:opacity .3s,transform .4s cubic-bezier(.3,1.5,.5,1)}.poles1 [data-b="0"],.poles2 :is([data-b="0"],[data-b="1"]),.poles3 .brace{opacity:1;transform:none}
+.half{transition:transform .45s cubic-bezier(.3,1.6,.5,1)}.down .half{transition:transform .5s cubic-bezier(.5,0,.8,1.4)}.down .half.L{transform:rotate(13deg)}.down .half.R{transform:rotate(-13deg)}
+.fans i{position:absolute;left:0;top:0;transition:transform .8s cubic-bezier(.4,.1,.4,1)}.fans i.here svg{animation:cheer 1.034s cubic-bezier(.3,0,.6,1) infinite;animation-delay:var(--late)}@keyframes cheer{0%,50%,100%{transform:none}25%{transform:translateY(-15%)}75%{transform:translateY(-8%) rotate(-5deg)}}
+.fans i.jump svg{animation:fanjump .75s cubic-bezier(.3,.1,.4,1)!important}@keyframes fanjump{30%{transform:translateY(-78%) rotate(-24deg) scale(1.15)}55%{transform:translateY(-60%) rotate(200deg) scale(1.15)}80%{transform:translateY(0) rotate(360deg) scale(1.12,.8)}to{transform:rotate(360deg)}}
+.show .tune{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s)*-.5);animation:noteup 1.7s ease-out both}@keyframes noteup{0%{transform:scale(.3);opacity:0}15%{transform:translate(calc(var(--dx)*.2),-16px) scale(1.1);opacity:1}70%{opacity:1}to{transform:translate(var(--dx),-120px) rotate(14deg);opacity:0}}
+.show .bit{position:absolute;width:9px;height:9px;border-radius:2px;background:var(--c);border:1.5px solid var(--ink);animation:bitfly 1.5s ease-out both}@keyframes bitfly{0%{transform:none;opacity:1}35%{transform:translate(calc(var(--dx)*.6),var(--dy)) rotate(160deg);opacity:1}to{transform:translate(var(--dx),70px) rotate(420deg);opacity:0}}
+.seashow{--peak:calc(var(--ch)*3);--wh:min(calc(var(--cw)*40),calc(var(--ch)*46),440px)}.show.tall .seashow{--peak:calc(var(--ch)*19)}.seashow .whale{position:absolute;left:0;top:0;width:var(--wh);aspect-ratio:3/2;animation:whalex 3.1s linear both}.seashow .whale svg{animation:whaley 3.1s both}
+@keyframes whalex{from{transform:translateX(calc(var(--cw)*100))}to{transform:translateX(calc(var(--wh)*-1))}}@keyframes whaley{0%{transform:translateY(calc(var(--ch)*62)) rotate(40deg);animation-timing-function:cubic-bezier(.2,.6,.4,1)}50%{transform:translateY(var(--peak)) rotate(0);animation-timing-function:cubic-bezier(.6,0,.8,.4)}to{transform:translateY(calc(var(--ch)*62)) rotate(-40deg)}}
+.seashow .burst{position:absolute;top:16%;width:min(26vw,26vh);aspect-ratio:1;margin-left:calc(min(26vw,26vh)*-.5);opacity:0;animation:burst 1.5s ease-out both}.seashow .burst:nth-child(odd){top:27%}@keyframes burst{0%{transform:scale(.1);opacity:0}18%{opacity:1}to{transform:scale(1.35);opacity:0}}
+.show .thing,.show .cell{grid-template:minmax(0,1fr)/minmax(0,1fr)}.show .thing>span,.show .cell>span:first-child,.show .fix>span{display:block!important;width:100%;height:100%}.show .tap:active{transform:none}.show .thing:active,.show .cell:active{transform:scale(.94)}
+.show .tap.glow{border-radius:26px;animation:showglow 1.3s ease-in-out infinite}@keyframes showglow{0%,100%{box-shadow:0 0 0 4px #ffe066,0 0 18px #ffd23f}50%{box-shadow:0 0 0 7px #ffe066,0 0 40px 8px #ffd23f}}
+.show .fix{place-items:center}.show .fix>span{width:min(42%,130px)!important;height:auto!important;animation:pop .4s 2.5s cubic-bezier(.3,1.7,.5,1) both,pulsebig 1.1s 3s ease-in-out infinite}@keyframes pulsebig{50%{transform:scale(1.14) rotate(-7deg)}}
+.say.band{right:auto;bottom:auto;justify-content:center;z-index:6}.say.band>div{padding:2px 16px;max-height:100%;white-space:nowrap;font-size:var(--sayfont,20px);animation:sayin .25s ease-out}.say.band>div::before{display:none}.say.band.thin>div{height:100%;box-sizing:border-box;display:flex;align-items:center;border-width:2.5px;padding:0 9px;border-radius:14px}@keyframes sayin{from{transform:translateY(-8px);opacity:0}}
+.m-wear .scene>:not(:first-child){opacity:0}.m-wear .scene{filter:brightness(.72)}
+.mirror{position:absolute}.mirror>i{position:absolute;inset:0;border:7px solid #ffd23f;outline:4px solid var(--ink);border-radius:46% 46% 18px 18px/24% 24% 18px 18px;background:linear-gradient(135deg,#d9fbf8 0 32%,#f4ffff 32% 42%,#bdf0ee 42% 60%,#e6fdfb 60% 66%,#aee6e6 66%)}
+.show .cell{background:var(--paper);border:4px solid var(--ink);border-radius:22px;padding:7px}.show .cell.worn{background:#ffe9a0;box-shadow:0 0 0 5px var(--mango),0 0 22px #ffb43d}.show .cell.next{background:#c9f3ef}.show .cell.pot{background:#f3e8ff}.show .cell.done{background:radial-gradient(#fff6cf,var(--mango))}
+.show .cell{position:absolute}.show .turnto{position:absolute;right:-3px;bottom:-3px;width:36px;height:36px;display:block!important;background:var(--mango);border:3px solid var(--ink);border-radius:50%;padding:4px}
+.finale{z-index:12;overflow:hidden}.finale .drape{position:absolute;top:0;width:51%;height:114%;transition:none}.finale .drape svg{display:block;width:100%;height:100%}.finale .drape.l{left:0;animation:shutl .8s ease-out both}.finale .drape.r{right:0;animation:shutr .8s ease-out both}@keyframes shutl{from{transform:translateX(-101%)}}@keyframes shutr{from{transform:translateX(101%)}}
+.inner{position:absolute;inset:0;display:grid;gap:8px 18px;padding:10px 14px;animation:sayin .4s .75s ease-out both;justify-items:center;align-items:center;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) max(36%,calc(var(--btn)*4));grid-template-areas:"t t" "b w" "a o"}
+.tall .inner{grid-template:auto minmax(0,1.3fr) minmax(0,.8fr) auto auto/minmax(0,1fr);grid-template-areas:"t" "b" "w" "a" "o"}
+.show.flat .hear{left:5px;bottom:3px}.show .lap .hear{left:auto;bottom:auto}
+.inner .title{grid-area:t;position:static;height:auto;max-width:100%;line-height:1.2;transform:none;margin:0;color:#fffdf2;text-align:center;text-wrap:balance}.bows{grid-area:b;display:flex;justify-content:center;gap:2px;width:100%;height:100%;min-height:0}.bows>span{flex:1 1 0;max-width:190px;height:100%;min-width:0}.bows svg{display:block;width:100%;height:100%;overflow:visible;animation:bows 2.4s 1s ease-in-out infinite;transform-origin:50% 100%}@keyframes bows{0%,60%,100%{transform:none}80%{transform:scale(1.05,.86)}}
+.why{grid-area:w;width:100%;height:100%;min-height:0;}.why.on{animation:pop .5s cubic-bezier(.3,1.7,.5,1)}.why svg,.why>span{display:block;width:100%;height:100%}
+.lap{grid-area:a;align-self:end;display:flex;gap:10px;align-items:center;width:100%}.lap .hear{position:relative;left:auto;bottom:auto;right:auto;top:auto;flex:none}.aside{margin:0;flex:1;background:#0b2f33;color:#fff;border:2px solid #f4dcae;border-radius:16px;padding:7px 12px;font:400 calc(clamp(13px,max(var(--cw)*1.75,var(--ch)*1.45),19px)*var(--fit))/1.28 Andika,sans-serif}.aside b{color:#ffd95e;margin-right:.5em}
+.outs{grid-area:o;display:flex;gap:14px;align-self:end;justify-content:center;width:100%}.outs .big{flex:1 1 0;width:auto;min-width:0;max-width:260px;padding:0 8px}.tall .outs .big{width:auto;padding:0 8px;gap:7px;font-size:calc(clamp(20px,var(--cw)*6.4,30px)*var(--fit))}.tall .bows.many{flex-wrap:wrap;align-content:center;gap:6px 2px}.tall .bows.many>span{flex:0 0 32%;max-width:260px;height:calc(50% - 3px)}
+@media (max-width:620px){.flat .inner{grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr) minmax(0,1fr);grid-template-areas:"t t" "b w" "a a" "o o"}}
+@media (max-height:290px) and (orientation:landscape){.inner{padding:8px 12px;gap:6px 14px}.lap .aside{padding:4px 10px;font-size:13px;line-height:1.2}}
+@media (prefers-reduced-motion:reduce){.lampswing,.fans i.here svg,.show .fix>span,.bows svg,.show .tap.glow{animation:none}.show .tap.glow{box-shadow:0 0 0 6px #ffe066}.seashow .whale,.seashow .burst{animation-duration:4s}}
