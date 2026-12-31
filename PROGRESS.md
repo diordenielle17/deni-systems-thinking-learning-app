@@ -296,4 +296,6 @@ The grown-up said: "yes build the music show, she loves dressing up". It stands 
 
 The private page holds this version (0.8.0, 29 Dec 2026). Last checks on it: all 1,386 passed (random touches on four screen shapes, the show, the map, and every game on the other shapes); the full run just before found three layout mistakes with two causes, both fixed. Played at normal speed: the show both ways up, and the three games. Not yet tried on a real A54 or tablet.
 
+**The grown-up says it is not playable and asks for a new design of the whole game (31 Dec 2026).** Build nothing in the old shape. Measured in one play at normal speed: she only watches or listens for 96 of 176 s in the drum, 185 of 248 s at Goat hill, 149 of 190 s in the bakery. The full music show drops to 44 pictures a second on a processor 4 times slower, and to 32 on one 6 times slower (the lessons stay near 60), so it may stutter on a real A54. Three ideas were drawn and offered: A dig for water, B grow an island, C trick machine; A is recommended. New way of working: a rough playable version first, she tries it, and only then the polish and the long test runs. Waiting for the grown-up's choice.
+
 Next: **she plays both kinds.** Keep the kind she asks to play again. Then decide: more like the show, or the Rain path in the old shape. The change in level 2 of the bakery waits too.
